@@ -92,7 +92,10 @@ struct MenuView: View {
             .toggleStyle(.switch)
             .controlSize(.mini)
             Spacer()
-            Button("종료") { NSApplication.shared.terminate(nil) }
+            Button("종료") {
+                InputSourceGuard.restore()
+                NSApplication.shared.terminate(nil)
+            }
                 .buttonStyle(.plain)
         }
         .font(.caption)
@@ -100,11 +103,13 @@ struct MenuView: View {
     }
 
     private func open() {
+        InputSourceGuard.useASCII()
         model.reload()
         secretFocused = true
     }
 
     private func close() {
+        InputSourceGuard.restore()
         secret = ""
         saved = nil
         historyOpen = false
