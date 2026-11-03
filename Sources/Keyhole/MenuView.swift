@@ -40,13 +40,12 @@ struct MenuView: View {
 
     private var inputRow: some View {
         HStack(spacing: 8) {
-            SecureField(saved == nil ? "시크릿 값" : "저장됨 · 다시 열면 새로 입력", text: $secret)
-                .textFieldStyle(.plain)
-                .focused($secretFocused)
-                .disabled(saved != nil)
-                .padding(.horizontal, 12)
-                .frame(height: 34)
-                .glassEffect(.regular, in: Capsule())
+            SecretField(
+                placeholder: saved == nil ? "시크릿 값" : "저장됨 · 다시 열면 새로 입력",
+                text: $secret,
+                locked: saved != nil,
+                focused: $secretFocused
+            )
             FlashingIconButton(
                 icon: saved == nil ? "square.and.arrow.down" : "doc.on.clipboard",
                 size: 34,
@@ -112,6 +111,47 @@ struct MenuView: View {
         secret = ""
         saved = ref
         return true
+    }
+}
+
+private struct SecretField: View {
+    let placeholder: String
+    @Binding var text: String
+    let locked: Bool
+    var focused: FocusState<Bool>.Binding
+    @State private var hovering = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: locked ? "checkmark.circle" : "lock")
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(.secondary)
+            SecureField(placeholder, text: $text)
+                .textFieldStyle(.plain)
+                .focused(focused)
+                .disabled(locked)
+        }
+        .padding(.horizontal, 11)
+        .frame(height: 34)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(.primary.opacity(hovering && !locked ? 0.09 : 0.06))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 10)
+                .strokeBorder(.primary.opacity(borderOpacity), lineWidth: 1)
+        )
+        .contentShape(RoundedRectangle(cornerRadius: 10))
+        .onHover { hovering = $0 }
+        .onTapGesture { if !locked { focused.wrappedValue = true } }
+        .animation(.easeOut(duration: 0.12), value: hovering)
+        .animation(.easeOut(duration: 0.12), value: focused.wrappedValue)
+    }
+
+    private var borderOpacity: Double {
+        if locked { return 0.06 }
+        if focused.wrappedValue { return 0.24 }
+        return hovering ? 0.14 : 0.09
     }
 }
 
