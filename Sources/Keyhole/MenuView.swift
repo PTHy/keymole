@@ -5,7 +5,6 @@ struct MenuView: View {
     @EnvironmentObject private var model: RefViewModel
     @AppStorage("generatorFormat") private var format: SecretFormat = .hex
     @AppStorage("generatorBytes") private var bytes = 32
-    @FocusState private var secretFocused: Bool
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     private var history: [SecretRef] {
@@ -32,8 +31,6 @@ struct MenuView: View {
         .frame(width: 300)
         .animation(.easeOut(duration: 0.2), value: model.historyOpen)
         .animation(.easeOut(duration: 0.2), value: model.settingsOpen)
-        .onAppear { secretFocused = true }
-        .onChange(of: model.focusToken) { secretFocused = true }
         .onReceive(ticker) { _ in model.reload() }
     }
 
@@ -43,7 +40,7 @@ struct MenuView: View {
                 placeholder: model.saved == nil ? "시크릿 값" : "저장됨 · 다시 열면 새로 입력",
                 text: $model.secret,
                 locked: model.saved != nil,
-                focused: $secretFocused,
+                focusToken: model.focusToken,
                 onSubmit: model.submit,
                 onGenerate: { model.secret = SecretGenerator.generate(format: format, bytes: bytes) },
                 onCopy: { model.copyText(model.secret) }
@@ -144,47 +141,48 @@ private struct SecretField: View {
     let placeholder: String
     @Binding var text: String
     let locked: Bool
-    var focused: FocusState<Bool>.Binding
+    let focusToken: Int
     let onSubmit: () -> Void
     let onGenerate: () -> Void
     let onCopy: () -> Void
     @State private var hovering = false
+    @State private var focused = false
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: locked ? "checkmark.circle" : "lock")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
-            SecureField(placeholder, text: $text)
-                .textFieldStyle(.plain)
-                .focused(focused)
-                .onSubmit(onSubmit)
-                .disabled(locked)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ClearSecureField(
+                placeholder: placeholder,
+                text: $text,
+                isEnabled: !locked,
+                focusToken: focusToken,
+                isFocused: $focused,
+                onSubmit: onSubmit
+            )
+            .frame(maxWidth: .infinity)
             if !locked {
                 InlineActionButton(isEmpty: text.isEmpty, onGenerate: onGenerate, onCopy: onCopy)
             }
         }
-        .padding(.leading, 11)
+        .padding(.leading, 13)
         .padding(.trailing, 5)
         .frame(height: 34)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(.primary.opacity(hovering && !locked ? 0.09 : 0.06))
-        )
+        .glassEffect(.regular, in: Capsule())
         .overlay(
-            RoundedRectangle(cornerRadius: 10)
-                .strokeBorder(.primary.opacity(borderOpacity), lineWidth: 1)
+            Capsule().strokeBorder(.white.opacity(borderOpacity), lineWidth: 1)
         )
+        .brightness(hovering && !locked ? 0.03 : 0)
         .onHover { hovering = $0 }
-        .animation(.easeOut(duration: 0.12), value: hovering)
-        .animation(.easeOut(duration: 0.12), value: focused.wrappedValue)
+        .animation(.easeOut(duration: 0.15), value: hovering)
+        .animation(.easeOut(duration: 0.15), value: focused)
     }
 
     private var borderOpacity: Double {
-        if locked { return 0.06 }
-        if focused.wrappedValue { return 0.24 }
-        return hovering ? 0.14 : 0.09
+        if locked { return 0.04 }
+        if focused { return 0.22 }
+        return hovering ? 0.12 : 0.06
     }
 }
 
