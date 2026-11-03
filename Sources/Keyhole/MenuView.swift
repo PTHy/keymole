@@ -295,6 +295,7 @@ private struct InlineActionButton: View {
         } label: {
             Text(isEmpty ? "생성" : (copied ? "복사됨" : "복사"))
                 .font(.caption.weight(.semibold))
+                .contentTransition(.opacity)
                 .foregroundStyle(copied ? .green : .primary)
                 .padding(.horizontal, 9)
                 .padding(.vertical, 4)
@@ -304,7 +305,8 @@ private struct InlineActionButton: View {
         .buttonStyle(InlinePressStyle())
         .pointingHandCursor(hovering: $hovering)
         .animation(.easeOut(duration: 0.12), value: hovering)
-        .animation(.easeOut(duration: 0.12), value: copied)
+        .animation(.easeInOut(duration: 0.35), value: copied)
+        .animation(.easeInOut(duration: 0.35), value: isEmpty)
         .help(isEmpty ? "랜덤 값 생성" : "입력된 값 복사")
     }
 }
