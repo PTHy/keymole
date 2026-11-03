@@ -56,7 +56,7 @@ struct MenuView: View {
             FlashingIconButton(
                 icon: saved == nil ? "square.and.arrow.down" : "doc.on.clipboard",
                 size: 34,
-                tint: saved == nil && !secret.isEmpty ? .accentColor : nil,
+                active: saved == nil && !secret.isEmpty,
                 action: primaryAction
             )
             .keyboardShortcut(.defaultAction)

@@ -33,7 +33,7 @@ struct GlassPressButtonStyle<S: Shape>: ButtonStyle {
 
         private var glass: Glass {
             guard let tint else { return .regular }
-            return .regular.tint(tint.opacity(0.6))
+            return .regular.tint(tint)
         }
     }
 }
@@ -65,10 +65,12 @@ extension View {
 struct FlashingIconButton: View {
     let icon: String
     var size: CGFloat = 28
-    var tint: Color?
+    var active = false
     let action: () -> Bool
     @State private var flashing = false
     @State private var resetTask: Task<Void, Never>?
+
+    private var highlighted: Bool { active || flashing }
 
     var body: some View {
         Button {
@@ -84,10 +86,10 @@ struct FlashingIconButton: View {
             Image(systemName: flashing ? "checkmark" : icon)
                 .font(.system(size: size * 0.42, weight: .semibold))
                 .contentTransition(.symbolEffect(.replace))
-                .foregroundStyle(flashing || tint != nil ? .white : .primary)
+                .foregroundStyle(highlighted ? Color.black : Color.primary)
                 .frame(width: size, height: size)
         }
-        .buttonStyle(GlassPressButtonStyle(tint: flashing ? .green : tint, shape: Circle()))
-        .animation(.easeOut(duration: 0.15), value: flashing)
+        .buttonStyle(GlassPressButtonStyle(tint: highlighted ? .white.opacity(0.92) : nil, shape: Circle()))
+        .animation(.easeOut(duration: 0.15), value: highlighted)
     }
 }
