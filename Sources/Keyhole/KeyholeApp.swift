@@ -18,33 +18,27 @@ struct KeyholeApp: App {
 @MainActor
 final class RefViewModel: ObservableObject {
     @Published private(set) var refs: [SecretRef] = []
-    @Published private(set) var latest: SecretRef?
-    @Published private(set) var now = Date()
     @Published var errorMessage: String?
     @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     func reload() {
-        now = Date()
         do {
-            refs = try RefStore.list(now: now)
-            if let current = latest, !refs.contains(current) { latest = nil }
+            refs = try RefStore.list()
         } catch {
             errorMessage = error.localizedDescription
         }
     }
 
-    @discardableResult
-    func create(value: String) -> Bool {
+    func create(value: String) -> SecretRef? {
         do {
             let ref = try RefStore.create(value: value)
-            latest = ref
             errorMessage = nil
             copy(ref)
             reload()
-            return true
+            return ref
         } catch {
             errorMessage = error.localizedDescription
-            return false
+            return nil
         }
     }
 
@@ -52,13 +46,6 @@ final class RefViewModel: ObservableObject {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(RefStore.prompt(for: ref), forType: .string)
-    }
-
-    func remaining(_ ref: SecretRef) -> String {
-        let minutes = max(0, Int(ref.expiresAt.timeIntervalSince(now) / 60))
-        if minutes < 1 { return "곧 만료" }
-        if minutes < 60 { return "\(minutes)분 남음" }
-        return "\(minutes / 60)시간 \(minutes % 60)분 남음"
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {

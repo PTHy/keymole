@@ -4,9 +4,14 @@ import SwiftUI
 struct MenuView: View {
     @EnvironmentObject private var model: RefViewModel
     @State private var secret = ""
+    @State private var saved: SecretRef?
     @State private var historyOpen = false
     @FocusState private var secretFocused: Bool
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
+
+    private var history: [SecretRef] {
+        model.refs.filter { $0 != saved }
+    }
 
     var body: some View {
         GlassEffectContainer(spacing: 10) {
@@ -18,12 +23,13 @@ struct MenuView: View {
                         .foregroundStyle(.red)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                history
+                historySection
                 footer
             }
             .padding(14)
         }
         .frame(width: 300)
+        .background(MenuBarWindowAnchor())
         .animation(.easeOut(duration: 0.2), value: historyOpen)
         .onAppear {
             model.reload()
@@ -34,34 +40,35 @@ struct MenuView: View {
 
     private var inputRow: some View {
         HStack(spacing: 8) {
-            SecureField("시크릿 값", text: $secret)
+            SecureField(saved == nil ? "시크릿 값" : "저장됨 · 다시 열면 새로 입력", text: $secret)
                 .textFieldStyle(.plain)
                 .focused($secretFocused)
+                .disabled(saved != nil)
                 .padding(.horizontal, 12)
                 .frame(height: 34)
                 .glassEffect(.regular, in: Capsule())
             FlashingIconButton(
-                icon: secret.isEmpty && model.latest != nil ? "doc.on.clipboard" : "arrow.up",
+                icon: saved == nil ? "arrow.up" : "doc.on.clipboard",
                 size: 34,
-                tint: secret.isEmpty ? nil : .accentColor,
+                tint: saved == nil && !secret.isEmpty ? .accentColor : nil,
                 action: primaryAction
             )
             .keyboardShortcut(.defaultAction)
-            .disabled(secret.isEmpty && model.latest == nil)
-            .help(secret.isEmpty ? "마지막 참조 키 프롬프트 다시 복사" : "저장하고 프롬프트 복사")
+            .disabled(saved == nil && secret.isEmpty)
+            .help(saved == nil ? "저장하고 프롬프트 복사" : "프롬프트 다시 복사")
         }
     }
 
-    private var history: some View {
+    private var historySection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HistoryToggle(count: model.refs.count, open: $historyOpen)
+            HistoryToggle(count: history.count, open: $historyOpen)
             if historyOpen {
                 Group {
-                    if model.refs.isEmpty {
+                    if history.isEmpty {
                         Text("최근 24시간 안에 만든 참조 키가 없습니다")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                    } else if model.refs.count > 6 {
+                    } else if history.count > 7 {
                         ScrollView { rows }.frame(height: 260)
                     } else {
                         rows
@@ -74,7 +81,7 @@ struct MenuView: View {
 
     private var rows: some View {
         VStack(spacing: 4) {
-            ForEach(model.refs) { ref in
+            ForEach(history) { ref in
                 HistoryRow(ref: ref)
             }
         }
@@ -97,14 +104,14 @@ struct MenuView: View {
     }
 
     private func primaryAction() -> Bool {
-        if secret.isEmpty {
-            guard let latest = model.latest else { return false }
-            model.copy(latest)
+        if let saved {
+            model.copy(saved)
             return true
         }
-        let saved = model.create(value: secret)
+        guard !secret.isEmpty, let ref = model.create(value: secret) else { return false }
         secret = ""
-        return saved
+        saved = ref
+        return true
     }
 }
 
@@ -140,21 +147,16 @@ private struct HistoryRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(ref.token)
-                    .font(.system(.caption, design: .monospaced))
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                    .textSelection(.enabled)
-                Text(model.remaining(ref))
-                    .font(.caption2)
-                    .foregroundStyle(.tertiary)
-            }
+            Text(ref.token)
+                .font(.system(.caption, design: .monospaced))
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .textSelection(.enabled)
             Spacer(minLength: 4)
             FlashingIconButton(icon: "doc.on.clipboard", size: 26) { model.copy(ref); return true }
                 .help("프롬프트 복사")
         }
-        .padding(.vertical, 6)
+        .padding(.vertical, 5)
         .padding(.horizontal, 10)
         .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
     }
