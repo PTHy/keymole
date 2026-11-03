@@ -95,7 +95,7 @@ struct MenuView: View {
 
     private var settings: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("생성 설정")
+            Text("설정")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             HStack {
@@ -120,6 +120,19 @@ struct MenuView: View {
             Text("생성되는 값: \(SecretGenerator.length(format: format, bytes: bytes))자")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
+            Divider()
+                .padding(.vertical, 2)
+            HStack {
+                Text("로그인 시 실행")
+                Spacer()
+                Toggle("로그인 시 실행", isOn: Binding(
+                    get: { model.launchAtLogin },
+                    set: { model.setLaunchAtLogin($0) }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .controlSize(.mini)
+            }
         }
         .font(.callout)
         .padding(10)
@@ -128,23 +141,14 @@ struct MenuView: View {
 
     private var footer: some View {
         HStack {
-            Toggle("로그인 시 실행", isOn: Binding(
-                get: { model.launchAtLogin },
-                set: { model.setLaunchAtLogin($0) }
-            ))
-            .toggleStyle(.switch)
-            .controlSize(.mini)
+            FooterButton(systemName: "gearshape", title: "설정", active: settingsOpen) { settingsOpen.toggle() }
             Spacer()
-            FooterIconButton(systemName: "gearshape", active: settingsOpen) { settingsOpen.toggle() }
-                .help("생성 설정")
-            Button("종료") {
+            FooterButton(systemName: "power", title: "종료") {
                 InputSourceGuard.restore()
                 NSApplication.shared.terminate(nil)
             }
-                .buttonStyle(.plain)
         }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+        .padding(.horizontal, -6)
     }
 
     private func open() {
@@ -313,19 +317,29 @@ private struct InlinePressStyle: ButtonStyle {
     }
 }
 
-private struct FooterIconButton: View {
+private struct FooterButton: View {
     let systemName: String
-    let active: Bool
+    let title: String
+    var active = false
     let action: () -> Void
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(active || hovering ? .primary : .secondary)
-                .padding(4)
-                .contentShape(Rectangle())
+            HStack(spacing: 5) {
+                Image(systemName: systemName)
+                    .font(.system(size: 11, weight: .medium))
+                Text(title)
+            }
+            .font(.caption)
+            .foregroundStyle(active || hovering ? .primary : .secondary)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(.primary.opacity(active ? 0.08 : (hovering ? 0.06 : 0)))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 6))
         }
         .buttonStyle(InlinePressStyle())
         .pointingHandCursor(hovering: $hovering)
