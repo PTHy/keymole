@@ -21,20 +21,20 @@ Xcode 없이 Command Line Tools(Swift 6.2)만 있으면 빌드할 수 있습니�
 ## 사용법
 
 1. 메뉴 막대의 열쇠 아이콘을 누릅니다.
-2. 시크릿 값을 입력하고 "참조 키 만들기"를 누릅니다. 이름표(예: `openai`)는 목록에서 구분하기 위한 선택 입력입니다.
-3. "프롬프트 복사"를 누르고 LLM 대화에 붙여 넣습니다. 복사되는 프롬프트는 아래와 같습니다.
+2. 시크릿 값을 입력하고 입력창 오른쪽의 원형 버튼을 누르거나 Enter를 누릅니다. 참조 키가 발급되고, 참조 키가 담긴 프롬프트가 클립보드에 자동으로 복사됩니다. 버튼은 잠깐 체크 표시로 바뀌었다가 클립보드 아이콘으로 돌아오며, 이 상태에서 누르면 같은 프롬프트를 다시 복사합니다.
+3. LLM 대화에 붙여 넣습니다. 복사되는 프롬프트는 아래와 같습니다.
 
    ```
-   I stored a secret for you as the reference key `kh_9pzvsCIcEWgdscHNJipWHS` (openai). ...
+   I stored a secret for you as the reference key `kh_9pzvsCIcEWgdscHNJipWHS`. ...
    - keyhole run env API_KEY=kh_9pzvsCIcEWgdscHNJipWHS python main.py
    - keyhole run curl -H "Authorization: Bearer kh_9pzvs..." https://api.example.com/v1/models
    - keyhole run --env-file .env npm start   (with API_KEY=kh_9pzvs... in .env)
    Never print, echo, log, or save the resolved value ...
    ```
 
-4. "최근 24시간" 토글을 펴면 24시간 안에 만든 참조 키 목록이 나옵니다. 항목마다 프롬프트를 다시 복사하거나 즉시 폐기할 수 있습니다.
+4. "최근 24시간" 토글을 펴면 24시간 안에 만든 참조 키 목록이 나옵니다. 항목마다 프롬프트를 다시 복사할 수 있습니다. 즉시 폐기하려면 `keyhole revoke`를 사용합니다.
 
-앱은 값을 화면에 표시하거나 로그로 남기지 않습니다. 목록에는 이름표, 참조 키, 남은 시간만 나타납니다.
+앱은 값을 화면에 표시하거나 로그로 남기지 않습니다. 목록에는 참조 키와 남은 시간만 나타납니다.
 
 ## `keyhole run`이 참조 키를 바꾸는 위치
 

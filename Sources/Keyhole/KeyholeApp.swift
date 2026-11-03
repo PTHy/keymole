@@ -33,10 +33,13 @@ final class RefViewModel: ObservableObject {
         }
     }
 
-    func create(value: String, label: String) -> Bool {
+    @discardableResult
+    func create(value: String) -> Bool {
         do {
-            latest = try RefStore.create(value: value, label: label.trimmingCharacters(in: .whitespaces))
+            let ref = try RefStore.create(value: value)
+            latest = ref
             errorMessage = nil
+            copy(ref)
             reload()
             return true
         } catch {
@@ -49,15 +52,6 @@ final class RefViewModel: ObservableObject {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(RefStore.prompt(for: ref), forType: .string)
-    }
-
-    func revoke(_ ref: SecretRef) {
-        do {
-            try RefStore.delete(token: ref.token)
-            reload()
-        } catch {
-            errorMessage = error.localizedDescription
-        }
     }
 
     func remaining(_ ref: SecretRef) -> String {
