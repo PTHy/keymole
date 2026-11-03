@@ -12,7 +12,7 @@ Apple 기본 프레임워크(SwiftUI, Security, ServiceManagement)만 사용하�
 
 `install.sh`는 다음 작업을 수행합니다.
 
-1. SwiftPM으로 릴리스 빌드를 만들고, ad-hoc 서명한 `Keyhole.app`을 `~/Applications`에 복사합니다.
+1. SwiftPM으로 릴리스 빌드를 만들고, ad-hoc 서명한 `Keyhole.app`을 `/Applications`에 복사합니다. `/Applications`에 쓸 수 없으면 `~/Applications`에 복사하고, `KEYHOLE_APP_DIR`로 위치를 직접 지정할 수도 있습니다.
 2. CLI로 쓸 수 있도록 `~/.local/bin/keyhole` 심볼릭 링크를 만듭니다. `~/.local/bin`이 `PATH`에 없으면 추가하라는 안내를 출력합니다.
 3. 앱을 실행합니다.
 

@@ -2,7 +2,13 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DEST="$HOME/Applications"
+if [ -n "${KEYHOLE_APP_DIR:-}" ]; then
+    DEST="$KEYHOLE_APP_DIR"
+elif [ -w /Applications ]; then
+    DEST="/Applications"
+else
+    DEST="$HOME/Applications"
+fi
 BIN_DIR="$HOME/.local/bin"
 
 "$ROOT/scripts/build-app.sh"
