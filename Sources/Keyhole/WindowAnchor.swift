@@ -38,7 +38,7 @@ struct MenuBarWindowAnchor: NSViewRepresentable {
 
         private func visibilityChanged() {
             guard let window else { return }
-            let visible = window.isVisible && window.occlusionState.contains(.visible)
+            let visible = window.isVisible
             guard visible != shown else { return }
             shown = visible
             if visible {
