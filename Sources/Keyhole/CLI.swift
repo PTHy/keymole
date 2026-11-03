@@ -3,13 +3,15 @@ import Foundation
 import KeyholeCore
 
 enum CLI {
-    static let commands: Set<String> = ["run", "new", "list", "revoke", "help", "--help", "-h"]
+    static let commands: Set<String> = ["run", "apply", "new", "list", "revoke", "help", "--help", "-h"]
 
     static let usage = """
     usage:
       keyhole run [--env-file FILE ...] [--] COMMAND [ARG ...]
           Replaces kh_ reference keys in arguments, environment variables,
           and env files with their real values, then runs COMMAND.
+      keyhole apply FILE [FILE ...]
+          Permanently replaces kh_ reference keys inside the files with their real values.
       keyhole new [LABEL]        (value is read from stdin, prints the reference key)
       keyhole list               (reference keys created in the last 24 hours)
       keyhole revoke TOKEN
@@ -31,6 +33,8 @@ enum CLI {
                     let minutes = Int(ref.expiresAt.timeIntervalSince(now) / 60)
                     print("\(ref.token)\t\(ref.label)\t\(minutes / 60)h\(minutes % 60)m left")
                 }
+            case "apply" where args.count >= 2:
+                try apply(Array(args.dropFirst()))
             case "revoke" where args.count == 2:
                 try RefStore.delete(token: args[1])
             case "help", "--help", "-h":
@@ -77,6 +81,29 @@ enum CLI {
         let cArgs = command.map { strdup($0) } + [nil]
         execvp(command[0], cArgs)
         fail("keyhole: \(command[0]): \(String(cString: strerror(errno)))")
+    }
+
+    private static func apply(_ paths: [String]) throws {
+        let now = Date()
+        var pending: [(url: URL, text: String, count: Int)] = []
+        for path in paths {
+            let url = URL(fileURLWithPath: path).resolvingSymlinksInPath()
+            let original = try String(contentsOf: url, encoding: .utf8)
+            let count = RefStore.tokenCount(in: original)
+            if count == 0 {
+                print("\(path): 참조 키 없음")
+                continue
+            }
+            pending.append((url, try RefStore.substitute(in: original, now: now), count))
+        }
+        for item in pending {
+            let attributes = try FileManager.default.attributesOfItem(atPath: item.url.path)
+            try Data(item.text.utf8).write(to: item.url, options: .atomic)
+            if let permissions = attributes[.posixPermissions] {
+                try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: item.url.path)
+            }
+            print("\(item.url.path): 참조 키 \(item.count)개를 실제 값으로 대치함")
+        }
     }
 
     private static func parseEnvFile(_ path: String) throws -> [(String, String)] {

@@ -128,6 +128,11 @@ public enum RefStore {
         return String(decoding: data, as: UTF8.self)
     }
 
+    public static func tokenCount(in text: String) -> Int {
+        guard text.contains(tokenPrefix), let regex = try? NSRegularExpression(pattern: tokenPattern) else { return 0 }
+        return regex.numberOfMatches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
+    }
+
     public static func substitute(in text: String, now: Date = Date()) throws -> String {
         guard text.contains(tokenPrefix) else { return text }
         let regex = try NSRegularExpression(pattern: tokenPattern)
@@ -150,10 +155,9 @@ public enum RefStore {
         let expires = formatter.string(from: ref.expiresAt)
         return """
         Keyhole(이 Mac의 로컬 시크릿 보관 도구)에 시크릿을 저장했습니다. 실제 값 대신 참조 키 \(token) 를 쓰세요 (만료 \(expires)).
-        시크릿이 들어갈 자리(인자, 환경변수, .env)에 참조 키를 넣고 아래 예처럼 실행하면, 실행 직전에 실제 값으로 바뀝니다.
-        예: \(command) run env OPENAI_API_KEY=\(token) python main.py
-        .env 사용: \(command) run --env-file .env npm start
-        값을 출력하거나 파일·로그에 남기지 말고, 만료 오류가 나면 사용자에게 새 참조 키를 요청하세요.
+        시크릿이 들어갈 파일에 참조 키를 적고 아래 명령을 실행하면, 파일 속 참조 키가 실제 값으로 바뀌어 저장됩니다.
+        예: \(command) apply .env
+        대치한 파일은 다시 열거나 출력하거나 커밋하지 마세요(실제 값이 들어 있음). 만료 오류가 나면 사용자에게 새 참조 키를 요청하세요.
         """
     }
 }
