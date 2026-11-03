@@ -149,28 +149,11 @@ public enum RefStore {
         formatter.dateFormat = "yyyy-MM-dd HH:mm"
         let expires = formatter.string(from: ref.expiresAt)
         return """
-        [Keyhole 시크릿 참조]
-        사용자가 이 Mac의 Keyhole(macOS 키체인에 시크릿을 보관하는 로컬 도구)에 시크릿 값을 저장했습니다. 실제 값은 공유하지 않고, 아래 참조 키로만 사용합니다.
-
-        - 참조 키: \(token)
-        - 만료: \(expires) (저장 후 24시간)
-        - 실행 명령: \(command)
-
-        사용 방법: 시크릿이 들어갈 자리(명령 인자, 환경변수, .env 파일)에 참조 키를 그대로 쓰고, 실행할 명령 앞에 `\(command) run`을 붙이세요. Keyhole이 실행 직전에 참조 키를 실제 값으로 바꿔서 명령을 실행합니다. 환경변수 이름은 사용하는 SDK나 서비스에 맞게 정하면 됩니다.
-
-        # 환경변수로 전달
-        \(command) run env OPENAI_API_KEY=\(token) python main.py
-
-        # HTTP 헤더로 전달
-        \(command) run curl -H "Authorization: Bearer \(token)" https://api.example.com/v1/models
-
-        # .env 파일로 전달 (.env 파일에 OPENAI_API_KEY=\(token) 처럼 참조 키를 적어 둠)
-        \(command) run --env-file .env npm start
-
-        규칙:
-        - 실제 값을 출력하거나 파일, 로그, 커밋에 남기지 마세요. `\(command) run`으로 echo, printenv, env를 단독 실행하는 등 값을 드러내는 명령은 실행하지 마세요.
-        - 코드와 .env 파일에는 참조 키만 적습니다. 참조 키 자체는 노출되어도 됩니다.
-        - 만료되었거나 등록되지 않은 참조 키라는 오류가 나오면, 사용자에게 Keyhole에서 새 참조 키를 발급해 달라고 요청하세요.
+        Keyhole(이 Mac의 로컬 시크릿 보관 도구)에 시크릿을 저장했습니다. 실제 값 대신 참조 키 \(token) 를 쓰세요 (만료 \(expires)).
+        시크릿이 들어갈 자리(인자, 환경변수, .env)에 참조 키를 넣고 아래 예처럼 실행하면, 실행 직전에 실제 값으로 바뀝니다.
+        예: \(command) run env OPENAI_API_KEY=\(token) python main.py
+        .env 사용: \(command) run --env-file .env npm start
+        값을 출력하거나 파일·로그에 남기지 말고, 만료 오류가 나면 사용자에게 새 참조 키를 요청하세요.
         """
     }
 }

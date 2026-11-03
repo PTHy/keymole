@@ -25,15 +25,11 @@ Xcode 없이 Command Line Tools(Swift 6.2)만 있으면 빌드할 수 있습니�
 3. LLM 대화에 붙여 넣습니다. 복사되는 프롬프트는 아래와 같습니다.
 
    ```
-   [Keyhole 시크릿 참조]
-   사용자가 이 Mac의 Keyhole(macOS 키체인에 시크릿을 보관하는 로컬 도구)에 시크릿 값을 저장했습니다. ...
-   - 참조 키: kh_9pzvsCIcEWgdscHNJipWHS
-   - 만료: 2026-11-04 18:27 (저장 후 24시간)
-   - 실행 명령: /Users/<사용자>/.local/bin/keyhole
-   # 환경변수로 전달
-   /Users/<사용자>/.local/bin/keyhole run env OPENAI_API_KEY=kh_9pzvs... python main.py
-   ...
-   규칙: 실제 값을 출력하거나 남기지 말 것, 만료 시 사용자에게 새 참조 키 요청 ...
+   Keyhole(이 Mac의 로컬 시크릿 보관 도구)에 시크릿을 저장했습니다. 실제 값 대신 참조 키 kh_9pzvsCIcEWgdscHNJipWHS 를 쓰세요 (만료 2026-11-04 18:28).
+   시크릿이 들어갈 자리(인자, 환경변수, .env)에 참조 키를 넣고 아래 예처럼 실행하면, 실행 직전에 실제 값으로 바뀝니다.
+   예: /Users/<사용자>/.local/bin/keyhole run env OPENAI_API_KEY=kh_9pzvsCIcEWgdscHNJipWHS python main.py
+   .env 사용: /Users/<사용자>/.local/bin/keyhole run --env-file .env npm start
+   값을 출력하거나 파일·로그에 남기지 말고, 만료 오류가 나면 사용자에게 새 참조 키를 요청하세요.
    ```
 
    실행 명령에는 실제 실행 파일의 절대 경로가 들어가므로, LLM이 쓰는 셸의 PATH에 `~/.local/bin`이 없어도 명령이 동작합니다.
