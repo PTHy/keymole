@@ -29,12 +29,9 @@ struct MenuView: View {
             .padding(14)
         }
         .frame(width: 300)
-        .background(MenuBarWindowAnchor())
+        .background(MenuBarWindowAnchor(onOpen: open, onClose: close))
         .animation(.easeOut(duration: 0.2), value: historyOpen)
-        .onAppear {
-            model.reload()
-            secretFocused = true
-        }
+        .onAppear(perform: open)
         .onReceive(ticker) { _ in model.reload() }
     }
 
@@ -102,6 +99,17 @@ struct MenuView: View {
         .foregroundStyle(.secondary)
     }
 
+    private func open() {
+        model.reload()
+        secretFocused = true
+    }
+
+    private func close() {
+        secret = ""
+        saved = nil
+        historyOpen = false
+    }
+
     private func primaryAction() -> Bool {
         if let saved {
             model.copy(saved)
@@ -130,6 +138,7 @@ private struct SecretField: View {
                 .textFieldStyle(.plain)
                 .focused(focused)
                 .disabled(locked)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .padding(.horizontal, 11)
         .frame(height: 34)
@@ -141,9 +150,7 @@ private struct SecretField: View {
             RoundedRectangle(cornerRadius: 10)
                 .strokeBorder(.primary.opacity(borderOpacity), lineWidth: 1)
         )
-        .contentShape(RoundedRectangle(cornerRadius: 10))
         .onHover { hovering = $0 }
-        .onTapGesture { if !locked { focused.wrappedValue = true } }
         .animation(.easeOut(duration: 0.12), value: hovering)
         .animation(.easeOut(duration: 0.12), value: focused.wrappedValue)
     }

@@ -2,23 +2,52 @@ import AppKit
 import SwiftUI
 
 struct MenuBarWindowAnchor: NSViewRepresentable {
+    var onOpen: () -> Void = {}
+    var onClose: () -> Void = {}
+
     func makeNSView(context: Context) -> AnchorView { AnchorView() }
-    func updateNSView(_ nsView: AnchorView, context: Context) { nsView.pin() }
+
+    func updateNSView(_ nsView: AnchorView, context: Context) {
+        nsView.onOpen = onOpen
+        nsView.onClose = onClose
+        nsView.pin()
+    }
 
     final class AnchorView: NSView {
+        var onOpen: () -> Void = {}
+        var onClose: () -> Void = {}
         private var observers: [NSObjectProtocol] = []
+
+        private var shown = false
 
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             observers.forEach(NotificationCenter.default.removeObserver)
             observers = []
             guard let window else { return }
-            for name in [NSWindow.didResizeNotification, NSWindow.didMoveNotification, NSWindow.didBecomeKeyNotification] {
+            for name in [NSWindow.didResizeNotification, NSWindow.didMoveNotification] {
                 observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
                     MainActor.assumeIsolated { self?.pin() }
                 })
             }
-            DispatchQueue.main.async { [weak self] in self?.pin() }
+            observers.append(NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { self?.visibilityChanged() }
+            })
+            DispatchQueue.main.async { [weak self] in self?.visibilityChanged() }
+        }
+
+        private func visibilityChanged() {
+            guard let window else { return }
+            let visible = window.isVisible && window.occlusionState.contains(.visible)
+            guard visible != shown else { return }
+            shown = visible
+            if visible {
+                pin()
+                window.makeKeyAndOrderFront(nil)
+                onOpen()
+            } else {
+                onClose()
+            }
         }
 
         func pin() {
