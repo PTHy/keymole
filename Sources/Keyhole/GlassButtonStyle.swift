@@ -85,11 +85,11 @@ struct FlashingIconButton: View {
         } label: {
             Image(systemName: flashing ? "checkmark" : icon)
                 .font(.system(size: size * 0.42, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace))
+                .contentTransition(.symbolEffect(.replace, options: .speed(0.6)))
                 .foregroundStyle(highlighted ? Color.black : Color.primary)
                 .frame(width: size, height: size)
         }
         .buttonStyle(GlassPressButtonStyle(tint: highlighted ? .white.opacity(0.92) : nil, shape: Circle()))
-        .animation(.easeOut(duration: 0.15), value: highlighted)
+        .animation(.easeInOut(duration: 0.35), value: highlighted)
     }
 }
