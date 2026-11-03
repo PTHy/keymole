@@ -6,6 +6,9 @@ struct MenuView: View {
     @State private var secret = ""
     @State private var saved: SecretRef?
     @State private var historyOpen = false
+    @State private var settingsOpen = false
+    @AppStorage("generatorFormat") private var format: SecretFormat = .hex
+    @AppStorage("generatorBytes") private var bytes = 32
     @FocusState private var secretFocused: Bool
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
@@ -24,6 +27,10 @@ struct MenuView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 historySection
+                if settingsOpen {
+                    settings
+                        .transition(.opacity)
+                }
                 footer
             }
             .padding(14)
@@ -31,6 +38,7 @@ struct MenuView: View {
         .frame(width: 300)
         .background(MenuBarWindowAnchor(onOpen: open, onClose: close))
         .animation(.easeOut(duration: 0.2), value: historyOpen)
+        .animation(.easeOut(duration: 0.2), value: settingsOpen)
         .onAppear(perform: open)
         .onReceive(ticker) { _ in model.reload() }
     }
@@ -41,7 +49,9 @@ struct MenuView: View {
                 placeholder: saved == nil ? "시크릿 값" : "저장됨 · 다시 열면 새로 입력",
                 text: $secret,
                 locked: saved != nil,
-                focused: $secretFocused
+                focused: $secretFocused,
+                onGenerate: { secret = SecretGenerator.generate(format: format, bytes: bytes) },
+                onCopy: { model.copyText(secret) }
             )
             FlashingIconButton(
                 icon: saved == nil ? "square.and.arrow.down" : "doc.on.clipboard",
@@ -83,6 +93,39 @@ struct MenuView: View {
         }
     }
 
+    private var settings: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("생성 설정")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            HStack {
+                Text("형식")
+                Spacer()
+                Picker("형식", selection: $format) {
+                    ForEach(SecretFormat.allCases) { Text($0.title).tag($0) }
+                }
+                .labelsHidden()
+                .fixedSize()
+            }
+            HStack {
+                Text("길이")
+                Spacer()
+                Picker("길이", selection: $bytes) {
+                    ForEach(SecretGenerator.byteOptions, id: \.self) { Text("\($0)바이트").tag($0) }
+                }
+                .labelsHidden()
+                .pickerStyle(.segmented)
+                .fixedSize()
+            }
+            Text("생성되는 값: \(SecretGenerator.length(format: format, bytes: bytes))자")
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+        .font(.callout)
+        .padding(10)
+        .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
+    }
+
     private var footer: some View {
         HStack {
             Toggle("로그인 시 실행", isOn: Binding(
@@ -92,6 +135,8 @@ struct MenuView: View {
             .toggleStyle(.switch)
             .controlSize(.mini)
             Spacer()
+            FooterIconButton(systemName: "gearshape", active: settingsOpen) { settingsOpen.toggle() }
+                .help("생성 설정")
             Button("종료") {
                 InputSourceGuard.restore()
                 NSApplication.shared.terminate(nil)
@@ -113,6 +158,7 @@ struct MenuView: View {
         secret = ""
         saved = nil
         historyOpen = false
+        settingsOpen = false
     }
 
     private func primaryAction() -> Bool {
@@ -132,6 +178,8 @@ private struct SecretField: View {
     @Binding var text: String
     let locked: Bool
     var focused: FocusState<Bool>.Binding
+    let onGenerate: () -> Void
+    let onCopy: () -> Void
     @State private var hovering = false
 
     var body: some View {
@@ -144,8 +192,12 @@ private struct SecretField: View {
                 .focused(focused)
                 .disabled(locked)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if !locked {
+                InlineActionButton(isEmpty: text.isEmpty, onGenerate: onGenerate, onCopy: onCopy)
+            }
         }
-        .padding(.horizontal, 11)
+        .padding(.leading, 11)
+        .padding(.trailing, 5)
         .frame(height: 34)
         .background(
             RoundedRectangle(cornerRadius: 10)
@@ -211,5 +263,72 @@ private struct HistoryRow: View {
         .padding(.vertical, 5)
         .padding(.horizontal, 10)
         .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+private struct InlineActionButton: View {
+    let isEmpty: Bool
+    let onGenerate: () -> Void
+    let onCopy: () -> Void
+    @State private var hovering = false
+    @State private var copied = false
+    @State private var resetTask: Task<Void, Never>?
+
+    var body: some View {
+        Button {
+            if isEmpty {
+                onGenerate()
+            } else {
+                onCopy()
+                copied = true
+                resetTask?.cancel()
+                resetTask = Task {
+                    try? await Task.sleep(for: .seconds(1.2))
+                    guard !Task.isCancelled else { return }
+                    copied = false
+                }
+            }
+        } label: {
+            Text(isEmpty ? "생성" : (copied ? "복사됨" : "복사"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(copied ? .green : .primary)
+                .padding(.horizontal, 9)
+                .padding(.vertical, 4)
+                .background(Capsule().fill(.primary.opacity(hovering ? 0.14 : 0.08)))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(InlinePressStyle())
+        .pointingHandCursor(hovering: $hovering)
+        .animation(.easeOut(duration: 0.12), value: hovering)
+        .animation(.easeOut(duration: 0.12), value: copied)
+        .help(isEmpty ? "랜덤 값 생성" : "입력된 값 복사")
+    }
+}
+
+private struct InlinePressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+    }
+}
+
+private struct FooterIconButton: View {
+    let systemName: String
+    let active: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundStyle(active || hovering ? .primary : .secondary)
+                .padding(4)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(InlinePressStyle())
+        .pointingHandCursor(hovering: $hovering)
+        .animation(.easeOut(duration: 0.12), value: hovering)
     }
 }

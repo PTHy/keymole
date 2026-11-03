@@ -43,9 +43,13 @@ final class RefViewModel: ObservableObject {
     }
 
     func copy(_ ref: SecretRef) {
+        copyText(RefStore.prompt(for: ref))
+    }
+
+    func copyText(_ text: String) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
-        pasteboard.setString(RefStore.prompt(for: ref), forType: .string)
+        pasteboard.setString(text, forType: .string)
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {

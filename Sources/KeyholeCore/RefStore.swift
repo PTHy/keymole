@@ -40,18 +40,8 @@ public enum RefStore {
     public static let tokenPrefix = "kh_"
     public static let tokenPattern = #"kh_[A-Za-z0-9]{22}"#
 
-    private static let alphabet = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789")
-
     public static func makeToken() -> String {
-        var result = tokenPrefix
-        while result.count < tokenPrefix.count + 22 {
-            var byte: UInt8 = 0
-            guard SecRandomCopyBytes(kSecRandomDefault, 1, &byte) == errSecSuccess else { continue }
-            if byte < 248 {
-                result.append(alphabet[Int(byte) % alphabet.count])
-            }
-        }
-        return result
+        tokenPrefix + SecretGenerator.randomAlphanumeric(count: 22)
     }
 
     @discardableResult
