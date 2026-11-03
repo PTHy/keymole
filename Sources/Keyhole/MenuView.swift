@@ -48,7 +48,7 @@ struct MenuView: View {
                 .frame(height: 34)
                 .glassEffect(.regular, in: Capsule())
             FlashingIconButton(
-                icon: saved == nil ? "arrow.up" : "doc.on.clipboard",
+                icon: saved == nil ? "square.and.arrow.down" : "doc.on.clipboard",
                 size: 34,
                 tint: saved == nil && !secret.isEmpty ? .accentColor : nil,
                 action: primaryAction
@@ -126,7 +126,7 @@ private struct HistoryToggle: View {
         } label: {
             HStack(spacing: 6) {
                 Text("최근 24시간")
-                Text("\(count)").monospacedDigit()
+                Text("\(count)항목").monospacedDigit()
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
