@@ -25,12 +25,18 @@ Xcode 없이 Command Line Tools(Swift 6.2)만 있으면 빌드할 수 있습니�
 3. LLM 대화에 붙여 넣습니다. 복사되는 프롬프트는 아래와 같습니다.
 
    ```
-   I stored a secret for you as the reference key `kh_9pzvsCIcEWgdscHNJipWHS`. ...
-   - keyhole run env API_KEY=kh_9pzvsCIcEWgdscHNJipWHS python main.py
-   - keyhole run curl -H "Authorization: Bearer kh_9pzvs..." https://api.example.com/v1/models
-   - keyhole run --env-file .env npm start   (with API_KEY=kh_9pzvs... in .env)
-   Never print, echo, log, or save the resolved value ...
+   [Keyhole 시크릿 참조]
+   사용자가 이 Mac의 Keyhole(macOS 키체인에 시크릿을 보관하는 로컬 도구)에 시크릿 값을 저장했습니다. ...
+   - 참조 키: kh_9pzvsCIcEWgdscHNJipWHS
+   - 만료: 2026-11-04 18:27 (저장 후 24시간)
+   - 실행 명령: /Users/<사용자>/.local/bin/keyhole
+   # 환경변수로 전달
+   /Users/<사용자>/.local/bin/keyhole run env OPENAI_API_KEY=kh_9pzvs... python main.py
+   ...
+   규칙: 실제 값을 출력하거나 남기지 말 것, 만료 시 사용자에게 새 참조 키 요청 ...
    ```
+
+   실행 명령에는 실제 실행 파일의 절대 경로가 들어가므로, LLM이 쓰는 셸의 PATH에 `~/.local/bin`이 없어도 명령이 동작합니다.
 
    - 입력창 오른쪽 끝의 "생성" 버튼을 누르면 랜덤 시크릿 값이 채워집니다. 값이 들어 있으면 버튼이 "복사"로 바뀌고, 누르면 그 값 자체가 클립보드에 복사됩니다. 서비스 설정에 붙여 넣을 때 쓰고, 이 값을 LLM 대화에 붙여 넣지 않도록 주의하세요.
    - 생성 형식은 하단 톱니바퀴 아이콘에서 바꿉니다. 형식은 hex, base64, base64url, 영문+숫자 중에서, 길이는 16, 32, 64바이트 중에서 고릅니다. 기본값인 hex 32바이트는 `openssl rand -hex 32`와 같은 형태이며, 값은 macOS 보안 난수(`SecRandomCopyBytes`)로 만듭니다.

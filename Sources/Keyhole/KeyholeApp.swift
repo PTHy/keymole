@@ -43,7 +43,17 @@ final class RefViewModel: ObservableObject {
     }
 
     func copy(_ ref: SecretRef) {
-        copyText(RefStore.prompt(for: ref))
+        copyText(RefStore.prompt(for: ref, command: Self.cliCommand()))
+    }
+
+    static func cliCommand() -> String {
+        let installed = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".local/bin/keyhole")
+        let own = Bundle.main.executableURL?.resolvingSymlinksInPath()
+        if let own, installed.resolvingSymlinksInPath() == own {
+            return installed.path.contains(" ") ? "\"\(installed.path)\"" : installed.path
+        }
+        guard let path = own?.path else { return "keyhole" }
+        return path.contains(" ") ? "\"\(path)\"" : path
     }
 
     func copyText(_ text: String) {
