@@ -7,7 +7,7 @@ struct MenuView: View {
     @State private var namespace = ""
     @State private var name = ""
     @State private var value = ""
-    @State private var pendingDelete: EnvchainEntry?
+    @State private var pendingDelete: SecretEntry?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -45,11 +45,6 @@ struct MenuView: View {
             SecureField("값", text: $value)
                 .onSubmit(save)
             HStack {
-                if store.envchainPath == nil {
-                    Text("envchain 미설치: brew install envchain")
-                        .font(.caption)
-                        .foregroundStyle(.orange)
-                }
                 Spacer()
                 Button("저장", action: save)
                     .keyboardShortcut(.defaultAction)
@@ -63,27 +58,32 @@ struct MenuView: View {
         Group {
             if store.entries.isEmpty {
                 Text("저장된 항목이 없습니다").foregroundStyle(.secondary)
+            } else if store.entries.count + store.grouped.count <= 12 {
+                groupedEntries
             } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(store.grouped, id: \.namespace) { group in
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(group.namespace)
-                                    .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.secondary)
-                                ForEach(group.entries) { entry in
-                                    row(entry)
-                                }
-                            }
-                        }
-                    }
-                }
-                .frame(maxHeight: 280)
+                ScrollView { groupedEntries }
+                    .frame(height: 300)
             }
         }
     }
 
-    private func row(_ entry: EnvchainEntry) -> some View {
+    private var groupedEntries: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(store.grouped, id: \.namespace) { group in
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(group.namespace)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    ForEach(group.entries) { entry in
+                        row(entry)
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func row(_ entry: SecretEntry) -> some View {
         HStack {
             Text(entry.name)
                 .font(.system(.body, design: .monospaced))
@@ -95,7 +95,7 @@ struct MenuView: View {
             } label: {
                 Image(systemName: "doc.on.doc")
             }
-            .help("envchain 참조 복사")
+            .help("keyhole run 참조 복사")
             Button {
                 pendingDelete = entry
             } label: {

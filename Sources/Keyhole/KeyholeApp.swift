@@ -3,7 +3,6 @@ import KeyholeCore
 import ServiceManagement
 import SwiftUI
 
-@main
 struct KeyholeApp: App {
     @StateObject private var store = EntryStore()
 
@@ -18,13 +17,12 @@ struct KeyholeApp: App {
 
 @MainActor
 final class EntryStore: ObservableObject {
-    @Published private(set) var entries: [EnvchainEntry] = []
+    @Published private(set) var entries: [SecretEntry] = []
     @Published var message: String?
     @Published var isError = false
     @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
-    let envchainPath = EnvchainKeychain.envchainPath()
 
-    var grouped: [(namespace: String, entries: [EnvchainEntry])] {
+    var grouped: [(namespace: String, entries: [SecretEntry])] {
         Dictionary(grouping: entries, by: \.namespace)
             .map { ($0.key, $0.value.sorted { $0.name < $1.name }) }
             .sorted { $0.namespace < $1.namespace }
@@ -32,7 +30,7 @@ final class EntryStore: ObservableObject {
 
     func reload() {
         do {
-            entries = try EnvchainKeychain.list()
+            entries = try KeychainStore.list()
         } catch {
             show(error)
         }
@@ -40,7 +38,7 @@ final class EntryStore: ObservableObject {
 
     func save(namespace: String, name: String, value: String) -> Bool {
         do {
-            try EnvchainKeychain.save(namespace: namespace, name: name, value: value)
+            try KeychainStore.save(namespace: namespace, name: name, value: value)
             reload()
             show("\(namespace) / \(name) 저장 완료")
             return true
@@ -50,9 +48,9 @@ final class EntryStore: ObservableObject {
         }
     }
 
-    func delete(_ entry: EnvchainEntry) {
+    func delete(_ entry: SecretEntry) {
         do {
-            try EnvchainKeychain.delete(entry)
+            try KeychainStore.delete(entry)
             reload()
             show("\(entry.namespace) / \(entry.name) 삭제 완료")
         } catch {
@@ -60,7 +58,7 @@ final class EntryStore: ObservableObject {
         }
     }
 
-    func copy(_ entry: EnvchainEntry, style: CopyStyle) {
+    func copy(_ entry: SecretEntry, style: CopyStyle) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(Reference.text(for: entry, style: style), forType: .string)

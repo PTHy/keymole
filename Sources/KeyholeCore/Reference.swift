@@ -17,17 +17,17 @@ public enum CopyStyle: String, CaseIterable, Identifiable, Sendable {
 }
 
 public enum Reference {
-    public static func command(for entry: EnvchainEntry) -> String {
-        "envchain \(entry.namespace) <command>"
+    public static func command(for entry: SecretEntry) -> String {
+        "keyhole run \(entry.namespace) <command>"
     }
 
-    public static func guidance(for entry: EnvchainEntry) -> String {
-        "\(entry.name) is available via `envchain \(entry.namespace)`. "
-            + "Wrap commands like `envchain \(entry.namespace) python main.py`. "
+    public static func guidance(for entry: SecretEntry) -> String {
+        "\(entry.name) is available via `keyhole run \(entry.namespace)`. "
+            + "Wrap commands like `keyhole run \(entry.namespace) python main.py`. "
             + "Do not print or echo the value."
     }
 
-    public static func text(for entry: EnvchainEntry, style: CopyStyle) -> String {
+    public static func text(for entry: SecretEntry, style: CopyStyle) -> String {
         switch style {
         case .commandAndGuidance: return command(for: entry) + "\n" + guidance(for: entry)
         case .commandOnly: return command(for: entry)
