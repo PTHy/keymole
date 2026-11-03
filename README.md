@@ -1,6 +1,8 @@
 # Keyhole
 
-API 키를 LLM 채팅에 붙여 넣지 않고 쓰기 위한 macOS 메뉴 막대 앱입니다. 메뉴 막대에서 시크릿을 입력하면 macOS 키체인에 저장하고, 클립보드에는 값이 아니라 `keyhole run <네임스페이스> <command>` 형태의 참조만 복사합니다. Apple 기본 프레임워크(SwiftUI, Security, ServiceManagement)만 사용하며 외부 도구나 서드파티 의존성이 없습니다.
+API 키를 LLM 채팅에 붙여 넣지 않고 쓰기 위한 macOS 메뉴 막대 앱입니다. 시크릿을 입력하면 무작위 참조 키(`kh_...`)가 발급되고, 복사 버튼을 누르면 이 참조 키와 사용법이 담긴 프롬프트가 클립보드에 들어갑니다. LLM은 참조 키만 보고, 실제 값은 `keyhole run`이 명령을 실행하기 직전에 끼워 넣습니다. 참조 키와 값은 24시간 뒤 자동으로 삭제됩니다.
+
+Apple 기본 프레임워크(SwiftUI, Security, ServiceManagement)만 사용하며 외부 도구나 서드파티 의존성이 없습니다. Liquid Glass UI를 쓰므로 macOS 26 이상이 필요합니다.
 
 ## 설치
 
@@ -14,47 +16,54 @@ API 키를 LLM 채팅에 붙여 넣지 않고 쓰기 위한 macOS 메뉴 막대 
 2. CLI로 쓸 수 있도록 `~/.local/bin/keyhole` 심볼릭 링크를 만듭니다. `~/.local/bin`이 `PATH`에 없으면 추가하라는 안내를 출력합니다.
 3. 앱을 실행합니다.
 
-Xcode 없이 Command Line Tools(Swift 6)만 있으면 빌드할 수 있습니다. 앱 번들만 만들려면 `./scripts/build-app.sh`를 실행하며, 결과물은 `build/Keyhole.app`에 생성됩니다.
+Xcode 없이 Command Line Tools(Swift 6.2)만 있으면 빌드할 수 있습니다. 앱 번들만 만들려면 `./scripts/build-app.sh`를 실행하며, 결과물은 `build/Keyhole.app`에 생성됩니다.
 
 ## 사용법
 
 1. 메뉴 막대의 열쇠 아이콘을 누릅니다.
-2. 네임스페이스(예: `openai`), 환경변수 이름(예: `OPENAI_API_KEY`), 값을 입력하고 저장합니다.
-3. 목록에서 항목 옆의 복사 버튼을 누르면 아래와 같은 텍스트가 복사됩니다. 이 텍스트를 LLM에게 전달하면 됩니다.
+2. 시크릿 값을 입력하고 "참조 키 만들기"를 누릅니다. 이름표(예: `openai`)는 목록에서 구분하기 위한 선택 입력입니다.
+3. "프롬프트 복사"를 누르고 LLM 대화에 붙여 넣습니다. 복사되는 프롬프트는 아래와 같습니다.
 
    ```
-   keyhole run openai <command>
-   OPENAI_API_KEY is available via `keyhole run openai`. Wrap commands like `keyhole run openai python main.py`. Do not print or echo the value.
+   I stored a secret for you as the reference key `kh_9pzvsCIcEWgdscHNJipWHS` (openai). ...
+   - keyhole run env API_KEY=kh_9pzvsCIcEWgdscHNJipWHS python main.py
+   - keyhole run curl -H "Authorization: Bearer kh_9pzvs..." https://api.example.com/v1/models
+   - keyhole run --env-file .env npm start   (with API_KEY=kh_9pzvs... in .env)
+   Never print, echo, log, or save the resolved value ...
    ```
 
-4. 복사 형식(명령어 + 안내문 / 명령어만 / 안내문만)과 로그인 시 실행 여부는 메뉴 하단에서 바꿀 수 있습니다.
+4. "최근 24시간" 토글을 펴면 24시간 안에 만든 참조 키 목록이 나옵니다. 항목마다 프롬프트를 다시 복사하거나 즉시 폐기할 수 있습니다.
 
-앱은 값을 화면에 표시하거나 로그로 남기지 않습니다. 목록에는 이름만 나타납니다.
+앱은 값을 화면에 표시하거나 로그로 남기지 않습니다. 목록에는 이름표, 참조 키, 남은 시간만 나타납니다.
+
+## `keyhole run`이 참조 키를 바꾸는 위치
+
+| 위치 | 예시 |
+|---|---|
+| 명령 인자 | `keyhole run curl -H "Authorization: Bearer kh_..." https://...` |
+| 인자로 넘긴 환경변수 | `keyhole run env API_KEY=kh_... python main.py` |
+| 상위 셸의 환경변수 | `API_KEY=kh_... keyhole run python main.py` |
+| env 파일 | `keyhole run --env-file .env npm start` (`.env`에 `API_KEY=kh_...`) |
+
+명령에 등록되지 않았거나 만료된 참조 키가 들어 있으면 명령을 실행하지 않고 오류로 종료합니다. 명령이 실행되면 종료 코드는 그 명령의 것을 그대로 돌려줍니다.
 
 ## CLI
 
-앱 실행 파일이 CLI 역할도 겸합니다.
-
 | 명령 | 동작 |
 |---|---|
-| `keyhole run NS [--] COMMAND ...` | NS에 저장된 모든 값을 환경변수로 넣고 COMMAND를 실행합니다. 종료 코드는 COMMAND의 것을 그대로 돌려줍니다. |
-| `keyhole list [NS]` | 저장된 네임스페이스와 이름을 출력합니다. 값은 출력하지 않습니다. |
-| `keyhole set NS NAME` | 표준 입력으로 받은 값을 저장합니다. 셸 기록에 남지 않도록 값은 인자로 받지 않습니다. |
-| `keyhole delete NS NAME` | 항목을 삭제합니다. |
+| `keyhole run [--env-file FILE ...] [--] COMMAND ...` | 참조 키를 실제 값으로 바꾸고 COMMAND를 실행합니다. |
+| `keyhole new [LABEL]` | 표준 입력으로 받은 값을 저장하고 참조 키를 출력합니다. |
+| `keyhole list` | 24시간 안에 만든 참조 키, 이름표, 남은 시간을 출력합니다. |
+| `keyhole revoke TOKEN` | 참조 키를 즉시 폐기합니다. |
 
-## 키체인 저장 형식
+## 저장 방식
 
-| 키체인 필드 | 값 |
-|---|---|
-| 클래스 | generic password (login 키체인) |
-| service / label | `keyhole-<네임스페이스>` |
-| account | 환경변수 이름 |
-| description | `keyhole` |
+값은 login 키체인에 generic password로 저장합니다(service `keyhole`, account는 참조 키, comment는 이름표). 만료 시각은 키체인 항목의 생성 시각에 24시간을 더한 값입니다. 만료된 항목은 앱이 목록을 갱신할 때(30초마다)와 `keyhole list`를 실행할 때 키체인에서 삭제됩니다. 앱이 꺼져 있어서 항목이 아직 남아 있더라도, 만료된 참조 키로는 값을 꺼낼 수 없습니다.
 
-항목을 만든 Keyhole 자신만 신뢰 앱으로 등록되므로 `keyhole run`은 허용 창 없이 값을 읽습니다. 다른 프로그램이 이 값을 읽으려 하면 macOS가 허용 창을 띄웁니다. Keyhole은 ad-hoc 서명이라서, 다시 빌드해 설치한 뒤 허용 창이 뜬다면 "항상 허용"을 한 번 눌러 주세요.
+항목을 만든 Keyhole 자신만 신뢰 앱으로 등록되므로 `keyhole run`은 허용 창 없이 값을 읽습니다. Keyhole은 ad-hoc 서명이라서, 다시 빌드해 설치한 뒤 허용 창이 뜬다면 "항상 허용"을 한 번 눌러 주세요.
 
 ## 한계와 주의 사항
 
-- 에이전트가 `keyhole run <ns> env`, `keyhole run <ns> printenv`, `echo $OPENAI_API_KEY` 같은 명령을 실행하면 값이 출력되고, 그 출력은 에이전트의 컨텍스트에 그대로 들어갑니다. 복사되는 안내문은 출력을 금지하라고 요청할 뿐이고 강제하지는 못합니다.
-- 따라서 시크릿은 반드시 사용자가 직접 입력하고, 에이전트가 실행하려는 명령을 승인하기 전에 확인하세요.
+- LLM은 참조 키를 알고 있으므로 `keyhole run echo kh_...`, `keyhole run printenv`처럼 값을 출력하는 명령을 실행할 수 있습니다. 이렇게 출력된 값은 에이전트의 컨텍스트에 그대로 들어갑니다. 프롬프트는 출력을 금지하라고 요청할 뿐이고 강제하지는 못합니다.
+- 따라서 에이전트가 실행하려는 `keyhole run` 명령은 승인하기 전에 확인하세요.
 - 로그인 시 실행은 `SMAppService`를 사용합니다. 앱을 `~/Applications`에 설치한 상태에서 켜야 하며, 시스템 설정의 "로그인 항목"에서 승인을 요구할 수 있습니다.

@@ -4,7 +4,7 @@ import ServiceManagement
 import SwiftUI
 
 struct KeyholeApp: App {
-    @StateObject private var store = EntryStore()
+    @StateObject private var store = RefViewModel()
 
     var body: some Scene {
         MenuBarExtra("Keyhole", systemImage: "key.horizontal") {
@@ -16,53 +16,55 @@ struct KeyholeApp: App {
 }
 
 @MainActor
-final class EntryStore: ObservableObject {
-    @Published private(set) var entries: [SecretEntry] = []
-    @Published var message: String?
-    @Published var isError = false
+final class RefViewModel: ObservableObject {
+    @Published private(set) var refs: [SecretRef] = []
+    @Published private(set) var latest: SecretRef?
+    @Published private(set) var now = Date()
+    @Published var errorMessage: String?
     @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
 
-    var grouped: [(namespace: String, entries: [SecretEntry])] {
-        Dictionary(grouping: entries, by: \.namespace)
-            .map { ($0.key, $0.value.sorted { $0.name < $1.name }) }
-            .sorted { $0.namespace < $1.namespace }
-    }
-
     func reload() {
+        now = Date()
         do {
-            entries = try KeychainStore.list()
+            refs = try RefStore.list(now: now)
+            if let current = latest, !refs.contains(current) { latest = nil }
         } catch {
-            show(error)
+            errorMessage = error.localizedDescription
         }
     }
 
-    func save(namespace: String, name: String, value: String) -> Bool {
+    func create(value: String, label: String) -> Bool {
         do {
-            try KeychainStore.save(namespace: namespace, name: name, value: value)
+            latest = try RefStore.create(value: value, label: label.trimmingCharacters(in: .whitespaces))
+            errorMessage = nil
             reload()
-            show("\(namespace) / \(name) 저장 완료")
             return true
         } catch {
-            show(error)
+            errorMessage = error.localizedDescription
             return false
         }
     }
 
-    func delete(_ entry: SecretEntry) {
+    func copy(_ ref: SecretRef) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(RefStore.prompt(for: ref), forType: .string)
+    }
+
+    func revoke(_ ref: SecretRef) {
         do {
-            try KeychainStore.delete(entry)
+            try RefStore.delete(token: ref.token)
             reload()
-            show("\(entry.namespace) / \(entry.name) 삭제 완료")
         } catch {
-            show(error)
+            errorMessage = error.localizedDescription
         }
     }
 
-    func copy(_ entry: SecretEntry, style: CopyStyle) {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(Reference.text(for: entry, style: style), forType: .string)
-        show("\(entry.name) 참조를 복사했습니다")
+    func remaining(_ ref: SecretRef) -> String {
+        let minutes = max(0, Int(ref.expiresAt.timeIntervalSince(now) / 60))
+        if minutes < 1 { return "곧 만료" }
+        if minutes < 60 { return "\(minutes)분 남음" }
+        return "\(minutes / 60)시간 \(minutes % 60)분 남음"
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
@@ -73,18 +75,8 @@ final class EntryStore: ObservableObject {
                 try SMAppService.mainApp.unregister()
             }
         } catch {
-            show(error)
+            errorMessage = error.localizedDescription
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
-    }
-
-    private func show(_ text: String) {
-        message = text
-        isError = false
-    }
-
-    private func show(_ error: Error) {
-        message = error.localizedDescription
-        isError = true
     }
 }

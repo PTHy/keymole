@@ -3,14 +3,16 @@ import Foundation
 import KeyholeCore
 
 enum CLI {
-    static let commands: Set<String> = ["run", "list", "set", "delete", "help", "--help", "-h"]
+    static let commands: Set<String> = ["run", "new", "list", "revoke", "help", "--help", "-h"]
 
     static let usage = """
     usage:
-      keyhole run NAMESPACE [--] COMMAND [ARG ...]
-      keyhole list [NAMESPACE]
-      keyhole set NAMESPACE NAME      (value is read from stdin)
-      keyhole delete NAMESPACE NAME
+      keyhole run [--env-file FILE ...] [--] COMMAND [ARG ...]
+          Replaces kh_ reference keys in arguments, environment variables,
+          and env files with their real values, then runs COMMAND.
+      keyhole new [LABEL]        (value is read from stdin, prints the reference key)
+      keyhole list               (reference keys created in the last 24 hours)
+      keyhole revoke TOKEN
     """
 
     static func main(_ args: [String]) -> Never {
@@ -18,17 +20,19 @@ enum CLI {
             switch args.first {
             case "run":
                 try run(Array(args.dropFirst()))
-            case "list" where args.count <= 2:
-                for entry in try KeychainStore.list(namespace: args.count == 2 ? args[1] : nil) {
-                    print("\(entry.namespace)\t\(entry.name)")
-                }
-            case "set" where args.count == 3:
+            case "new" where args.count <= 2:
                 let input = FileHandle.standardInput.readDataToEndOfFile()
                 var value = String(decoding: input, as: UTF8.self)
                 if value.hasSuffix("\n") { value.removeLast() }
-                try KeychainStore.save(namespace: args[1], name: args[2], value: value)
-            case "delete" where args.count == 3:
-                try KeychainStore.delete(SecretEntry(namespace: args[1], name: args[2]))
+                print(try RefStore.create(value: value, label: args.count == 2 ? args[1] : "").token)
+            case "list" where args.count == 1:
+                let now = Date()
+                for ref in try RefStore.list(now: now) {
+                    let minutes = Int(ref.expiresAt.timeIntervalSince(now) / 60)
+                    print("\(ref.token)\t\(ref.label)\t\(minutes / 60)h\(minutes % 60)m left")
+                }
+            case "revoke" where args.count == 2:
+                try RefStore.delete(token: args[1])
             case "help", "--help", "-h":
                 print(usage)
             default:
@@ -36,22 +40,59 @@ enum CLI {
             }
             exit(0)
         } catch {
-            fail("keyhole: " + (error.localizedDescription))
+            fail("keyhole: " + error.localizedDescription)
         }
     }
 
     private static func run(_ args: [String]) throws -> Never {
-        guard let namespace = args.first else { fail(usage) }
-        var command = Array(args.dropFirst())
-        if command.first == "--" { command.removeFirst() }
-        guard !command.isEmpty else { fail(usage) }
-
-        for (name, value) in try KeychainStore.environment(for: namespace) {
-            setenv(name, value, 1)
+        var rest = args[...]
+        var envFiles: [String] = []
+        while let first = rest.first {
+            if first == "--env-file", rest.count >= 2 {
+                envFiles.append(rest[rest.startIndex + 1])
+                rest = rest.dropFirst(2)
+            } else if first.hasPrefix("--env-file=") {
+                envFiles.append(String(first.dropFirst("--env-file=".count)))
+                rest = rest.dropFirst()
+            } else if first == "--" {
+                rest = rest.dropFirst()
+                break
+            } else {
+                break
+            }
         }
+        guard !rest.isEmpty else { fail(usage) }
+
+        let now = Date()
+        for (name, value) in ProcessInfo.processInfo.environment where value.contains(RefStore.tokenPrefix) {
+            setenv(name, try RefStore.substitute(in: value, now: now), 1)
+        }
+        for path in envFiles {
+            for (name, value) in try parseEnvFile(path) {
+                setenv(name, try RefStore.substitute(in: value, now: now), 1)
+            }
+        }
+        let command = try rest.map { try RefStore.substitute(in: $0, now: now) }
+
         let cArgs = command.map { strdup($0) } + [nil]
         execvp(command[0], cArgs)
         fail("keyhole: \(command[0]): \(String(cString: strerror(errno)))")
+    }
+
+    private static func parseEnvFile(_ path: String) throws -> [(String, String)] {
+        let text = try String(contentsOfFile: path, encoding: .utf8)
+        return text.split(whereSeparator: \.isNewline).compactMap { rawLine in
+            var line = rawLine.trimmingCharacters(in: .whitespaces)
+            guard !line.isEmpty, !line.hasPrefix("#") else { return nil }
+            if line.hasPrefix("export ") { line = String(line.dropFirst(7)) }
+            guard let eq = line.firstIndex(of: "=") else { return nil }
+            let name = line[..<eq].trimmingCharacters(in: .whitespaces)
+            var value = line[line.index(after: eq)...].trimmingCharacters(in: .whitespaces)
+            if value.count >= 2, let q = value.first, q == "\"" || q == "'", value.last == q {
+                value = String(value.dropFirst().dropLast())
+            }
+            return name.isEmpty ? nil : (name, value)
+        }
     }
 
     private static func fail(_ message: String) -> Never {
