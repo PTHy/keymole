@@ -17,6 +17,15 @@ public enum SecretFormat: String, CaseIterable, Identifiable, Sendable {
         case .alphanumeric: return "영문+숫자"
         }
     }
+
+    public var shortTitle: String {
+        switch self {
+        case .hex: return "hex"
+        case .base64: return "base64"
+        case .base64url: return "b64url"
+        case .alphanumeric: return "영숫자"
+        }
+    }
 }
 
 public enum SecretGenerator {

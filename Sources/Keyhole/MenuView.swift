@@ -3,72 +3,67 @@ import SwiftUI
 
 struct MenuView: View {
     @EnvironmentObject private var model: RefViewModel
-    @State private var secret = ""
-    @State private var saved: SecretRef?
-    @State private var historyOpen = false
-    @State private var settingsOpen = false
     @AppStorage("generatorFormat") private var format: SecretFormat = .hex
     @AppStorage("generatorBytes") private var bytes = 32
     @FocusState private var secretFocused: Bool
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     private var history: [SecretRef] {
-        model.refs.filter { $0 != saved }
+        model.refs.filter { $0 != model.saved }
     }
 
     var body: some View {
-        GlassEffectContainer(spacing: 10) {
-            VStack(alignment: .leading, spacing: 12) {
-                inputRow
-                if let error = model.errorMessage {
-                    Text(error)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                historySection
-                if settingsOpen {
-                    settings
-                        .transition(.opacity)
-                }
-                footer
+        VStack(alignment: .leading, spacing: 12) {
+            inputRow
+            if let error = model.errorMessage {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(14)
+            historySection
+            if model.settingsOpen {
+                settings
+                    .transition(.opacity)
+            }
+            footer
         }
+        .padding(14)
         .frame(width: 300)
-        .background(MenuBarWindowAnchor(onOpen: open, onClose: close))
-        .animation(.easeOut(duration: 0.2), value: historyOpen)
-        .animation(.easeOut(duration: 0.2), value: settingsOpen)
-        .onAppear(perform: open)
+        .animation(.easeOut(duration: 0.2), value: model.historyOpen)
+        .animation(.easeOut(duration: 0.2), value: model.settingsOpen)
+        .onAppear { secretFocused = true }
+        .onChange(of: model.focusToken) { secretFocused = true }
         .onReceive(ticker) { _ in model.reload() }
     }
 
     private var inputRow: some View {
         HStack(spacing: 8) {
             SecretField(
-                placeholder: saved == nil ? "시크릿 값" : "저장됨 · 다시 열면 새로 입력",
-                text: $secret,
-                locked: saved != nil,
+                placeholder: model.saved == nil ? "시크릿 값" : "저장됨 · 다시 열면 새로 입력",
+                text: $model.secret,
+                locked: model.saved != nil,
                 focused: $secretFocused,
-                onGenerate: { secret = SecretGenerator.generate(format: format, bytes: bytes) },
-                onCopy: { model.copyText(secret) }
+                onSubmit: model.submit,
+                onGenerate: { model.secret = SecretGenerator.generate(format: format, bytes: bytes) },
+                onCopy: { model.copyText(model.secret) }
             )
             FlashingIconButton(
-                icon: saved == nil ? "square.and.arrow.down" : "doc.on.clipboard",
+                icon: model.saved == nil ? "square.and.arrow.down" : "doc.on.clipboard",
                 size: 34,
-                active: saved == nil && !secret.isEmpty,
-                action: primaryAction
+                active: model.saved == nil && !model.secret.isEmpty,
+                flashTrigger: model.flashToken,
+                action: model.primaryAction
             )
-            .keyboardShortcut(.defaultAction)
-            .disabled(saved == nil && secret.isEmpty)
-            .help(saved == nil ? "저장하고 프롬프트 복사" : "프롬프트 다시 복사")
+            .disabled(model.saved == nil && model.secret.isEmpty)
+            .help(model.saved == nil ? "저장하고 프롬프트 복사" : "프롬프트 다시 복사")
         }
     }
 
     private var historySection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HistoryToggle(count: history.count, open: $historyOpen)
-            if historyOpen {
+            HistoryToggle(count: history.count, open: $model.historyOpen)
+            if model.historyOpen {
                 Group {
                     if history.isEmpty {
                         Text("최근 24시간 안에 만든 참조 키가 없습니다")
@@ -98,24 +93,11 @@ struct MenuView: View {
             Text("설정")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            HStack {
-                Text("형식")
-                Spacer()
-                Picker("형식", selection: $format) {
-                    ForEach(SecretFormat.allCases) { Text($0.title).tag($0) }
-                }
-                .labelsHidden()
-                .fixedSize()
+            settingRow("형식") {
+                SegmentedChoice(options: SecretFormat.allCases, selection: $format) { $0.shortTitle }
             }
-            HStack {
-                Text("길이")
-                Spacer()
-                Picker("길이", selection: $bytes) {
-                    ForEach(SecretGenerator.byteOptions, id: \.self) { Text("\($0)바이트").tag($0) }
-                }
-                .labelsHidden()
-                .pickerStyle(.segmented)
-                .fixedSize()
+            settingRow("길이") {
+                SegmentedChoice(options: SecretGenerator.byteOptions, selection: $bytes) { "\($0)바이트" }
             }
             Text("생성되는 값: \(SecretGenerator.length(format: format, bytes: bytes))자")
                 .font(.caption2)
@@ -139,41 +121,22 @@ struct MenuView: View {
         .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
     }
 
+    private func settingRow<Content: View>(_ title: String, @ViewBuilder picker: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            picker()
+        }
+    }
+
     private var footer: some View {
         HStack {
-            FooterButton(systemName: "gearshape", title: "설정", active: settingsOpen) { settingsOpen.toggle() }
+            FooterButton(systemName: "gearshape", title: "설정", active: model.settingsOpen) { model.settingsOpen.toggle() }
             Spacer()
-            FooterButton(systemName: "power", title: "종료") {
-                InputSourceGuard.restore()
-                NSApplication.shared.terminate(nil)
-            }
+            FooterButton(systemName: "power", title: "종료") { model.quit() }
         }
         .padding(.horizontal, -6)
-    }
-
-    private func open() {
-        InputSourceGuard.useASCII()
-        model.reload()
-        secretFocused = true
-    }
-
-    private func close() {
-        InputSourceGuard.restore()
-        secret = ""
-        saved = nil
-        historyOpen = false
-        settingsOpen = false
-    }
-
-    private func primaryAction() -> Bool {
-        if let saved {
-            model.copy(saved)
-            return true
-        }
-        guard !secret.isEmpty, let ref = model.create(value: secret) else { return false }
-        secret = ""
-        saved = ref
-        return true
     }
 }
 
@@ -182,6 +145,7 @@ private struct SecretField: View {
     @Binding var text: String
     let locked: Bool
     var focused: FocusState<Bool>.Binding
+    let onSubmit: () -> Void
     let onGenerate: () -> Void
     let onCopy: () -> Void
     @State private var hovering = false
@@ -194,6 +158,7 @@ private struct SecretField: View {
             SecureField(placeholder, text: $text)
                 .textFieldStyle(.plain)
                 .focused(focused)
+                .onSubmit(onSubmit)
                 .disabled(locked)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             if !locked {
@@ -345,6 +310,48 @@ private struct FooterButton: View {
         }
         .buttonStyle(InlinePressStyle())
         .pointingHandCursor(hovering: $hovering)
+        .animation(.easeOut(duration: 0.12), value: hovering)
+    }
+}
+
+private struct SegmentedChoice<Value: Hashable>: View {
+    let options: [Value]
+    @Binding var selection: Value
+    let title: (Value) -> String
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options, id: \.self) { option in
+                SegmentButton(title: title(option), selected: option == selection) { selection = option }
+            }
+        }
+        .padding(2)
+        .background(RoundedRectangle(cornerRadius: 8).fill(.primary.opacity(0.06)))
+    }
+}
+
+private struct SegmentButton: View {
+    let title: String
+    let selected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.caption.weight(selected ? .semibold : .regular))
+                .foregroundStyle(selected ? .primary : .secondary)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 5)
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(.primary.opacity(selected ? 0.14 : (hovering ? 0.06 : 0)))
+                )
+                .contentShape(RoundedRectangle(cornerRadius: 6))
+        }
+        .buttonStyle(InlinePressStyle())
+        .pointingHandCursor(hovering: $hovering)
+        .animation(.easeInOut(duration: 0.2), value: selected)
         .animation(.easeOut(duration: 0.12), value: hovering)
     }
 }

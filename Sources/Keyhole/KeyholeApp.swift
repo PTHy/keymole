@@ -1,17 +1,70 @@
 import AppKit
+import Combine
 import KeyholeCore
 import ServiceManagement
 import SwiftUI
 
-struct KeyholeApp: App {
-    @StateObject private var store = RefViewModel()
+@MainActor
+final class KeyholeApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
+    private let model = RefViewModel()
+    private var statusItem: NSStatusItem!
+    private var hostingView: NSHostingView<AnyView>!
+    private var sizeObserver: AnyCancellable?
 
-    var body: some Scene {
-        MenuBarExtra("Keyhole", systemImage: "key.horizontal") {
-            MenuView()
-                .environmentObject(store)
+    static func run() -> Never {
+        let app = NSApplication.shared
+        let delegate = KeyholeApp()
+        app.delegate = delegate
+        app.setActivationPolicy(.accessory)
+        app.run()
+        exit(0)
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        let image = NSImage(systemSymbolName: "key.horizontal", accessibilityDescription: "Keyhole")
+        image?.isTemplate = true
+        statusItem.button?.image = image
+
+        model.quit = { [weak self] in
+            self?.statusItem.menu?.cancelTracking()
+            DispatchQueue.main.async {
+                InputSourceGuard.restore()
+                NSApp.terminate(nil)
+            }
         }
-        .menuBarExtraStyle(.window)
+
+        hostingView = NSHostingView(rootView: AnyView(MenuView().environmentObject(model)))
+        hostingView.frame.size = hostingView.fittingSize
+
+        let item = NSMenuItem()
+        item.view = hostingView
+        item.isEnabled = false
+        let menu = NSMenu()
+        menu.autoenablesItems = false
+        menu.addItem(item)
+        menu.delegate = self
+        statusItem.menu = menu
+
+        sizeObserver = model.objectWillChange.sink { [weak self] _ in
+            DispatchQueue.main.async { self?.fitMenuToContent() }
+        }
+    }
+
+    private func fitMenuToContent() {
+        let size = hostingView.fittingSize
+        if hostingView.frame.size != size { hostingView.setFrameSize(size) }
+    }
+
+    func menuWillOpen(_ menu: NSMenu) {
+        InputSourceGuard.useASCII()
+        model.menuOpened()
+        fitMenuToContent()
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        model.menuClosed()
+        InputSourceGuard.restore()
     }
 }
 
@@ -20,6 +73,43 @@ final class RefViewModel: ObservableObject {
     @Published private(set) var refs: [SecretRef] = []
     @Published var errorMessage: String?
     @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @Published var secret = ""
+    @Published var saved: SecretRef?
+    @Published var historyOpen = false
+    @Published var settingsOpen = false
+    @Published var flashToken = 0
+    @Published var focusToken = 0
+    private(set) var isMenuOpen = false
+    var quit: () -> Void = {}
+
+    func menuOpened() {
+        isMenuOpen = true
+        reload()
+        focusToken += 1
+    }
+
+    func menuClosed() {
+        isMenuOpen = false
+        secret = ""
+        saved = nil
+        historyOpen = false
+        settingsOpen = false
+    }
+
+    func submit() {
+        if primaryAction() { flashToken += 1 }
+    }
+
+    func primaryAction() -> Bool {
+        if let saved {
+            copy(saved)
+            return true
+        }
+        guard !secret.isEmpty, let ref = create(value: secret) else { return false }
+        secret = ""
+        saved = ref
+        return true
+    }
 
     func reload() {
         do {

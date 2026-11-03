@@ -66,6 +66,7 @@ struct FlashingIconButton: View {
     let icon: String
     var size: CGFloat = 28
     var active = false
+    var flashTrigger = 0
     let action: () -> Bool
     @State private var flashing = false
     @State private var resetTask: Task<Void, Never>?
@@ -74,14 +75,7 @@ struct FlashingIconButton: View {
 
     var body: some View {
         Button {
-            guard action() else { return }
-            flashing = true
-            resetTask?.cancel()
-            resetTask = Task {
-                try? await Task.sleep(for: .seconds(1.2))
-                guard !Task.isCancelled else { return }
-                flashing = false
-            }
+            if action() { flash() }
         } label: {
             Image(systemName: flashing ? "checkmark" : icon)
                 .font(.system(size: size * 0.42, weight: .semibold))
@@ -91,5 +85,16 @@ struct FlashingIconButton: View {
         }
         .buttonStyle(GlassPressButtonStyle(tint: highlighted ? .white.opacity(0.92) : nil, shape: Circle()))
         .animation(.easeInOut(duration: 0.35), value: highlighted)
+        .onChange(of: flashTrigger) { flash() }
+    }
+
+    private func flash() {
+        flashing = true
+        resetTask?.cancel()
+        resetTask = Task {
+            try? await Task.sleep(for: .seconds(1.2))
+            guard !Task.isCancelled else { return }
+            flashing = false
+        }
     }
 }
