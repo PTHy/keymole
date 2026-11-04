@@ -81,20 +81,16 @@ struct FlashingIconButton: View {
                 Circle()
                     .fill(.white.opacity(0.92))
                     .opacity(highlighted ? 1 : 0)
-                Image(systemName: icon)
-                    .foregroundStyle(active ? Color.black : Color.primary)
-                    .opacity(flashing ? 0 : 1)
-                Image(systemName: "checkmark")
-                    .foregroundStyle(Color.black)
-                    .opacity(flashing ? 1 : 0)
-                    .scaleEffect(flashing ? 1 : 0.7)
+                Image(systemName: flashing ? "checkmark" : icon)
+                    .foregroundStyle(highlighted ? Color.black : Color.primary)
+                    .contentTransition(.symbolEffect(.replace, options: .speed(1.6)))
             }
             .font(.system(size: size * 0.42, weight: .semibold))
             .frame(width: size, height: size)
         }
         .buttonStyle(GlassPressButtonStyle(shape: Circle()))
-        .animation(flashing ? .easeOut(duration: 0.15) : .easeInOut(duration: 0.3), value: flashing)
-        .animation(.easeInOut(duration: 0.2), value: active)
+        .animation(.easeOut(duration: 0.15), value: flashing)
+        .animation(.easeOut(duration: 0.15), value: active)
         .onChange(of: flashTrigger) { flash() }
     }
 
