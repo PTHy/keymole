@@ -63,6 +63,7 @@ final class KeyholeApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuDidClose(_ menu: NSMenu) {
+        hostingView.window?.makeFirstResponder(nil)
         model.menuClosed()
         InputSourceGuard.restore()
     }

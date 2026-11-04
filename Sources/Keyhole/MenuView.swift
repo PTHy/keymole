@@ -153,7 +153,7 @@ private struct SecretField: View {
             Image(systemName: locked ? "checkmark.circle" : "lock")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.secondary)
-            ClearSecureField(
+            SecretInput(
                 placeholder: placeholder,
                 text: $text,
                 isEnabled: !locked,
