@@ -1,4 +1,5 @@
 import AppKit
+import Carbon
 import SwiftUI
 
 struct SecretInput: NSViewRepresentable {
@@ -31,7 +32,13 @@ final class SecretInputView: NSView {
     var onSubmit: () -> Void = {}
     var onFocusChange: (Bool) -> Void = { _ in }
     var placeholder = "" { didSet { if placeholder != oldValue { needsDisplay = true } } }
-    var isEnabled = true { didSet { if isEnabled != oldValue { needsDisplay = true } } }
+    var isEnabled = true {
+        didSet {
+            guard isEnabled != oldValue else { return }
+            needsDisplay = true
+            updateSecureInput()
+        }
+    }
 
     private var characters: [Character] = []
     private var caret = 0
@@ -39,6 +46,8 @@ final class SecretInputView: NSView {
     private var caretVisible = true
     private var blinkTimer: Timer?
     private var focusToken: Int?
+    private var hasFocus = false
+    private var secureInputEnabled = false
 
     private let textFont = NSFont.systemFont(ofSize: NSFont.systemFontSize)
     private let bullet = "•"
@@ -66,6 +75,7 @@ final class SecretInputView: NSView {
         DispatchQueue.main.async { [weak self] in
             guard let self, let window = self.window else { return }
             window.makeFirstResponder(self)
+            if window.firstResponder === self { self.beginFocus() }
         }
     }
 
@@ -74,16 +84,37 @@ final class SecretInputView: NSView {
         if window != nil { focus() }
     }
 
-    override func becomeFirstResponder() -> Bool {
+    private func updateSecureInput() {
+        let wanted = hasFocus && isEnabled
+        guard wanted != secureInputEnabled else { return }
+        secureInputEnabled = wanted
+        if wanted { EnableSecureEventInput() } else { DisableSecureEventInput() }
+    }
+
+    private func beginFocus() {
+        guard !hasFocus else { return }
+        hasFocus = true
+        updateSecureInput()
         setCaretBlinking(true)
         onFocusChange(true)
+    }
+
+    func endFocus() {
+        guard hasFocus else { return }
+        hasFocus = false
+        updateSecureInput()
+        setCaretBlinking(false)
+        allSelected = false
+        onFocusChange(false)
+    }
+
+    override func becomeFirstResponder() -> Bool {
+        beginFocus()
         return true
     }
 
     override func resignFirstResponder() -> Bool {
-        setCaretBlinking(false)
-        allSelected = false
-        onFocusChange(false)
+        endFocus()
         return true
     }
 
@@ -107,6 +138,7 @@ final class SecretInputView: NSView {
     override func mouseDown(with event: NSEvent) {
         guard isEnabled else { return }
         window?.makeFirstResponder(self)
+        beginFocus()
         if event.clickCount >= 2 {
             allSelected = !characters.isEmpty
         } else {

@@ -51,6 +51,11 @@ final class KeyholeApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
     }
 
+    private func secretInput(in view: NSView) -> SecretInputView? {
+        if let input = view as? SecretInputView { return input }
+        return view.subviews.lazy.compactMap { self.secretInput(in: $0) }.first
+    }
+
     private func fitMenuToContent() {
         let size = hostingView.fittingSize
         if hostingView.frame.size != size { hostingView.setFrameSize(size) }
@@ -63,6 +68,7 @@ final class KeyholeApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuDidClose(_ menu: NSMenu) {
+        secretInput(in: hostingView)?.endFocus()
         hostingView.window?.makeFirstResponder(nil)
         model.menuClosed()
         InputSourceGuard.restore()

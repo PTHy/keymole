@@ -77,14 +77,24 @@ struct FlashingIconButton: View {
         Button {
             if action() { flash() }
         } label: {
-            Image(systemName: flashing ? "checkmark" : icon)
-                .font(.system(size: size * 0.42, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace, options: .speed(0.6)))
-                .foregroundStyle(highlighted ? Color.black : Color.primary)
-                .frame(width: size, height: size)
+            ZStack {
+                Circle()
+                    .fill(.white.opacity(0.92))
+                    .opacity(highlighted ? 1 : 0)
+                Image(systemName: icon)
+                    .foregroundStyle(active ? Color.black : Color.primary)
+                    .opacity(flashing ? 0 : 1)
+                Image(systemName: "checkmark")
+                    .foregroundStyle(Color.black)
+                    .opacity(flashing ? 1 : 0)
+                    .scaleEffect(flashing ? 1 : 0.7)
+            }
+            .font(.system(size: size * 0.42, weight: .semibold))
+            .frame(width: size, height: size)
         }
-        .buttonStyle(GlassPressButtonStyle(tint: highlighted ? .white.opacity(0.92) : nil, shape: Circle()))
-        .animation(.easeInOut(duration: 0.35), value: highlighted)
+        .buttonStyle(GlassPressButtonStyle(shape: Circle()))
+        .animation(flashing ? .easeOut(duration: 0.15) : .easeInOut(duration: 0.3), value: flashing)
+        .animation(.easeInOut(duration: 0.2), value: active)
         .onChange(of: flashTrigger) { flash() }
     }
 
