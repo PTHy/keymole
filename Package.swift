@@ -8,7 +8,7 @@ let package = Package(
         .executable(name: "Keyhole", targets: ["Keyhole"]),
     ],
     targets: [
-        .target(name: "KeyholeCore", linkerSettings: [.linkedFramework("Security")]),
+        .target(name: "KeyholeCore", linkerSettings: [.linkedFramework("Security"), .linkedFramework("LocalAuthentication")]),
         .executableTarget(name: "Keyhole", dependencies: ["KeyholeCore"]),
     ],
     swiftLanguageModes: [.v5]

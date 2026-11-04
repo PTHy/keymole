@@ -75,6 +75,14 @@ final class KeyholeApp: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 }
 
+enum GuardSetting {
+    static let key = "guardSecrets"
+
+    static var isOn: Bool {
+        UserDefaults.standard.object(forKey: key) as? Bool ?? true
+    }
+}
+
 @MainActor
 final class RefViewModel: ObservableObject {
     @Published private(set) var refs: [SecretRef] = []
@@ -91,6 +99,7 @@ final class RefViewModel: ObservableObject {
 
     func menuOpened() {
         isMenuOpen = true
+        settingsOpen = false
         reload()
         focusToken += 1
     }
@@ -100,7 +109,6 @@ final class RefViewModel: ObservableObject {
         secret = ""
         saved = nil
         historyOpen = false
-        settingsOpen = false
     }
 
     func submit() {
@@ -128,7 +136,7 @@ final class RefViewModel: ObservableObject {
 
     func create(value: String) -> SecretRef? {
         do {
-            let ref = try RefStore.create(value: value)
+            let ref = try RefStore.create(value: value, guarded: GuardSetting.isOn)
             errorMessage = nil
             copy(ref)
             reload()
@@ -153,10 +161,13 @@ final class RefViewModel: ObservableObject {
         return path.contains(" ") ? "\"\(path)\"" : path
     }
 
-    func copyText(_ text: String) {
+    func copyText(_ text: String, concealed: Bool = false) {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
+        if concealed {
+            pasteboard.setData(Data(), forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+        }
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {

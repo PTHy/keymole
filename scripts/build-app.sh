@@ -12,6 +12,6 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp "$BIN" "$APP/Contents/MacOS/Keyhole"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
-codesign --force --sign - "$APP"
+codesign --force --sign - --options runtime "$APP"
 
 echo "$APP"

@@ -5,6 +5,7 @@ struct MenuView: View {
     @EnvironmentObject private var model: RefViewModel
     @AppStorage("generatorFormat") private var format: SecretFormat = .hex
     @AppStorage("generatorBytes") private var bytes = 32
+    @AppStorage(GuardSetting.key) private var guardSecrets = true
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     private var history: [SecretRef] {
@@ -12,30 +13,35 @@ struct MenuView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            inputRow
-            if let error = model.errorMessage {
-                Text(error)
-                    .font(.caption)
-                    .foregroundStyle(.red)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            historySection
+        VStack(alignment: .leading, spacing: 14) {
             if model.settingsOpen {
                 settings
-                    .transition(.opacity)
+                errorText
+            } else {
+                inputRow
+                errorText
+                historySection
             }
             footer
         }
-        .padding(14)
-        .frame(width: 300)
+        .padding(16)
+        .frame(width: 320)
         .animation(.easeOut(duration: 0.2), value: model.historyOpen)
-        .animation(.easeOut(duration: 0.2), value: model.settingsOpen)
         .onReceive(ticker) { _ in model.reload() }
     }
 
+    @ViewBuilder
+    private var errorText: some View {
+        if let error = model.errorMessage {
+            Text(error)
+                .font(.caption)
+                .foregroundStyle(.red)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private var inputRow: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 10) {
             SecretField(
                 placeholder: model.saved == nil ? "시크릿 값" : "저장됨 · 다시 열면 새로 입력",
                 text: $model.secret,
@@ -43,11 +49,11 @@ struct MenuView: View {
                 focusToken: model.focusToken,
                 onSubmit: model.submit,
                 onGenerate: { model.secret = SecretGenerator.generate(format: format, bytes: bytes) },
-                onCopy: { model.copyText(model.secret) }
+                onCopy: { model.copyText(model.secret, concealed: true) }
             )
             FlashingIconButton(
                 icon: model.saved == nil ? "square.and.arrow.down" : "doc.on.clipboard",
-                size: 34,
+                size: 38,
                 active: model.saved == nil && !model.secret.isEmpty,
                 flashTrigger: model.flashToken,
                 action: model.primaryAction
@@ -86,36 +92,43 @@ struct MenuView: View {
     }
 
     private var settings: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("설정")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(.secondary)
-            settingRow("형식") {
-                SegmentedChoice(options: SecretFormat.allCases, selection: $format) { $0.shortTitle }
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 10) {
+                sectionTitle("시크릿 생성")
+                settingRow("형식") {
+                    SegmentedChoice(options: SecretFormat.allCases, selection: $format) { $0.shortTitle }
+                }
+                settingRow("길이") {
+                    SegmentedChoice(options: SecretGenerator.byteOptions, selection: $bytes) { "\($0)바이트" }
+                }
+                Text("생성되는 값: \(SecretGenerator.length(format: format, bytes: bytes))자")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
             }
-            settingRow("길이") {
-                SegmentedChoice(options: SecretGenerator.byteOptions, selection: $bytes) { "\($0)바이트" }
-            }
-            Text("생성되는 값: \(SecretGenerator.length(format: format, bytes: bytes))자")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-            Divider()
-                .padding(.vertical, 2)
-            HStack {
-                Text("로그인 시 실행")
-                Spacer()
-                Toggle("로그인 시 실행", isOn: Binding(
-                    get: { model.launchAtLogin },
-                    set: { model.setLaunchAtLogin($0) }
-                ))
-                .labelsHidden()
-                .toggleStyle(.switch)
-                .controlSize(.mini)
+            VStack(alignment: .leading, spacing: 12) {
+                sectionTitle("동작")
+                SettingToggle(
+                    title: "로그인 시 실행",
+                    detail: "Mac에 로그인하면 Keyhole을 자동으로 실행합니다.",
+                    isOn: Binding(
+                        get: { model.launchAtLogin },
+                        set: { model.setLaunchAtLogin($0) }
+                    )
+                )
+                SettingToggle(
+                    title: "2차 승인",
+                    detail: "새로 저장하는 시크릿부터 적용되며, 사용할 때마다 Touch ID나 암호가 필요합니다.",
+                    isOn: $guardSecrets
+                )
             }
         }
         .font(.callout)
-        .padding(10)
-        .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
+    }
+
+    private func sectionTitle(_ title: String) -> some View {
+        Text(title)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
     }
 
     private func settingRow<Content: View>(_ title: String, @ViewBuilder picker: () -> Content) -> some View {
@@ -129,7 +142,10 @@ struct MenuView: View {
 
     private var footer: some View {
         HStack {
-            FooterButton(systemName: "gearshape", title: "설정", active: model.settingsOpen) { model.settingsOpen.toggle() }
+            FooterButton(
+                systemName: model.settingsOpen ? "chevron.left" : "gearshape",
+                title: model.settingsOpen ? "돌아가기" : "설정"
+            ) { model.settingsOpen.toggle() }
             Spacer()
             FooterButton(systemName: "power", title: "종료") { model.quit() }
         }
@@ -166,9 +182,9 @@ private struct SecretField: View {
                 InlineActionButton(isEmpty: text.isEmpty, onGenerate: onGenerate, onCopy: onCopy)
             }
         }
-        .padding(.leading, 13)
-        .padding(.trailing, 5)
-        .frame(height: 34)
+        .padding(.leading, 15)
+        .padding(.trailing, 7)
+        .frame(height: 38)
         .glassEffect(.regular, in: Capsule())
         .overlay(
             Capsule().strokeBorder(.white.opacity(borderOpacity), lineWidth: 1)
@@ -260,8 +276,8 @@ private struct InlineActionButton: View {
                 .font(.caption.weight(.semibold))
                 .contentTransition(.opacity)
                 .foregroundStyle(copied ? .green : .primary)
-                .padding(.horizontal, 9)
-                .padding(.vertical, 4)
+                .padding(.horizontal, 11)
+                .padding(.vertical, 5)
                 .background(Capsule().fill(.primary.opacity(hovering ? 0.14 : 0.08)))
                 .contentShape(Capsule())
         }
@@ -309,6 +325,58 @@ private struct FooterButton: View {
         .buttonStyle(InlinePressStyle())
         .pointingHandCursor(hovering: $hovering)
         .animation(.easeOut(duration: 0.12), value: hovering)
+    }
+}
+
+private struct SettingToggle: View {
+    let title: String
+    let detail: String
+    @Binding var isOn: Bool
+    @State private var hovering = false
+
+    var body: some View {
+        Button {
+            isOn.toggle()
+        } label: {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .foregroundStyle(.primary)
+                    Text(detail)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                HStack(spacing: 7) {
+                    Text(isOn ? "켜짐" : "꺼짐")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(isOn ? .green : .secondary)
+                    ZStack(alignment: isOn ? .trailing : .leading) {
+                        Capsule()
+                            .fill(isOn ? Color.green : Color.primary.opacity(0.16))
+                        Circle()
+                            .fill(.white)
+                            .padding(2)
+                    }
+                    .frame(width: 36, height: 20)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 9)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(.primary.opacity(hovering ? 0.08 : 0.04))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(InlinePressStyle())
+        .pointingHandCursor(hovering: $hovering)
+        .animation(.easeOut(duration: 0.15), value: isOn)
+        .animation(.easeOut(duration: 0.12), value: hovering)
+        .accessibilityLabel(title)
+        .accessibilityValue(isOn ? "켜짐" : "꺼짐")
+        .accessibilityAddTraits(.isToggle)
     }
 }
 

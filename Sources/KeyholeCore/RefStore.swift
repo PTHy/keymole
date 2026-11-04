@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 import Security
 
 public struct SecretRef: Identifiable, Hashable, Sendable {
@@ -18,6 +19,10 @@ public enum KeyholeError: LocalizedError, Equatable {
     case unknownToken(String)
     case expiredToken(String)
     case keychain(OSStatus)
+    case guardUnavailable(String)
+    case approvalDenied(String)
+    case approvalRequired
+    case corruptedValue
 
     public var errorDescription: String? {
         switch self {
@@ -30,6 +35,14 @@ public enum KeyholeError: LocalizedError, Equatable {
         case .keychain(let status):
             let message = SecCopyErrorMessageString(status, nil) as String? ?? "unknown"
             return "키체인 오류 (\(status)): \(message)"
+        case .guardUnavailable(let reason):
+            return "2차 승인을 적용할 수 없어 저장하지 않았습니다: \(reason)"
+        case .approvalDenied(let reason):
+            return "승인되지 않았습니다: \(reason)"
+        case .approvalRequired:
+            return "2차 승인이 필요한 시크릿입니다."
+        case .corruptedValue:
+            return "저장된 값을 해석할 수 없습니다."
         }
     }
 }
@@ -45,7 +58,7 @@ public enum RefStore {
     }
 
     @discardableResult
-    public static func create(value: String, label: String = "") throws -> SecretRef {
+    public static func create(value: String, label: String = "", guarded: Bool = true) throws -> SecretRef {
         guard !value.isEmpty else { throw KeyholeError.emptyValue }
         let token = makeToken()
         let attrs: [String: Any] = [
@@ -54,7 +67,7 @@ public enum RefStore {
             kSecAttrAccount as String: token,
             kSecAttrLabel as String: label.isEmpty ? "Keyhole \(token)" : "Keyhole \(label)",
             kSecAttrComment as String: label,
-            kSecValueData as String: Data(value.utf8),
+            kSecValueData as String: guarded ? try GuardedValue.seal(value) : Data(value.utf8),
         ]
         let status = SecItemAdd(attrs as CFDictionary, nil)
         guard status == errSecSuccess else { throw KeyholeError.keychain(status) }
@@ -83,7 +96,7 @@ public enum RefStore {
                 createdAt: attrs[kSecAttrCreationDate as String] as? Date ?? .distantPast
             )
             if ref.isExpired(at: now) {
-                try? delete(token: token)
+                _ = try? delete(token: token)
             } else {
                 refs.append(ref)
             }
@@ -91,19 +104,27 @@ public enum RefStore {
         return refs.sorted { $0.createdAt > $1.createdAt }
     }
 
-    public static func delete(token: String) throws {
+    @discardableResult
+    public static func delete(token: String) throws -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: token,
         ]
         let status = SecItemDelete(query as CFDictionary)
-        guard status == errSecSuccess || status == errSecItemNotFound else {
-            throw KeyholeError.keychain(status)
-        }
+        if status == errSecItemNotFound { return false }
+        guard status == errSecSuccess else { throw KeyholeError.keychain(status) }
+        return true
     }
 
-    public static func resolve(token: String, now: Date = Date()) throws -> String {
+    public static func resolve(token: String, now: Date = Date(), context: LAContext? = nil) throws -> String {
+        let stored = try storedValue(token: token, now: now)
+        guard GuardedValue.isGuarded(stored) else { return String(decoding: stored, as: UTF8.self) }
+        guard let context else { throw KeyholeError.approvalRequired }
+        return try GuardedValue.open(stored, context: context)
+    }
+
+    private static func storedValue(token: String, now: Date) throws -> Data {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -122,10 +143,24 @@ public enum RefStore {
 
         let createdAt = item[kSecAttrCreationDate as String] as? Date ?? .distantPast
         if now >= createdAt.addingTimeInterval(lifetime) {
-            try? delete(token: token)
+            _ = try? delete(token: token)
             throw KeyholeError.expiredToken(token)
         }
-        return String(decoding: data, as: UTF8.self)
+        return data
+    }
+
+    public static func tokens(in text: String) -> [String] {
+        guard text.contains(tokenPrefix), let regex = try? NSRegularExpression(pattern: tokenPattern) else { return [] }
+        let ns = text as NSString
+        return regex.matches(in: text, range: NSRange(location: 0, length: ns.length)).map { ns.substring(with: $0.range) }
+    }
+
+    public static func needsApproval(_ texts: [String], now: Date = Date()) throws -> Bool {
+        var guarded = false
+        for token in Set(texts.flatMap(tokens(in:))) {
+            if GuardedValue.isGuarded(try storedValue(token: token, now: now)) { guarded = true }
+        }
+        return guarded
     }
 
     public static func tokenCount(in text: String) -> Int {
@@ -133,7 +168,7 @@ public enum RefStore {
         return regex.numberOfMatches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
     }
 
-    public static func substitute(in text: String, now: Date = Date()) throws -> String {
+    public static func substitute(in text: String, now: Date = Date(), context: LAContext? = nil) throws -> String {
         guard text.contains(tokenPrefix) else { return text }
         let regex = try NSRegularExpression(pattern: tokenPattern)
         let ns = text as NSString
@@ -141,7 +176,7 @@ public enum RefStore {
         var cursor = 0
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             output += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
-            output += try resolve(token: ns.substring(with: match.range), now: now)
+            output += try resolve(token: ns.substring(with: match.range), now: now, context: context)
             cursor = match.range.location + match.range.length
         }
         output += ns.substring(from: cursor)

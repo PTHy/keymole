@@ -81,7 +81,7 @@ final class SecretInputView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window != nil { focus() }
+        if window != nil { focus() } else { endFocus() }
     }
 
     private func updateSecureInput() {
