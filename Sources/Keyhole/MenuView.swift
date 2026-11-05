@@ -25,8 +25,7 @@ struct MenuView: View {
             footer
         }
         .padding(16)
-        .frame(width: 320)
-        .animation(.easeOut(duration: 0.2), value: model.historyOpen)
+        .frame(width: 320, alignment: .top)
         .onReceive(ticker) { _ in model.reload() }
     }
 
@@ -64,29 +63,10 @@ struct MenuView: View {
     }
 
     private var historySection: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             HistoryToggle(count: history.count, open: $model.historyOpen)
             if model.historyOpen {
-                Group {
-                    if history.isEmpty {
-                        Text("최근 24시간 안에 만든 참조 키가 없습니다")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    } else if history.count > 7 {
-                        ScrollView { rows }.frame(height: 260)
-                    } else {
-                        rows
-                    }
-                }
-                .transition(.opacity)
-            }
-        }
-    }
-
-    private var rows: some View {
-        VStack(spacing: 4) {
-            ForEach(history) { ref in
-                HistoryRow(ref: ref)
+                HistoryList(refs: history)
             }
         }
     }
@@ -218,6 +198,7 @@ private struct HistoryToggle: View {
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
                     .rotationEffect(.degrees(open ? 90 : 0))
+                    .animation(.easeOut(duration: 0.15), value: open)
             }
             .font(.callout)
             .foregroundStyle(hovering ? .primary : .secondary)
@@ -225,6 +206,40 @@ private struct HistoryToggle: View {
         }
         .buttonStyle(.plain)
         .pointingHandCursor(hovering: $hovering)
+    }
+}
+
+private struct HistoryList: View {
+    private static let visibleRows = 4
+    private static let scrollHeight: CGFloat = 176
+
+    let refs: [SecretRef]
+    @State private var revealed = false
+
+    var body: some View {
+        Group {
+            if refs.isEmpty {
+                Text("최근 24시간 안에 만든 참조 키가 없습니다")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } else if refs.count > Self.visibleRows {
+                ScrollView { rows }.frame(height: Self.scrollHeight)
+            } else {
+                rows
+            }
+        }
+        .opacity(revealed ? 1 : 0)
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.15)) { revealed = true }
+        }
+    }
+
+    private var rows: some View {
+        VStack(spacing: 4) {
+            ForEach(refs) { ref in
+                HistoryRow(ref: ref)
+            }
+        }
     }
 }
 
