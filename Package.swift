@@ -2,14 +2,15 @@
 import PackageDescription
 
 let package = Package(
-    name: "Keyhole",
+    name: "Keymole",
     platforms: [.macOS(.v26)],
     products: [
-        .executable(name: "Keyhole", targets: ["Keyhole"]),
+        .executable(name: "Keymole", targets: ["Keymole"]),
     ],
     targets: [
-        .target(name: "KeyholeCore", linkerSettings: [.linkedFramework("Security"), .linkedFramework("LocalAuthentication")]),
-        .executableTarget(name: "Keyhole", dependencies: ["KeyholeCore"]),
+        .target(name: "KeymoleCore", linkerSettings: [.linkedFramework("Security"), .linkedFramework("LocalAuthentication")]),
+        .executableTarget(name: "Keymole", dependencies: ["KeymoleCore"]),
+        .testTarget(name: "KeymoleCoreTests", dependencies: ["KeymoleCore"]),
     ],
     swiftLanguageModes: [.v5]
 )

@@ -5,13 +5,15 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>ko</string>
     <key>CFBundleExecutable</key>
-    <string>Keyhole</string>
+    <string>Keymole</string>
     <key>CFBundleIdentifier</key>
-    <string>local.keyhole.Keyhole</string>
+    <string>local.keymole.Keymole</string>
     <key>CFBundleName</key>
-    <string>Keyhole</string>
+    <string>Keymole</string>
     <key>CFBundleDisplayName</key>
-    <string>Keyhole</string>
+    <string>Keymole</string>
+    <key>CFBundleIconFile</key>
+    <string>Keymole</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

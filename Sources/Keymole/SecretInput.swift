@@ -7,6 +7,7 @@ struct SecretInput: NSViewRepresentable {
     @Binding var text: String
     var isEnabled = true
     var focusToken = 0
+    var isRevealed = false
     @Binding var isFocused: Bool
     var onSubmit: () -> Void
 
@@ -22,8 +23,25 @@ struct SecretInput: NSViewRepresentable {
         }
         view.placeholder = placeholder
         view.isEnabled = isEnabled
+        view.isRevealed = isRevealed
         view.setText(text)
         view.requestFocus(token: focusToken)
+    }
+}
+
+@MainActor
+enum SecretClipboard {
+    static let clearDelay: TimeInterval = 60
+
+    static func copy(_ text: String) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        pasteboard.setData(Data(), forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+        let written = pasteboard.changeCount
+        DispatchQueue.main.asyncAfter(deadline: .now() + clearDelay) {
+            if pasteboard.changeCount == written { pasteboard.clearContents() }
+        }
     }
 }
 
@@ -32,11 +50,12 @@ final class SecretInputView: NSView {
     var onSubmit: () -> Void = {}
     var onFocusChange: (Bool) -> Void = { _ in }
     var placeholder = "" { didSet { if placeholder != oldValue { needsDisplay = true } } }
+    var isRevealed = false { didSet { if isRevealed != oldValue { needsDisplay = true } } }
     var isEnabled = true {
         didSet {
             guard isEnabled != oldValue else { return }
             needsDisplay = true
-            updateSecureInput()
+            if isEnabled { updateSecureInput() } else { endFocus() }
         }
     }
 
@@ -53,6 +72,12 @@ final class SecretInputView: NSView {
     private let bullet = "•"
 
     override var acceptsFirstResponder: Bool { isEnabled }
+    override func isAccessibilityElement() -> Bool { true }
+    override func isAccessibilityEnabled() -> Bool { isEnabled }
+    override func accessibilityRole() -> NSAccessibility.Role? { isEnabled ? .textField : .staticText }
+    override func accessibilitySubrole() -> NSAccessibility.Subrole? { isEnabled && !isRevealed ? .secureTextField : nil }
+    override func accessibilityLabel() -> String? { isEnabled ? "시크릿 값" : placeholder }
+    override func accessibilityValue() -> Any? { displayedText }
     override var isFlipped: Bool { true }
     override var intrinsicContentSize: NSSize { NSSize(width: NSView.noIntrinsicMetric, height: 20) }
 
@@ -73,7 +98,7 @@ final class SecretInputView: NSView {
     private func focus() {
         guard isEnabled else { return }
         DispatchQueue.main.async { [weak self] in
-            guard let self, let window = self.window else { return }
+            guard let self, let window = self.window, window.isVisible else { return }
             window.makeFirstResponder(self)
             if window.firstResponder === self { self.beginFocus() }
         }
@@ -94,6 +119,7 @@ final class SecretInputView: NSView {
     private func beginFocus() {
         guard !hasFocus else { return }
         hasFocus = true
+        InputSourceGuard.useASCII()
         updateSecureInput()
         setCaretBlinking(true)
         onFocusChange(true)
@@ -103,6 +129,7 @@ final class SecretInputView: NSView {
         guard hasFocus else { return }
         hasFocus = false
         updateSecureInput()
+        InputSourceGuard.restore()
         setCaretBlinking(false)
         allSelected = false
         onFocusChange(false)
@@ -152,7 +179,6 @@ final class SecretInputView: NSView {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if !isEnabled {
             if event.keyCode == 36 || event.keyCode == 76 { onSubmit() }
-            if event.keyCode == 53 { enclosingMenuItem?.menu?.cancelTracking() }
             return
         }
         if flags.contains(.command) {
@@ -162,8 +188,8 @@ final class SecretInputView: NSView {
         switch event.keyCode {
         case 36, 76:
             onSubmit()
-        case 53:
-            enclosingMenuItem?.menu?.cancelTracking()
+        case 48:
+            if flags.contains(.shift) { window?.selectPreviousKeyView(nil) } else { window?.selectNextKeyView(nil) }
         case 51:
             deleteBackward()
         case 117:
@@ -177,6 +203,14 @@ final class SecretInputView: NSView {
         }
     }
 
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        guard window?.firstResponder === self, isEnabled,
+              event.modifierFlags.intersection(.deviceIndependentFlagsMask).contains(.command)
+        else { return super.performKeyEquivalent(with: event) }
+        handleCommand(event.charactersIgnoringModifiers?.lowercased() ?? "")
+        return true
+    }
+
     private func handleCommand(_ key: String) {
         let pasteboard = NSPasteboard.general
         switch key {
@@ -187,13 +221,11 @@ final class SecretInputView: NSView {
             allSelected = !characters.isEmpty
             showCaret()
         case "c":
-            guard allSelected else { return }
-            pasteboard.clearContents()
-            pasteboard.setString(String(characters), forType: .string)
+            guard isRevealed, allSelected else { return }
+            SecretClipboard.copy(String(characters))
         case "x":
-            guard allSelected else { return }
-            pasteboard.clearContents()
-            pasteboard.setString(String(characters), forType: .string)
+            guard isRevealed, allSelected else { return }
+            SecretClipboard.copy(String(characters))
             replaceAll(with: [])
         default:
             break
@@ -262,17 +294,29 @@ final class SecretInputView: NSView {
         [.font: textFont, .foregroundColor: NSColor.labelColor]
     }
 
-    private var bulletWidth: CGFloat {
-        (bullet as NSString).size(withAttributes: attributes).width
+    private var displayedText: String {
+        isRevealed ? String(characters) : String(repeating: bullet, count: characters.count)
+    }
+
+    private func textOffset(at index: Int) -> CGFloat {
+        let prefix = isRevealed ? String(characters.prefix(index)) : String(repeating: bullet, count: index)
+        return (prefix as NSString).size(withAttributes: attributes).width
     }
 
     private var scrollOffset: CGFloat {
-        max(0, CGFloat(caret) * bulletWidth - bounds.width + 3)
+        max(0, textOffset(at: caret) - bounds.width + 3)
     }
 
     private func caretIndex(forX x: CGFloat) -> Int {
-        let index = Int(((x + scrollOffset) / bulletWidth).rounded())
-        return max(0, min(characters.count, index))
+        let target = x + scrollOffset
+        var lower = 0
+        var upper = characters.count
+        while lower < upper {
+            let middle = (lower + upper) / 2
+            if textOffset(at: middle) < target { lower = middle + 1 } else { upper = middle }
+        }
+        guard lower > 0 else { return 0 }
+        return abs(textOffset(at: lower) - target) < abs(textOffset(at: lower - 1) - target) ? lower : lower - 1
     }
 
     override func draw(_ dirtyRect: NSRect) {
@@ -283,22 +327,21 @@ final class SecretInputView: NSView {
         if characters.isEmpty {
             (placeholder as NSString).draw(
                 at: NSPoint(x: 0, y: top),
-                withAttributes: [.font: textFont, .foregroundColor: NSColor.placeholderTextColor]
+                withAttributes: [.font: textFont, .foregroundColor: isEnabled ? NSColor.placeholderTextColor : NSColor.labelColor]
             )
         } else {
             let offset = scrollOffset
             if allSelected {
                 NSColor.selectedTextBackgroundColor.setFill()
-                let width = CGFloat(characters.count) * bulletWidth
+                let width = textOffset(at: characters.count)
                 NSBezierPath(roundedRect: NSRect(x: -offset, y: top - 1, width: width, height: height + 2), xRadius: 3, yRadius: 3).fill()
             }
-            let dots = String(repeating: bullet, count: characters.count)
-            (dots as NSString).draw(at: NSPoint(x: -offset, y: top), withAttributes: attributes)
+            (displayedText as NSString).draw(at: NSPoint(x: -offset, y: top), withAttributes: attributes)
         }
 
         if isEnabled, window?.firstResponder === self, caretVisible, !allSelected {
             NSColor.labelColor.setFill()
-            let x = characters.isEmpty ? 0 : CGFloat(caret) * bulletWidth - scrollOffset
+            let x = characters.isEmpty ? 0 : textOffset(at: caret) - scrollOffset
             NSRect(x: x, y: top, width: 1, height: height).fill()
         }
     }
