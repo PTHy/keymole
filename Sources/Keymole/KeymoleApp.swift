@@ -20,8 +20,12 @@ final class KeymoleApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var pendingPanelFit: DispatchWorkItem?
     private var animateNextFit = false
     private var sizeObserver: AnyCancellable?
+    private var guideObserver: AnyCancellable?
+    private var floatingGuide: FloatingGuidePanel!
+    private var guideTargets: [GuideTarget: CGRect] = [:]
     private var clickMonitor: Any?
     private var keyMonitor: Any?
+    private var activationObserver: NSObjectProtocol?
 
     static func run() -> Never {
         let app = NSApplication.shared
@@ -63,7 +67,11 @@ final class KeymoleApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 self.collapsedHeight = height
                 self.schedulePanelFit(animated: changed)
             },
-            onContentHeightChange: { [weak self] _ in self?.schedulePanelFit() }
+            onContentHeightChange: { [weak self] _ in self?.schedulePanelFit() },
+            onGuideTargetChange: { [weak self] target, frame in
+                self?.guideTargets[target] = frame
+                self?.updateGuide()
+            }
         ).environmentObject(model)))
         hostingView.sizingOptions = [.intrinsicContentSize]
 
@@ -79,9 +87,21 @@ final class KeymoleApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.contentView = PanelClipView(hostingView: hostingView)
         panel.delegate = self
         panelSizeAnimator = PanelSizeAnimator(window: panel)
+        floatingGuide = FloatingGuidePanel(model: model)
+        floatingGuide.window.delegate = self
 
         sizeObserver = model.$historyOpen.dropFirst().removeDuplicates().sink { [weak self] _ in
             self?.schedulePanelFit(animated: true)
+        }
+        guideObserver = model.$guideStep.combineLatest(model.$settingsOpen).sink { [weak self] _, _ in
+            DispatchQueue.main.async { self?.updateGuide() }
+        }
+        activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] notification in
+            guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                  app.processIdentifier != ProcessInfo.processInfo.processIdentifier else { return }
+            MainActor.assumeIsolated { self?.closeUnlessApproving() }
         }
 
         if Preferences.shouldShowGuide {
@@ -132,9 +152,16 @@ final class KeymoleApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         panel.setFrame(NSRect(x: x, y: anchor.minY - 6 - size.height, width: size.width, height: size.height), display: true)
         panel.makeKeyAndOrderFront(nil)
         model.menuOpened()
+        updateGuide()
 
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            MainActor.assumeIsolated { self?.closeUnlessApproving() }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let point = NSEvent.mouseLocation
+                guard !self.panel.frame.contains(point),
+                      !(self.floatingGuide.window.isVisible && self.floatingGuide.window.frame.contains(point)) else { return }
+                self.closeUnlessApproving()
+            }
         }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard event.keyCode == 53 else { return event }
@@ -152,6 +179,7 @@ final class KeymoleApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         model.saveLabel()
         secretInput(in: hostingView)?.endFocus()
         panel.makeFirstResponder(nil)
+        floatingGuide.hide()
         panel.orderOut(nil)
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
         if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
@@ -166,9 +194,36 @@ final class KeymoleApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func windowDidResignKey(_ notification: Notification) {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
-            guard let self, self.panel.isVisible, !self.panel.isKeyWindow else { return }
+            guard let self, self.panel.isVisible, self.model.guideStep == nil,
+                  !self.panel.isKeyWindow, !self.floatingGuide.window.isKeyWindow else { return }
             self.closeUnlessApproving()
         }
+    }
+
+    func windowDidMove(_ notification: Notification) {
+        if notification.object as? NSWindow === panel { updateGuide(animated: false) }
+    }
+
+    func windowDidResize(_ notification: Notification) {
+        if notification.object as? NSWindow === panel { updateGuide(animated: false) }
+    }
+
+    private func updateGuide(animated: Bool = true) {
+        guard let floatingGuide else { return }
+        guard panel.isVisible, let step = model.guideStep, !model.settingsOpen else { floatingGuide.hide(); return }
+        let anchor: NSRect
+        if step == .reopen, let button = statusItem.button, let window = button.window {
+            anchor = window.convertToScreen(button.convert(button.bounds, to: nil))
+        } else {
+            let target: GuideTarget = step == .label ? .label : (step == .save || step == .prompt ? .action : .input)
+            if var rect = guideTargets[target] ?? guideTargets[.input] {
+                if !hostingView.isFlipped { rect.origin.y = hostingView.bounds.height - rect.maxY }
+                anchor = panel.convertToScreen(hostingView.convert(rect, to: nil))
+            } else {
+                anchor = NSRect(x: panel.frame.minX + 16, y: panel.frame.maxY - 56, width: 288, height: 40)
+            }
+        }
+        floatingGuide.present(from: panel, anchor: anchor, animated: animated)
     }
 
     private func secretInput(in view: NSView) -> SecretInputView? {
@@ -198,6 +253,7 @@ final class KeymoleApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if hostingView.frame.size != size { hostingView.setFrameSize(size) }
         let height = model.historyOpen && !model.settingsOpen ? size.height : collapsedHeight
         panelSizeAnimator.resize(to: height, animated: animated || panelSizeAnimator.isAnimating)
+        updateGuide(animated: animated)
     }
 }
 

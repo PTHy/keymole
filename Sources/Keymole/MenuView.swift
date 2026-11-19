@@ -4,6 +4,7 @@ import SwiftUI
 struct MenuView: View {
     var onCollapsedHeightChange: (CGFloat) -> Void = { _ in }
     var onContentHeightChange: (CGFloat) -> Void = { _ in }
+    var onGuideTargetChange: (GuideTarget, CGRect) -> Void = { _, _ in }
     @EnvironmentObject private var model: RefViewModel
     @AppStorage("generatorFormat") private var format: SecretFormat = .hex
     @AppStorage("generatorBytes") private var bytes = 32
@@ -32,6 +33,7 @@ struct MenuView: View {
         }
         .frame(width: 320, alignment: .top)
         .fixedSize(horizontal: false, vertical: true)
+        .coordinateSpace(name: GuideTarget.coordinateSpace)
         .background(PanelBackground())
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onContentHeightChange($0) }
         .onReceive(ticker) { _ in model.reload() }
@@ -47,13 +49,6 @@ struct MenuView: View {
             } else {
                 inputSection
                 inputStatus
-                if let step = model.guideStep {
-                    OnboardingCoach(
-                        step: step, nextTitle: model.guideNextTitle, canAdvance: model.canAdvanceGuide,
-                        previous: model.previousGuideStep, next: model.nextGuideStep, skip: model.finishGuide
-                    )
-                    .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
-                }
                 if !model.guardSecrets {
                     Label("2차 승인이 꺼져 있어 새 시크릿은 승인 없이 쓰입니다.", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
@@ -64,7 +59,6 @@ struct MenuView: View {
                 footer
             }
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: model.guideStep != nil)
     }
 
     @ViewBuilder
@@ -83,15 +77,18 @@ struct MenuView: View {
                 text: $model.secret, isRevealed: $model.isRevealed,
                 focusToken: model.focusToken, saved: model.saved != nil,
                 hasCopiedPrompt: model.hasCopiedPrompt, flashToken: model.flashToken,
-                onSubmit: { model.saved == nil ? model.submit() : model.copySavedPrompt() }
+                onSubmit: { model.saved == nil ? model.submit() : model.copySavedPrompt() },
+                guideActionHighlighted: model.guideStep == .save || model.guideStep == .prompt,
+                onActionFrameChange: { onGuideTargetChange(.action, $0) }
             )
             .overlay {
-                if let step = model.guideStep, step == .input || step == .save || step == .prompt {
+                if model.guideStep == .input {
                     RoundedRectangle(cornerRadius: 11)
                         .strokeBorder(.primary.opacity(0.35), lineWidth: 1.5)
                         .allowsHitTesting(false)
                 }
             }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GuideTarget.coordinateSpace)) } action: { onGuideTargetChange(.input, $0) }
             .zIndex(1)
             ZStack(alignment: .leading) {
                 HStack {
@@ -108,6 +105,7 @@ struct MenuView: View {
                 .allowsHitTesting(model.saved == nil)
                 .accessibilityHidden(model.saved != nil)
                 labelEditor
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GuideTarget.coordinateSpace)) } action: { onGuideTargetChange(.label, $0) }
                     .padding(.horizontal, 6)
                     .offset(y: model.saved == nil && !reduceMotion ? -24 : 0)
                     .opacity(model.saved == nil ? 0 : 1)
@@ -399,6 +397,8 @@ private struct SecretField: View {
     let hasCopiedPrompt: Bool
     let flashToken: Int
     let onSubmit: () -> Void
+    let guideActionHighlighted: Bool
+    let onActionFrameChange: (CGRect) -> Void
     @State private var focused = false
     @State private var flashing = false
     @State private var flashTask: Task<Void, Never>?
@@ -463,6 +463,15 @@ private struct SecretField: View {
                         .scaleEffect(showsActions ? 1 : 0.9)
                 }
                 .buttonStyle(QuietIconPressStyle())
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(GuideTarget.coordinateSpace)) } action: { onActionFrameChange($0) }
+                .overlay {
+                    if guideActionHighlighted {
+                        RoundedRectangle(cornerRadius: 10)
+                            .strokeBorder(.primary.opacity(0.4), lineWidth: 1.5)
+                            .padding(-3)
+                            .allowsHitTesting(false)
+                    }
+                }
                 .help(saved ? "프롬프트 복사" : "시크릿 저장")
                 .accessibilityLabel(saved ? "프롬프트 복사" : "시크릿 저장")
             }

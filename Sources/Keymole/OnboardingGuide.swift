@@ -15,17 +15,22 @@ enum GuideStep: Int, CaseIterable {
         }
     }
 
-    var tip: CGFloat {
-        switch self {
-        case .save, .prompt: return 266
-        case .label: return 60
-        default: return 144
-        }
-    }
+
+}
+
+enum GuideTarget: Hashable {
+    case input, action, label
+    static let coordinateSpace = "keymolePanel"
+}
+
+enum GuideEdge {
+    case top, left, right
 }
 
 struct OnboardingCoach: View {
     let step: GuideStep
+    var edge: GuideEdge = .top
+    var tip: CGFloat = 144
     let nextTitle: String
     let canAdvance: Bool
     let previous: () -> Void
@@ -77,24 +82,28 @@ struct OnboardingCoach: View {
             .font(.system(size: 11, weight: .medium))
         }
         .padding(14)
-        .padding(.top, 10)
+        .padding(.top, edge == .top ? 10 : 0)
+        .padding(.leading, edge == .left ? 10 : 0)
+        .padding(.trailing, edge == .right ? 10 : 0)
         .background {
-            CoachBubble(tip: step.tip)
+            CoachBubble(tip: tip, edge: edge)
                 .fill(Color(nsColor: .controlBackgroundColor))
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 3)
         }
         .overlay {
-            CoachBubble(tip: step.tip)
+            CoachBubble(tip: tip, edge: edge)
                 .strokeBorder(.primary.opacity(0.1), lineWidth: 1)
                 .allowsHitTesting(false)
         }
-        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: step)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: step)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: tip)
         .accessibilityElement(children: .contain)
     }
 }
 
 private struct CoachBubble: InsettableShape {
     var tip: CGFloat
+    var edge: GuideEdge
     var insetAmount: CGFloat = 0
 
     var animatableData: CGFloat {
@@ -103,11 +112,13 @@ private struct CoachBubble: InsettableShape {
     }
 
     func path(in rect: CGRect) -> Path {
-        let rect = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let bounds = rect.insetBy(dx: insetAmount, dy: insetAmount)
+        let rect = CGRect(origin: .zero, size: edge == .top ? bounds.size : CGSize(width: bounds.height, height: bounds.width))
+        let position = edge == .left ? rect.width - tip : tip
         let top = rect.minY + 10
         let radius: CGFloat = 16
-        let tip = min(max(rect.minX + 26, self.tip), rect.maxX - 26)
-        return Path { path in
+        let tip = min(max(rect.minX + 26, position), rect.maxX - 26)
+        let path = Path { path in
             path.move(to: CGPoint(x: rect.minX + radius, y: top))
             path.addLine(to: CGPoint(x: tip - 10, y: top))
             path.addQuadCurve(to: CGPoint(x: tip, y: rect.minY), control: CGPoint(x: tip - 3, y: top))
@@ -121,6 +132,14 @@ private struct CoachBubble: InsettableShape {
             path.addLine(to: CGPoint(x: rect.minX, y: top + radius))
             path.addQuadCurve(to: CGPoint(x: rect.minX + radius, y: top), control: CGPoint(x: rect.minX, y: top))
             path.closeSubpath()
+        }
+        switch edge {
+        case .top:
+            return path.offsetBy(dx: bounds.minX, dy: bounds.minY)
+        case .right:
+            return path.applying(CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: bounds.maxX, ty: bounds.minY))
+        case .left:
+            return path.applying(CGAffineTransform(a: 0, b: -1, c: 1, d: 0, tx: bounds.minX, ty: bounds.maxY))
         }
     }
 
