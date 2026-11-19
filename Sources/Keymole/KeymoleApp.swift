@@ -84,6 +84,11 @@ final class KeymoleApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.schedulePanelFit(animated: true)
         }
 
+        if Preferences.shouldShowGuide {
+            model.beginGuide()
+            DispatchQueue.main.async { [weak self] in self?.openPanel() }
+        }
+
     }
 
     private func makeEditMenu() -> NSMenu {
@@ -220,6 +225,17 @@ final class RefViewModel: ObservableObject {
     @Published var focusToken = 0
     @Published var isRevealed = false
     @Published private(set) var labelError: String?
+    @Published private(set) var guideStep: GuideStep?
+    private static let guideExample = "keymole-example-not-a-real-key"
+    private var guideDraft: GuideDraft?
+
+    private struct GuideDraft {
+        let secret: String
+        let label: String
+        let saved: SecretRef?
+        let hasCopiedPrompt: Bool
+    }
+
     private let updateLabel: (String, String) throws -> SecretRef
     private let announce: (String) -> Void
     var quit: () -> Void = {}
@@ -247,8 +263,75 @@ final class RefViewModel: ObservableObject {
     }
 
     func menuClosed() {
+        if guideStep == nil {
+            resetInput()
+        } else {
+            hideValue()
+            isRevealed = false
+        }
+        historyOpen = false
+    }
+
+    var guideNextTitle: String {
+        if guideStep == .input && secret.isEmpty && saved == nil { return "예시 넣기" }
+        return guideStep == .reopen ? "시작하기" : "다음"
+    }
+
+    var canAdvanceGuide: Bool {
+        switch guideStep {
+        case .save: return saved != nil
+        case .prompt: return hasCopiedPrompt
+        default: return true
+        }
+    }
+
+    func beginGuide() {
+        guard guideStep == nil else { settingsOpen = false; return }
+        guideDraft = GuideDraft(secret: secret, label: label, saved: saved, hasCopiedPrompt: hasCopiedPrompt)
         resetInput()
         historyOpen = false
+        settingsOpen = false
+        guideStep = .input
+        focusToken += 1
+    }
+
+    func nextGuideStep() {
+        guard let step = guideStep, canAdvanceGuide else { return }
+        switch step {
+        case .input:
+            if secret.isEmpty && saved == nil { secret = Self.guideExample }
+            guideStep = .save
+            focusToken += 1
+        case .label:
+            if !label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && saved?.label.isEmpty == true {
+                guard saveLabel() else { return }
+            }
+            guideStep = .prompt
+        case .reopen:
+            finishGuide()
+        default:
+            guideStep = GuideStep(rawValue: step.rawValue + 1)
+        }
+    }
+
+    func previousGuideStep() {
+        guard let step = guideStep, step != .input else { return }
+        guideStep = GuideStep(rawValue: step.rawValue - 1)
+    }
+
+    func finishGuide() {
+        guard guideStep != nil else { return }
+        Preferences.store.set(true, forKey: Preferences.guideCompletedKey)
+        guideStep = nil
+        resetInput()
+        if let draft = guideDraft {
+            secret = draft.secret
+            label = draft.label
+            saved = draft.saved.flatMap { original in refs.first { $0.token == original.token } }
+            hasCopiedPrompt = saved != nil && draft.hasCopiedPrompt
+        }
+        guideDraft = nil
+        focusToken += 1
     }
 
     private func resetInput() {
@@ -279,6 +362,7 @@ final class RefViewModel: ObservableObject {
             refs = refs.map { $0.token == updated.token ? updated : $0 }
             labelError = nil
             announce("이름표를 저장했습니다")
+            if guideStep == .label { guideStep = .prompt }
             return true
         } catch {
             labelError = error.localizedDescription
@@ -292,6 +376,7 @@ final class RefViewModel: ObservableObject {
         hasCopiedPrompt = true
         flashToken += 1
         announce("프롬프트를 복사했습니다")
+        if guideStep == .prompt { guideStep = .paste }
     }
 
     func submit() {
@@ -301,13 +386,15 @@ final class RefViewModel: ObservableObject {
     }
 
     func primaryAction() -> Bool {
-        guard saved == nil, !secret.isEmpty, let ref = create(value: secret) else { return false }
+        let exampleLifetime: TimeInterval? = guideStep != nil && secret == Self.guideExample ? 3600 : nil
+        guard saved == nil, !secret.isEmpty, let ref = create(value: secret, lifetime: exampleLifetime) else { return false }
         saved = ref
         secret = ""
         label = ""
         hasCopiedPrompt = false
         isRevealed = false
         labelError = nil
+        if guideStep == .save || guideStep == .input { guideStep = .label }
         return true
     }
 
@@ -320,13 +407,13 @@ final class RefViewModel: ObservableObject {
         }
     }
 
-    func create(value: String) -> SecretRef? {
+    func create(value: String, lifetime: TimeInterval? = nil) -> SecretRef? {
         do {
             let ref = try RefStore.create(
                 value: value,
                 label: String(label.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)),
                 guarded: Preferences.guardSecrets,
-                lifetime: Preferences.lifetime
+                lifetime: lifetime ?? Preferences.lifetime
             )
             errorMessage = nil
             reload()

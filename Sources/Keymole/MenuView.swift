@@ -47,6 +47,13 @@ struct MenuView: View {
             } else {
                 inputSection
                 inputStatus
+                if let step = model.guideStep {
+                    OnboardingCoach(
+                        step: step, nextTitle: model.guideNextTitle, canAdvance: model.canAdvanceGuide,
+                        previous: model.previousGuideStep, next: model.nextGuideStep, skip: model.finishGuide
+                    )
+                    .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
+                }
                 if !model.guardSecrets {
                     Label("2차 승인이 꺼져 있어 새 시크릿은 승인 없이 쓰입니다.", systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
@@ -57,6 +64,7 @@ struct MenuView: View {
                 footer
             }
         }
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: model.guideStep != nil)
     }
 
     @ViewBuilder
@@ -77,6 +85,13 @@ struct MenuView: View {
                 hasCopiedPrompt: model.hasCopiedPrompt, flashToken: model.flashToken,
                 onSubmit: { model.saved == nil ? model.submit() : model.copySavedPrompt() }
             )
+            .overlay {
+                if let step = model.guideStep, step == .input || step == .save || step == .prompt {
+                    RoundedRectangle(cornerRadius: 11)
+                        .strokeBorder(.primary.opacity(0.35), lineWidth: 1.5)
+                        .allowsHitTesting(false)
+                }
+            }
             .zIndex(1)
             ZStack(alignment: .leading) {
                 HStack {
@@ -169,6 +184,7 @@ struct MenuView: View {
             }
             InputAction(title: "새 시크릿", icon: "plus", quiet: true, action: model.newSecret)
                 .fixedSize()
+                .disabled(model.guideStep != nil)
         }
         .font(.system(size: 11))
         .padding(.leading, 10)
@@ -222,6 +238,16 @@ struct MenuView: View {
                 }
             }
             SettingsGroup(title: "시스템") {
+                Button(action: model.beginGuide) {
+                    Label("사용법 다시 보기", systemImage: "questionmark.circle")
+                        .font(.system(size: 12))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .pointingHandCursor()
+                SettingsDivider()
                 SettingToggle(
                     title: "로그인 시 실행",
                     detail: "Mac에 로그인하면 Keymole을 자동으로 실행합니다.",
@@ -251,6 +277,7 @@ struct MenuView: View {
     private var footer: some View {
         HStack {
             HistoryToggle(count: history.count, open: $model.historyOpen)
+                .disabled(model.guideStep != nil)
             Spacer()
             Button {
                 saveLabel()

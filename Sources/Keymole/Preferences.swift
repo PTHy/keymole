@@ -4,6 +4,9 @@ import KeymoleCore
 enum Preferences {
     static let lifetimeKey = "referenceLifetime"
     static let guardKey = "guardSecrets"
+    static let guideCompletedKey = "didCompleteGuide"
+
+    static var shouldShowGuide: Bool { !store.bool(forKey: guideCompletedKey) }
 
     // Run through the ~/.local/bin symlink, Bundle.main is not the app, so its settings need looking up explicitly.
     private static let appBundle: Bundle = {
@@ -14,7 +17,9 @@ enum Preferences {
 
     static let store: UserDefaults = {
         let identifier = appBundle.bundleIdentifier ?? "local.keymole.Keymole"
-        let store = UserDefaults(suiteName: identifier) ?? .standard
+        let store = identifier == Bundle.main.bundleIdentifier
+            ? UserDefaults.standard
+            : UserDefaults(suiteName: identifier) ?? .standard
         let migrationKey = "didMigrateKeyholePreferences"
         if !store.bool(forKey: migrationKey) {
             let legacy = UserDefaults.standard.persistentDomain(forName: "local.keyhole.Keyhole") ?? [:]
