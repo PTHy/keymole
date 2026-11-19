@@ -1,0 +1,41 @@
+# Keymole
+
+Keymole is a macOS menu bar app and CLI for storing secrets in Keychain and giving AI tools reference keys instead of raw values.
+
+## Working conventions
+
+- Respond to the user in Korean. Use Korean commit messages with `Add:`, `Fix:`, `Refactor:`, `Docs:`, `Etc:`, or `Chore:` prefixes.
+- Locate relevant symbols with `rg`, then read narrow source ranges before editing. Keep changes within the requested scope.
+- Base plans on source and settings you have inspected. Mark unverified assumptions and explain how to check them. Confirm a plan before large changes.
+- Do not add unused abstractions, dependencies, comments, or speculative compatibility code.
+- Before configuring, changing, or removing a branch upstream, show the current branch, current upstream, and exact proposed remote/branch, and obtain explicit approval. A push can use an explicit refspec without configuring upstream.
+
+## Layout
+
+- `Sources/Keymole/`: AppKit lifecycle and panel management, SwiftUI views, secure input, settings, and CLI entry points.
+- `Sources/KeymoleCore/`: Keychain references, Secure Enclave encryption, approval, secret generation, output masking, and env-file parsing.
+- `Tests/KeymoleCoreTests/`: Swift Testing coverage, including legacy item migration.
+- `Resources/`: Bundle metadata and the selected mole icon.
+- `scripts/`: Build, test, local installation, DMG packaging, and notarized releases.
+- `docs/THREAT_MODEL.md`: Security guarantees and limitations. Keep user instructions in `README.md` consistent with implemented behavior.
+
+## Compatibility and behavior
+
+- Minimum runtime: macOS 14 Sonoma. Keep `Package.swift` and `LSMinimumSystemVersion` in `Resources/Info.plist` aligned. Use availability checks for newer APIs.
+- Build tools: Swift 6.2 and a recent macOS SDK. Current DMGs use the build machine's architecture; do not describe an arm64 artifact as supporting Intel.
+- Current identifiers: app `Keymole`, CLI `keymole`, bundle `local.keymole.Keymole`, Keychain service `keymole`, reference prefix `km_`.
+- Existing Keyhole identifiers appear only for data, settings, encryption, and installation compatibility. Preserve this behavior unless the user explicitly authorizes dropping it. Keep creation dates, lifetimes, protection metadata, and encrypted payloads intact during metadata migration.
+- Saving and copying are separate actions. Prompt copying includes references and instructions, never the secret. Hidden input cannot be copied or cut. A label saves on Enter or focus loss and is locked afterward.
+- Use disposable test secrets and clean up only those test items. Do not print, dump, or commit real secrets, Keychain payloads, populated env files, signing credentials, or authentication tokens.
+- Protected values require user presence. Do not bypass approval or silently downgrade protection when Secure Enclave is unavailable.
+- `apply` writes plaintext into files. Output masking protects exact values only; preserve the limits documented in the threat model.
+
+## Validation and delivery
+
+- Run `./scripts/test.sh` for core, CLI, storage, or migration changes. This wrapper also supports Command Line Tools installations.
+- Run `./scripts/build-app.sh` for release app compilation and signing; output: `build/Keymole.app`.
+- Run `./scripts/build-dmg.sh` to build and package a DMG, or pass `--skip-build` to package the existing app. Verify bundle metadata and signatures when changing packaging.
+- Run `git diff --check` and `bash -n` on changed shell scripts. Use focused validation for reversible UI-only edits.
+- `./scripts/install.sh` replaces the installed app, creates the local CLI link, and launches the app. Run it when installation is part of the requested task.
+- Local builds are ad-hoc signed unless `KEYMOLE_SIGN_IDENTITY` is set. `./scripts/release.sh` requires that identity and `KEYMOLE_NOTARY_PROFILE` for notarization. Never claim notarization or older-macOS runtime verification without performing it.
+- Keep build artifacts and browser traces out of commits. Report what was verified and any remaining platform or distribution limits.

@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Keymole",
-    platforms: [.macOS(.v26)],
+    platforms: [.macOS(.v14)],
     products: [
         .executable(name: "Keymole", targets: ["Keymole"]),
     ],

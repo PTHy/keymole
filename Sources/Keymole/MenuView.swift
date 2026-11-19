@@ -364,33 +364,6 @@ private struct CLIRow: View {
     }
 }
 
-private struct InputRow<Content: View>: View {
-    let icon: String
-    let focused: Bool
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        HStack(spacing: 8) {
-            Image(systemName: icon)
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(.secondary)
-                .frame(width: 16)
-            content
-        }
-        .padding(.leading, 12)
-        .padding(.trailing, 6)
-        .frame(height: 38)
-        .overlay {
-            if focused {
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(.primary.opacity(0.6), lineWidth: 1)
-                    .padding(2)
-            }
-        }
-        .animation(.easeOut(duration: 0.15), value: focused)
-    }
-}
-
 private struct SecretField: View {
     @Binding var text: String
     @Binding var isRevealed: Bool
@@ -515,32 +488,6 @@ private struct InputAction: View {
         }
         .buttonStyle(InlinePressStyle()).disabled(!enabled)
         .pointingHandCursor(isEnabled: enabled, hovering: $hovering)
-    }
-}
-
-private struct PromptCopyButton: View {
-    let flashTrigger: Int
-    let action: () -> Void
-    @State private var flashing = false
-    @State private var resetTask: Task<Void, Never>?
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: flashing ? "checkmark" : "doc.on.clipboard")
-                .font(.system(size: 12)).foregroundStyle(.secondary).frame(width: 26, height: 26)
-        }
-        .buttonStyle(.plain)
-        .pointingHandCursor()
-        .help("프롬프트 다시 복사").accessibilityLabel("프롬프트 다시 복사")
-        .onChange(of: flashTrigger) {
-            flashing = true
-            resetTask?.cancel()
-            resetTask = Task {
-                try? await Task.sleep(for: .seconds(1.2))
-                guard !Task.isCancelled else { return }
-                flashing = false
-            }
-        }
     }
 }
 
@@ -713,74 +660,6 @@ private struct HistoryRow: View {
             .pointingHandCursor()
             .help("참조 키 작업").accessibilityLabel("참조 키 작업")
         }
-    }
-}
-
-private struct RevokeButton: View {
-    let confirming: Bool
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            Group {
-                if confirming {
-                    Text("삭제")
-                        .font(.caption2.weight(.semibold))
-                        .padding(.horizontal, 7)
-                } else {
-                    Image(systemName: "trash")
-                        .font(.system(size: 11, weight: .medium))
-                }
-            }
-            .foregroundStyle(confirming || hovering ? Color.red : Color.secondary)
-            .frame(minWidth: 26, minHeight: 26)
-            .background(Capsule().fill(.red.opacity(confirming ? 0.14 : 0)))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(InlinePressStyle())
-        .pointingHandCursor(hovering: $hovering)
-        .help(confirming ? "한 번 더 누르면 저장된 값과 참조 키를 삭제합니다" : "값 삭제")
-        .accessibilityLabel(confirming ? "값 삭제 확인" : "값 삭제")
-    }
-}
-
-private struct InlineActionButton: View {
-    let isEmpty: Bool
-    let onGenerate: () -> Void
-    let onCopy: () -> Void
-    @State private var hovering = false
-    @State private var copied = false
-    @State private var resetTask: Task<Void, Never>?
-
-    var body: some View {
-        Button {
-            if isEmpty {
-                onGenerate()
-            } else {
-                onCopy()
-                copied = true
-                AccessibilityNotification.Announcement("시크릿 값을 복사했습니다").post()
-                resetTask?.cancel()
-                resetTask = Task {
-                    try? await Task.sleep(for: .seconds(1.2))
-                    guard !Task.isCancelled else { return }
-                    copied = false
-                }
-            }
-        } label: {
-            HStack(spacing: 5) {
-                Image(systemName: isEmpty ? "arrow.clockwise" : (copied ? "checkmark" : "doc.on.doc"))
-                Text(isEmpty ? "값 생성" : (copied ? "복사됨" : "값 복사"))
-            }
-            .font(.system(size: 11)).foregroundStyle(.primary.opacity(0.8))
-            .frame(height: 26).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .pointingHandCursor(hovering: $hovering)
-        .help(isEmpty ? "랜덤 값 생성" : "입력된 시크릿 값 복사")
-        .accessibilityLabel(isEmpty ? "랜덤 값 생성" : "시크릿 값 복사")
-        .onChange(of: isEmpty) { copied = false }
     }
 }
 

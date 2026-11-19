@@ -1,43 +1,6 @@
 import AppKit
 import SwiftUI
 
-struct GlassPressButtonStyle<S: Shape>: ButtonStyle {
-    var tint: Color?
-    var shape: S
-    var padding = EdgeInsets()
-
-    func makeBody(configuration: Configuration) -> some View {
-        PressBody(configuration: configuration, tint: tint, shape: shape, padding: padding)
-    }
-
-    private struct PressBody: View {
-        let configuration: Configuration
-        let tint: Color?
-        let shape: S
-        let padding: EdgeInsets
-        @Environment(\.isEnabled) private var isEnabled
-        @State private var hovering = false
-
-        var body: some View {
-            configuration.label
-                .padding(padding)
-                .contentShape(shape)
-                .glassEffect(glass, in: shape)
-                .brightness(hovering ? 0.03 : 0)
-                .scaleEffect(configuration.isPressed ? 0.95 : 1)
-                .opacity(isEnabled ? 1 : 0.4)
-                .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-                .animation(.easeOut(duration: 0.12), value: hovering)
-                .pointingHandCursor(isEnabled: isEnabled, hovering: $hovering)
-        }
-
-        private var glass: Glass {
-            guard let tint else { return .regular }
-            return .regular.tint(tint)
-        }
-    }
-}
-
 struct PointingHandCursor: ViewModifier {
     let isEnabled: Bool
     @Binding var hovering: Bool
