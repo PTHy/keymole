@@ -18,6 +18,7 @@ Keymole is a macOS menu bar app and CLI for storing secrets in Keychain and givi
 - `Resources/`: Bundle metadata and the selected mole icon.
 - `scripts/`: Build, test, local installation, DMG packaging, and notarized releases.
 - `docs/THREAT_MODEL.md`: Security guarantees and limitations. Keep user instructions in `README.md` consistent with implemented behavior.
+- `docs/ONBOARDING.md`: Approved guide copy and progression rules. Keep it aligned with `GuideStep.message` and README usage instructions.
 
 ## Compatibility and behavior
 

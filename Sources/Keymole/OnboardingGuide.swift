@@ -5,17 +5,15 @@ enum GuideStep: Int, CaseIterable {
 
     var message: String {
         switch self {
-        case .input: return "실제 API 키 대신\n참조 키를 AI에게 전달하세요."
-        case .save: return "저장하면 이 Mac의\n키체인에 안전하게 보관됩니다."
-        case .label: return "이름표로 키를 구분하세요.\nEnter나 포커스를 옮기면 저장됩니다."
-        case .prompt: return "오른쪽 프롬프트 아이콘을 누르면\n참조 키와 사용법이 복사됩니다."
-        case .paste: return "복사한 프롬프트를\n사용 중인 AI 채팅에 붙여 넣으세요."
-        case .approval: return "승인 창이 뜨면\n실행할 작업을 확인하세요."
-        case .reopen: return "다시 필요할 땐 메뉴 막대의\n두더지 아이콘에서 열어 사용하세요."
+        case .input: return "API 키를 입력하거나\n‘예시 넣기’를 눌러 시작하세요."
+        case .save: return "입력창 오른쪽 저장 버튼을 누르세요.\n키는 이 Mac의 키체인에 보관됩니다."
+        case .label: return "필요하면 아래에 이름표를 적고\nEnter를 누르거나 다른 곳을 눌러 저장하세요."
+        case .prompt: return "오른쪽 프롬프트 버튼을 눌러\nAI에게 보낼 내용을 복사하세요."
+        case .paste: return "AI 채팅에 붙여 넣고\n이 키로 할 작업을 요청하세요."
+        case .approval: return "키를 사용할 때 승인 창이 뜨면,\n요청한 키·작업인지 확인한 뒤 인증하세요."
+        case .reopen: return "다시 사용할 때는 메뉴 막대의\nKeymole 아이콘을 눌러 여세요."
         }
     }
-
-
 }
 
 enum GuideTarget: Hashable {
