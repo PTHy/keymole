@@ -39,7 +39,7 @@ struct OnboardingCoach: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("사용법 · \(step.rawValue + 1) / \(GuideStep.allCases.count)")
+                Text("사용 예시 · \(step.rawValue + 1) / \(GuideStep.allCases.count)")
                     .foregroundStyle(.secondary)
                 Spacer()
                 Button("건너뛰기", action: skip)

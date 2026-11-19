@@ -55,6 +55,7 @@ final class SecretInputView: NSView {
         didSet {
             guard isEnabled != oldValue else { return }
             needsDisplay = true
+            window?.invalidateCursorRects(for: self)
             if isEnabled { updateSecureInput() } else { endFocus() }
         }
     }
@@ -79,6 +80,9 @@ final class SecretInputView: NSView {
     override func accessibilityLabel() -> String? { isEnabled ? "시크릿 값" : placeholder }
     override func accessibilityValue() -> Any? { displayedText }
     override var isFlipped: Bool { true }
+    override func resetCursorRects() {
+        if isEnabled { addCursorRect(bounds, cursor: .iBeam) }
+    }
     override var intrinsicContentSize: NSSize { NSSize(width: NSView.noIntrinsicMetric, height: 20) }
 
     func setText(_ text: String) {

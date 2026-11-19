@@ -11,6 +11,7 @@ struct MenuView: View {
     @AppStorage(Preferences.lifetimeKey) private var lifetime = RefStore.lifetime
     @State private var showingLabelSaved = false
     @FocusState private var labelFocused: Bool
+    @State private var editingLabel = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
@@ -37,7 +38,10 @@ struct MenuView: View {
         .background(PanelBackground())
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onContentHeightChange($0) }
         .onReceive(ticker) { _ in model.reload() }
-        .onChange(of: model.saved?.token) { labelFocused = false }
+        .onChange(of: model.saved?.token) {
+            labelFocused = false
+            editingLabel = false
+        }
         .onChange(of: model.historyOpen) { if !model.historyOpen { model.hideValue() } }
         .onChange(of: model.settingsOpen) { if model.settingsOpen { model.hideValue() } }
     }
@@ -76,7 +80,8 @@ struct MenuView: View {
             SecretField(
                 text: $model.secret, isRevealed: $model.isRevealed,
                 focusToken: model.focusToken, saved: model.saved != nil,
-                hasCopiedPrompt: model.hasCopiedPrompt, flashToken: model.flashToken,
+                hasCopiedPrompt: model.hasCopiedPrompt, isDemo: model.guideStep != nil,
+                flashToken: model.flashToken,
                 onSubmit: { model.saved == nil ? model.submit() : model.copySavedPrompt() },
                 guideActionHighlighted: model.guideStep == .save || model.guideStep == .prompt,
                 onActionFrameChange: { onGuideTargetChange(.action, $0) }
@@ -114,7 +119,7 @@ struct MenuView: View {
                     .accessibilityHidden(model.saved == nil)
                     .disabled(model.saved == nil)
             }
-            .frame(height: 36, alignment: .top)
+            .frame(height: 32, alignment: .top)
             .clipped()
             .animation(reduceMotion ? nil : .timingCurve(0.16, 1, 0.3, 1, duration: 0.6), value: model.saved != nil)
         }
@@ -137,15 +142,26 @@ struct MenuView: View {
     }
 
     private var labelEditor: some View {
-        let registered = !(model.saved?.label.isEmpty ?? true)
+        let registered = !(model.saved?.label.isEmpty ?? true) && !editingLabel
         return HStack(spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: registered ? "tag.fill" : "tag")
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 if registered, let saved = model.saved {
-                    Text(saved.label).lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Button {
+                        model.label = saved.label
+                        editingLabel = true
+                        DispatchQueue.main.async { labelFocused = true }
+                    } label: {
+                        Text(saved.label).lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(model.guideStep != nil)
+                    .help("눌러서 이름표 변경")
+                    .accessibilityHint("눌러서 이름표를 바꿉니다")
                     Text("저장됨")
                         .font(.system(size: 9)).foregroundStyle(.secondary)
                         .opacity(showingLabelSaved ? 1 : 0)
@@ -198,7 +214,10 @@ struct MenuView: View {
 
     private func saveLabel() {
         guard !((NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() ?? false) else { return }
-        if model.saveLabel() { labelFocused = false }
+        if model.saveLabel() || (editingLabel && model.labelError == nil) {
+            labelFocused = false
+            editingLabel = false
+        }
     }
 
     private var settingsPage: some View {
@@ -395,6 +414,7 @@ private struct SecretField: View {
     let focusToken: Int
     let saved: Bool
     let hasCopiedPrompt: Bool
+    let isDemo: Bool
     let flashToken: Int
     let onSubmit: () -> Void
     let guideActionHighlighted: Bool
@@ -412,7 +432,9 @@ private struct SecretField: View {
                 .font(.system(size: 12)).foregroundStyle(.secondary).frame(width: 16)
             Group {
                 if saved {
-                    Text(hasCopiedPrompt ? "프롬프트를 복사했습니다" : "저장되었습니다")
+                    Text(isDemo
+                         ? (hasCopiedPrompt ? "프롬프트 복사 예시" : "저장 완료 예시")
+                         : (hasCopiedPrompt ? "프롬프트를 복사했습니다" : "저장되었습니다"))
                         .font(.system(size: 12))
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -429,11 +451,7 @@ private struct SecretField: View {
         }
         .padding(.leading, 12).padding(.trailing, 6)
         .frame(height: 40)
-        .background(.primary.opacity(0.045), in: RoundedRectangle(cornerRadius: 11))
-        .overlay {
-            RoundedRectangle(cornerRadius: 11)
-                .strokeBorder(.primary.opacity(focused ? 0.5 : 0.12), lineWidth: 1)
-        }
+        .background(.primary.opacity(focused ? 0.09 : 0.06), in: RoundedRectangle(cornerRadius: 11))
         .overlay(alignment: .trailing) {
             HStack(spacing: 6) {
                 if !saved {
@@ -588,6 +606,9 @@ private struct HistoryRow: View {
     let ref: SecretRef
     @State private var confirming = false
     @State private var resetTask: Task<Void, Never>?
+    @State private var renaming = false
+    @State private var draft = ""
+    @FocusState private var draftFocused: Bool
 
     private var remaining: String {
         let minutes = max(1, Int(ref.expiresAt.timeIntervalSinceNow / 60))
@@ -643,6 +664,13 @@ private struct HistoryRow: View {
         }
     }
 
+    private func commitRename() {
+        guard renaming else { return }
+        guard !((NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() ?? false) else { return }
+        renaming = false
+        model.rename(ref, to: draft)
+    }
+
     private var header: some View {
         HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
@@ -653,10 +681,26 @@ private struct HistoryRow: View {
                             .foregroundStyle(.green)
                             .help("사용할 때 승인이 필요합니다")
                     }
-                    Text(ref.displayName)
-                        .font(.callout)
-                        .lineLimit(1)
-                        .truncationMode(.tail)
+                    if renaming {
+                        TextField("이름표", text: $draft)
+                            .textFieldStyle(.plain)
+                            .font(.callout)
+                            .focused($draftFocused)
+                            .accessibilityLabel("이름표")
+                            .onSubmit { commitRename() }
+                            .onExitCommand { renaming = false }
+                            .onChange(of: draftFocused) { _, focused in
+                                if !focused { commitRename() }
+                            }
+                            .onChange(of: draft) {
+                                if draft.count > 40 { draft = String(draft.prefix(40)) }
+                            }
+                    } else {
+                        Text(ref.displayName)
+                            .font(.callout)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
                 }
                 Text(remaining)
                     .font(.caption2)
@@ -666,6 +710,11 @@ private struct HistoryRow: View {
             Spacer(minLength: 4)
             Menu {
                 Button("프롬프트 복사", systemImage: "text.bubble") { model.copy(ref) }
+                Button("이름표 변경", systemImage: "tag") {
+                    draft = ref.label
+                    renaming = true
+                    DispatchQueue.main.async { draftFocused = true }
+                }
                 Button(model.revealedToken == ref.token ? "값 숨기기" : "값 보기 및 복사",
                        systemImage: model.revealedToken == ref.token ? "eye.slash" : "eye") {
                     DispatchQueue.main.async { model.revealValue(ref) }
