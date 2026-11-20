@@ -6,12 +6,6 @@ enum Preferences {
     static let guardKey = "guardSecrets"
     static let guideCompletedKey = "didCompleteGuide"
     static let languageKey = "appLanguage"
-    static let historyExpandedKey = "historyExpanded"
-
-    static var historyExpanded: Bool {
-        get { store.object(forKey: historyExpandedKey) as? Bool ?? true }
-        set { store.set(newValue, forKey: historyExpandedKey) }
-    }
 
     static var shouldShowGuide: Bool { !store.bool(forKey: guideCompletedKey) }
 

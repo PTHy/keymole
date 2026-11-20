@@ -13,6 +13,7 @@ struct MenuView: View {
     @State private var showingLabelSaved = false
     @FocusState private var labelFocused: Bool
     @State private var editingLabel = false
+    @State private var settingsHovering = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
@@ -23,12 +24,11 @@ struct MenuView: View {
     var body: some View {
         VStack(spacing: 0) {
             mainContent
-                .padding([.horizontal, .top], 16)
-                .padding(.bottom, model.historyOpen && !model.settingsOpen && !history.isEmpty ? 6 : 16)
+                .padding(16)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onCollapsedHeightChange($0) }
             if !model.settingsOpen && !history.isEmpty {
                 HistoryList(refs: history)
-                    .padding(.horizontal, 16).padding(.bottom, 16)
+                    .padding(.horizontal, 16).padding(.top, -10).padding(.bottom, 16)
                     .disabled(!model.historyOpen)
                     .allowsHitTesting(model.historyOpen)
                     .accessibilityHidden(!model.historyOpen)
@@ -317,10 +317,13 @@ struct MenuView: View {
                 model.isRevealed = false
                 model.settingsOpen = true
             } label: {
-                Image(systemName: "gearshape").font(.system(size: 12)).foregroundStyle(.secondary).frame(width: 26, height: 26)
+                Image(systemName: "gearshape").font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .frame(width: 26, height: 26)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .pointingHandCursor()
+            .pointingHandCursor(hovering: $settingsHovering)
             .help(L("설정", "Settings")).accessibilityLabel(L("설정", "Settings"))
         }
     }
@@ -565,11 +568,11 @@ private struct HistoryHeader: View {
     let count: Int
     @Binding var open: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var hovering = false
 
     var body: some View {
         Button {
             open.toggle()
-            Preferences.historyExpanded = open
         } label: {
             HStack(spacing: 6) {
                 Text(L("저장된 키", "Saved keys")).fontWeight(.semibold).foregroundStyle(.primary)
@@ -587,6 +590,7 @@ private struct HistoryHeader: View {
         }
         .buttonStyle(.plain)
         .disabled(count == 0)
+        .pointingHandCursor(isEnabled: count > 0, hovering: $hovering)
         .accessibilityLabel(L("저장된 키 \(count)개", "\(count) saved keys"))
         .accessibilityValue(open ? L("펼쳐짐", "Expanded") : L("접힘", "Collapsed"))
     }

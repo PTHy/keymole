@@ -14,6 +14,9 @@ struct PointingHandCursor: ViewModifier {
                 hovering = active
                 if active { NSCursor.pointingHand.push() } else { NSCursor.pop() }
             }
+            .onContinuousHover { phase in
+                if case .active = phase, hovering { NSCursor.pointingHand.set() }
+            }
             .onChange(of: isEnabled && controlEnabled) { _, enabled in
                 if !enabled && hovering {
                     hovering = false

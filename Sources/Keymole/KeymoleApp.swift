@@ -271,7 +271,7 @@ final class RefViewModel: ObservableObject {
         didSet { if label != oldValue { labelError = nil } }
     }
     @Published var saved: SecretRef?
-    @Published var historyOpen = Preferences.historyExpanded
+    @Published var historyOpen = false
     @Published var settingsOpen = false
     @Published private(set) var revealedToken: String?
     @Published private(set) var revealedValue: String?
@@ -319,7 +319,7 @@ final class RefViewModel: ObservableObject {
             hideValue()
             isRevealed = false
         }
-        historyOpen = guideStep == nil && Preferences.historyExpanded
+        historyOpen = false
     }
 
     var guideNextTitle: String {
@@ -391,7 +391,6 @@ final class RefViewModel: ObservableObject {
         guard guideStep != nil else { return }
         Preferences.store.set(true, forKey: Preferences.guideCompletedKey)
         guideStep = nil
-        historyOpen = Preferences.historyExpanded
         resetInput()
         focusToken += 1
     }
