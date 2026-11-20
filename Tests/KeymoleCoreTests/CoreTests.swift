@@ -64,8 +64,9 @@ import Testing
     }
 
     @Test func limitsLongDescriptions() {
-        let text = Approval.describe([String(repeating: "x", count: 200)])
-        #expect(text.hasSuffix("(뒤 40자 생략)"))
+        let text = Approval.describe([String(repeating: "x", count: 200) + "END"])
+        #expect(text.contains("43"))
+        #expect(text.hasSuffix("END"))
     }
 
     @Test func namesSecretsAndWarnsWhenUnmasked() {

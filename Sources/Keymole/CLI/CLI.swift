@@ -101,7 +101,7 @@ enum CLI {
         let context = try approve(
             guarded: refs.guarded,
             all: refs.all,
-            action: "keymole run \(Approval.describe(Array(rest)))",
+            action: runAction(command: Array(rest), envFiles: envFiles),
             masked: masked
         )
         let values = try RefStore.resolveAll(refs.all, now: now, context: context)
@@ -212,13 +212,48 @@ enum CLI {
             (url: source.url, text: RefStore.substitute(in: source.text, values: values), count: source.count)
         }
         for item in pending {
-            let attributes = try FileManager.default.attributesOfItem(atPath: item.url.path)
-            try Data(item.text.utf8).write(to: item.url, options: .atomic)
-            if let permissions = attributes[.posixPermissions] {
-                try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: item.url.path)
-            }
+            try replaceContents(of: item.url, with: item.text)
             print("\(item.url.path): " + L("참조 키 \(item.count)개를 실제 값으로 대치함", "replaced \(item.count) reference key(s) with real values"))
         }
+    }
+
+    private static func runAction(command: [String], envFiles: [String]) -> String {
+        var action = "keymole run \(Approval.describe(command))"
+        if !envFiles.isEmpty {
+            let paths = envFiles.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }
+            action += "\n" + L("env 파일: ", "Env files: ") + Approval.describe(paths)
+        }
+        return action
+    }
+
+    private static func replaceContents(of url: URL, with text: String) throws {
+        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        let mode = mode_t((attributes[.posixPermissions] as? NSNumber)?.uint16Value ?? 0o600) & 0o7777
+        let temporary = url.deletingLastPathComponent()
+            .appendingPathComponent(".\(url.lastPathComponent).keymole-\(UUID().uuidString)")
+        let fd = open(temporary.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode)
+        guard fd >= 0 else { throw posixError() }
+        var succeeded = false
+        defer {
+            if !succeeded { unlink(temporary.path) }
+        }
+        guard fchmod(fd, mode) == 0 else { let error = posixError(); close(fd); throw error }
+        let bytes = Array(text.utf8)
+        var offset = 0
+        while offset < bytes.count {
+            let written = bytes[offset...].withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
+            if written == -1, errno == EINTR { continue }
+            guard written > 0 else { let error = posixError(); close(fd); throw error }
+            offset += written
+        }
+        guard fsync(fd) == 0 else { let error = posixError(); close(fd); throw error }
+        close(fd)
+        guard rename(temporary.path, url.path) == 0 else { throw posixError() }
+        succeeded = true
+    }
+
+    private static func posixError() -> Error {
+        NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
     }
 
     private static func listJSON() throws {

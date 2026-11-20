@@ -118,11 +118,11 @@ public enum Approval {
     }
 
     public static func describe(_ parts: [String]) -> String {
-        let visible = String(String.UnicodeScalarView(parts.joined(separator: " ").unicodeScalars.map {
-            CharacterSet.controlCharacters.contains($0) ? " " : $0
-        }))
-        let text = visible.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        let text = RefStore.visibleText(parts.joined(separator: " "))
         guard text.count > reasonLimit else { return text }
-        return "\(text.prefix(reasonLimit))… " + L("(뒤 \(text.count - reasonLimit)자 생략)", "(\(text.count - reasonLimit) more characters)")
+        let tailLength = reasonLimit / 3
+        let headLength = reasonLimit - tailLength
+        let omitted = text.count - reasonLimit
+        return "\(text.prefix(headLength)) … " + L("(중간 \(omitted)자 생략)", "(\(omitted) characters omitted)") + " … \(text.suffix(tailLength))"
     }
 }

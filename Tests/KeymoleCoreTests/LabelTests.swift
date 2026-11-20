@@ -4,6 +4,26 @@ import Testing
 @testable import KeymoleCore
 
 @Suite struct LabelTests {
+    @Test func normalizesControlCharactersInLabels() {
+        #expect(RefStore.normalizedLabel("prod\n\u{1B}[2Jkey\t") == "prod [2Jkey")
+    }
+
+    @Test func rejectsPlaintextPayloadMarkedAsGuarded() throws {
+        let token = RefStore.makeToken()
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: RefStore.service,
+            kSecAttrAccount as String: token,
+        ]
+        var item = query
+        item[kSecAttrGeneric as String] = Data(#"{"lifetime":3600,"guarded":true}"#.utf8)
+        item[kSecValueData as String] = Data("swapped".utf8)
+        try #require(SecItemAdd(item as CFDictionary, nil) == errSecSuccess)
+        defer { SecItemDelete(query as CFDictionary) }
+
+        #expect(throws: KeymoleError.corruptedValue) { try RefStore.resolve(token: token) }
+    }
+
     @Test func renamesOnlyMetadataAndPreservesProtectedPayload() throws {
         let token = RefStore.makeToken()
         let payload = Data([0xFF, 0x01, 0x00, 0x02, 0x08, 0x09, 0x0A])

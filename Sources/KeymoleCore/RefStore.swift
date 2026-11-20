@@ -87,6 +87,7 @@ public enum RefStore {
         lifetime: TimeInterval = RefStore.lifetime
     ) throws -> SecretRef {
         guard !value.isEmpty else { throw KeymoleError.emptyValue }
+        let label = normalizedLabel(label)
         let token = makeToken()
         let metadata = try JSONEncoder().encode(ItemMetadata(lifetime: lifetime, guarded: guarded))
         let attrs: [String: Any] = [
@@ -155,7 +156,7 @@ public enum RefStore {
         }
         let ref = makeRef(token: token, attributes: attributes)
         guard !ref.isExpired(at: now) else { throw KeymoleError.expiredToken(token) }
-        let name = String(label.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+        let name = normalizedLabel(label)
         let updates: [String: Any] = [
             kSecAttrLabel as String: name.isEmpty ? "Keymole \(token)" : "Keymole \(name)",
             kSecAttrComment as String: name,
@@ -197,11 +198,22 @@ public enum RefStore {
             .flatMap { try? JSONDecoder().decode(ItemMetadata.self, from: $0) }
         return SecretRef(
             token: token,
-            label: attributes[kSecAttrComment as String] as? String ?? "",
+            label: normalizedLabel(attributes[kSecAttrComment as String] as? String ?? ""),
             createdAt: attributes[kSecAttrCreationDate as String] as? Date ?? .distantPast,
             lifetime: min(metadata?.lifetime ?? lifetime, lifetimeOptions.max() ?? lifetime),
             isGuarded: metadata?.guarded ?? false
         )
+    }
+
+    public static func visibleText(_ text: String) -> String {
+        let visible = String(String.UnicodeScalarView(text.unicodeScalars.map {
+            CharacterSet.controlCharacters.contains($0) ? " " : $0
+        }))
+        return visible.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    static func normalizedLabel(_ label: String) -> String {
+        String(visibleText(label).prefix(40))
     }
 
     private static func migrateLegacyItem(token: String, context: LAContext? = nil) throws {
@@ -237,6 +249,7 @@ public enum RefStore {
         else { throw KeymoleError.keychain(status) }
 
         let ref = makeRef(token: token, attributes: item)
+        if ref.isGuarded && !GuardedValue.isGuarded(data) { throw KeymoleError.corruptedValue }
         if ref.isExpired(at: now) {
             _ = try? delete(token: token)
             throw KeymoleError.expiredToken(token)
