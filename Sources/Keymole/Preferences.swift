@@ -5,6 +5,13 @@ enum Preferences {
     static let lifetimeKey = "referenceLifetime"
     static let guardKey = "guardSecrets"
     static let guideCompletedKey = "didCompleteGuide"
+    static let languageKey = "appLanguage"
+    static let historyExpandedKey = "historyExpanded"
+
+    static var historyExpanded: Bool {
+        get { store.object(forKey: historyExpandedKey) as? Bool ?? true }
+        set { store.set(newValue, forKey: historyExpandedKey) }
+    }
 
     static var shouldShowGuide: Bool { !store.bool(forKey: guideCompletedKey) }
 
@@ -28,6 +35,7 @@ enum Preferences {
             }
             store.set(true, forKey: migrationKey)
         }
+        AppLanguage.current = AppLanguage(rawValue: store.string(forKey: languageKey) ?? "") ?? .system
         return store
     }()
 

@@ -53,7 +53,7 @@ enum CLI {
                 try apply(Array(args.dropFirst()))
             case "revoke" where args.count == 2:
                 guard try RefStore.delete(token: args[1]) else {
-                    fail("keymole: 등록되지 않은 참조 키입니다: \(args[1])")
+                    fail("keymole: " + L("등록되지 않은 참조 키입니다: ", "unknown reference key: ") + args[1])
                 }
             case "doctor" where args.count == 1:
                 doctor()
@@ -196,7 +196,7 @@ enum CLI {
             let original = try String(contentsOf: url, encoding: .utf8)
             let count = RefStore.tokenCount(in: original)
             if count == 0 {
-                print("\(path): 참조 키 없음")
+                print("\(path): " + L("참조 키 없음", "no reference keys"))
                 continue
             }
             sources.append((url, original, count))
@@ -217,7 +217,7 @@ enum CLI {
             if let permissions = attributes[.posixPermissions] {
                 try FileManager.default.setAttributes([.posixPermissions: permissions], ofItemAtPath: item.url.path)
             }
-            print("\(item.url.path): 참조 키 \(item.count)개를 실제 값으로 대치함")
+            print("\(item.url.path): " + L("참조 키 \(item.count)개를 실제 값으로 대치함", "replaced \(item.count) reference key(s) with real values"))
         }
     }
 

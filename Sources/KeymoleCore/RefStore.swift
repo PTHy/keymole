@@ -38,22 +38,22 @@ public enum KeymoleError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .emptyValue:
-            return "시크릿 값이 비어 있습니다."
+            return L("시크릿 값이 비어 있습니다.", "The secret value is empty.")
         case .unknownToken(let token):
-            return "등록되지 않은 참조 키입니다: \(token)"
+            return L("등록되지 않은 참조 키입니다: ", "Unknown reference key: ") + token
         case .expiredToken(let token):
-            return "만료된 참조 키입니다: \(token)"
+            return L("만료된 참조 키입니다: ", "Expired reference key: ") + token
         case .keychain(let status):
             let message = SecCopyErrorMessageString(status, nil) as String? ?? "unknown"
-            return "키체인 오류 (\(status)): \(message)"
+            return L("키체인 오류", "Keychain error") + " (\(status)): \(message)"
         case .guardUnavailable(let reason):
-            return "2차 승인을 적용할 수 없어 저장하지 않았습니다: \(reason)"
+            return L("2차 승인을 적용할 수 없어 저장하지 않았습니다: ", "Not saved because approval protection could not be applied: ") + reason
         case .approvalDenied(let reason):
-            return "승인되지 않았습니다: \(reason)"
+            return L("승인되지 않았습니다: ", "Not approved: ") + reason
         case .approvalRequired:
-            return "2차 승인이 필요한 시크릿입니다."
+            return L("2차 승인이 필요한 시크릿입니다.", "This secret requires approval.")
         case .corruptedValue:
-            return "저장된 값을 해석할 수 없습니다."
+            return L("저장된 값을 해석할 수 없습니다.", "The stored value could not be read.")
         }
     }
 }
@@ -67,7 +67,7 @@ public enum RefStore {
     public static let service = "keymole"
     private static let legacyService = "keyhole"
     public static let lifetime: TimeInterval = 24 * 60 * 60
-    public static let lifetimeOptions: [TimeInterval] = [60 * 60, 24 * 60 * 60, 7 * 24 * 60 * 60]
+    public static let lifetimeOptions: [TimeInterval] = [24 * 60 * 60, 7 * 24 * 60 * 60, 30 * 24 * 60 * 60]
     public static let tokenPrefix = "km_"
     public static let tokenPattern = #"(?:km_|kh_)[A-Za-z0-9]{22}"#
 
@@ -294,13 +294,18 @@ public enum RefStore {
     public static func prompt(for ref: SecretRef, command: String = "keymole") -> String {
         let token = ref.token
         let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        formatter.dateFormat = "yyyy-MM-dd HH:mm 'UTC'"
+        formatter.timeZone = TimeZone(identifier: "UTC")
+        formatter.locale = Locale(identifier: "en_US_POSIX")
         let expires = formatter.string(from: ref.expiresAt)
         return """
-        Keymole(이 Mac의 로컬 시크릿 보관 도구)에 시크릿을 저장했습니다. 실제 값 대신 참조 키 \(token) 를 쓰세요 (만료 \(expires)).
-        시크릿이 들어갈 파일에 참조 키를 적고 아래 명령을 실행하면, 파일 속 참조 키가 실제 값으로 바뀌어 저장됩니다.
-        예: \(command) apply .env
-        대치한 파일은 다시 열거나 출력하거나 커밋하지 마세요(실제 값이 들어 있음). 만료 오류가 나면 사용자에게 새 참조 키를 요청하세요.
+        I stored a secret in Keymole, a local secret vault on this Mac. Use the reference key \(token) instead of the real value (expires \(expires)).
+        Write the reference key into the file that needs the secret, then run the command below; it replaces the reference key in the file with the real value.
+        Example: \(command) apply .env
+        Before running it, make sure the file is git-ignored. After replacement, do not open, print, or commit the file, because it contains the real value.
+        The command may show a Touch ID or password prompt on my Mac; wait for me to approve it. If it fails because the key expired or approval was denied, stop and tell me instead of retrying.
+        Never ask me to paste the real secret value.
+        Always reply to me in \(AppLanguage.replyLanguageName), even though these instructions are in English.
         """
     }
 }

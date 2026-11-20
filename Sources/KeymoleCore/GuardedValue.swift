@@ -112,8 +112,8 @@ public enum Approval {
     }
 
     public static func reason(action: String, refs: [SecretRef], masked: Bool = true) -> String {
-        var lines = ["시크릿 \(refs.count)개: \(describe(refs.map(\.displayName)))", "작업: \(action)"]
-        if !masked { lines.append("출력을 가리지 않습니다.") }
+        var lines = [L("시크릿 \(refs.count)개: ", "\(refs.count) secret(s): ") + describe(refs.map(\.displayName)), L("작업: ", "Action: ") + action]
+        if !masked { lines.append(L("출력을 가리지 않습니다.", "Output will not be masked.")) }
         return lines.joined(separator: "\n")
     }
 
@@ -123,6 +123,6 @@ public enum Approval {
         }))
         let text = visible.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         guard text.count > reasonLimit else { return text }
-        return "\(text.prefix(reasonLimit))… (뒤 \(text.count - reasonLimit)자 생략)"
+        return "\(text.prefix(reasonLimit))… " + L("(뒤 \(text.count - reasonLimit)자 생략)", "(\(text.count - reasonLimit) more characters)")
     }
 }

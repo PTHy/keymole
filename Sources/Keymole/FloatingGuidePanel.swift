@@ -1,3 +1,4 @@
+import KeymoleCore
 import AppKit
 import QuartzCore
 import SwiftUI
@@ -42,7 +43,7 @@ final class FloatingGuidePanel {
     init(model: RefViewModel) {
         self.model = model
         window = GuidePanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        window.title = "Keymole 사용법"
+        window.title = L("Keymole 사용법", "Keymole Guide")
         window.level = .popUpMenu
         window.isFloatingPanel = true
         window.isOpaque = false

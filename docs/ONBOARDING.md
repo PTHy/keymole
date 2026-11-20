@@ -4,15 +4,15 @@
 
 ## 확정 문구
 
-| 단계 | 문구 | 진행 조건 |
-|---|---|---|
-| 1. 입력 | API 키를 입력하거나<br>‘예시 넣기’를 눌러 시작하세요. | 입력 후 ‘다음’ 또는 ‘예시 넣기’ |
-| 2. 저장 | 입력창 오른쪽 저장 버튼을 누르세요.<br>키는 이 Mac의 키체인에 보관됩니다. | ‘다음’ 또는 저장 버튼으로 저장 완료 예시 표시 |
-| 3. 이름표 | 필요하면 아래에 이름표를 적고<br>Enter를 누르거나 다른 곳을 눌러 저장하세요. | 직접 입력하거나 ‘다음’으로 예시 이름표 표시 |
-| 4. 프롬프트 복사 | 오른쪽 프롬프트 버튼을 눌러<br>AI에게 보낼 내용을 복사하세요. | ‘다음’ 또는 프롬프트 버튼으로 복사 예시 표시 |
-| 5. AI에 요청 | AI 채팅에 붙여 넣고<br>이 키로 할 작업을 요청하세요. | ‘다음’ |
-| 6. 사용 승인 | 키를 사용할 때 승인 창이 뜨면,<br>요청한 키·작업인지 확인한 뒤 인증하세요. | ‘다음’ |
-| 7. 다시 열기 | 다시 사용할 때는 메뉴 막대의<br>Keymole 아이콘을 눌러 여세요. | ‘시작하기’로 완료 |
+| 단계 | 문구 | 영어 문구 | 진행 조건 |
+|---|---|---|---|
+| 1. 입력 | API 키를 입력하거나<br>‘예시 넣기’를 눌러 시작하세요. | Enter an API key, or click<br>‘Use example’ to get started. | 입력 후 ‘다음’ 또는 ‘예시 넣기’ |
+| 2. 저장 | 입력창 오른쪽 저장 버튼을 누르세요.<br>키는 이 Mac의 키체인에 보관됩니다. | Click the save button on the right.<br>The key is kept in this Mac’s Keychain. | ‘다음’ 또는 저장 버튼으로 저장 완료 예시 표시 |
+| 3. 이름표 | 필요하면 아래에 이름표를 적고<br>Enter를 누르거나 다른 곳을 눌러 저장하세요. | Add a label below if you like,<br>then press Enter or click elsewhere to save. | 직접 입력하거나 ‘다음’으로 예시 이름표 표시 |
+| 4. 프롬프트 복사 | 오른쪽 프롬프트 버튼을 눌러<br>AI에게 보낼 내용을 복사하세요. | Click the prompt button on the right<br>to copy what you’ll send to the AI. | ‘다음’ 또는 프롬프트 버튼으로 복사 예시 표시 |
+| 5. AI에 요청 | AI 채팅에 붙여 넣고<br>이 키로 할 작업을 요청하세요. | Paste it into your AI chat and<br>ask for the task that needs this key. | ‘다음’ |
+| 6. 사용 승인 | 키를 사용할 때 승인 창이 뜨면,<br>요청한 키·작업인지 확인한 뒤 인증하세요. | When an approval prompt appears, check<br>the key and task before you authenticate. | ‘다음’ |
+| 7. 다시 열기 | 다시 사용할 때는 메뉴 막대의<br>Keymole 아이콘을 눌러 여세요. | To use it again, click the Keymole<br>icon in the menu bar. | ‘시작하기’로 완료 |
 
 ## 진행 방식
 

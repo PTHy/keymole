@@ -1,3 +1,4 @@
+import KeymoleCore
 import SwiftUI
 
 enum GuideStep: Int, CaseIterable {
@@ -5,13 +6,13 @@ enum GuideStep: Int, CaseIterable {
 
     var message: String {
         switch self {
-        case .input: return "API 키를 입력하거나\n‘예시 넣기’를 눌러 시작하세요."
-        case .save: return "입력창 오른쪽 저장 버튼을 누르세요.\n키는 이 Mac의 키체인에 보관됩니다."
-        case .label: return "필요하면 아래에 이름표를 적고\nEnter를 누르거나 다른 곳을 눌러 저장하세요."
-        case .prompt: return "오른쪽 프롬프트 버튼을 눌러\nAI에게 보낼 내용을 복사하세요."
-        case .paste: return "AI 채팅에 붙여 넣고\n이 키로 할 작업을 요청하세요."
-        case .approval: return "키를 사용할 때 승인 창이 뜨면,\n요청한 키·작업인지 확인한 뒤 인증하세요."
-        case .reopen: return "다시 사용할 때는 메뉴 막대의\nKeymole 아이콘을 눌러 여세요."
+        case .input: return L("API 키를 입력하거나\n‘예시 넣기’를 눌러 시작하세요.", "Enter an API key, or click\n‘Use example’ to get started.")
+        case .save: return L("입력창 오른쪽 저장 버튼을 누르세요.\n키는 이 Mac의 키체인에 보관됩니다.", "Click the save button on the right.\nThe key is kept in this Mac’s Keychain.")
+        case .label: return L("필요하면 아래에 이름표를 적고\nEnter를 누르거나 다른 곳을 눌러 저장하세요.", "Add a label below if you like,\nthen press Enter or click elsewhere to save.")
+        case .prompt: return L("오른쪽 프롬프트 버튼을 눌러\nAI에게 보낼 내용을 복사하세요.", "Click the prompt button on the right\nto copy what you’ll send to the AI.")
+        case .paste: return L("AI 채팅에 붙여 넣고\n이 키로 할 작업을 요청하세요.", "Paste it into your AI chat and\nask for the task that needs this key.")
+        case .approval: return L("키를 사용할 때 승인 창이 뜨면,\n요청한 키·작업인지 확인한 뒤 인증하세요.", "When an approval prompt appears, check\nthe key and task before you authenticate.")
+        case .reopen: return L("다시 사용할 때는 메뉴 막대의\nKeymole 아이콘을 눌러 여세요.", "To use it again, click the Keymole\nicon in the menu bar.")
         }
     }
 }
@@ -39,10 +40,10 @@ struct OnboardingCoach: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("사용 예시 · \(step.rawValue + 1) / \(GuideStep.allCases.count)")
+                Text(L("사용 예시", "Example") + " · \(step.rawValue + 1) / \(GuideStep.allCases.count)")
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("건너뛰기", action: skip)
+                Button(L("건너뛰기", "Skip"), action: skip)
                     .foregroundStyle(.secondary)
                     .buttonStyle(.plain)
                     .pointingHandCursor()
@@ -58,7 +59,7 @@ struct OnboardingCoach: View {
                 .transition(.opacity)
 
             HStack {
-                Button("이전", action: previous)
+                Button(L("이전", "Back"), action: previous)
                     .buttonStyle(.plain)
                     .pointingHandCursor()
                     .disabled(step == .input)

@@ -9,6 +9,7 @@ struct MenuView: View {
     @AppStorage("generatorFormat") private var format: SecretFormat = .hex
     @AppStorage("generatorBytes") private var bytes = 32
     @AppStorage(Preferences.lifetimeKey) private var lifetime = RefStore.lifetime
+    @AppStorage(Preferences.languageKey) private var language = AppLanguage.system.rawValue
     @State private var showingLabelSaved = false
     @FocusState private var labelFocused: Bool
     @State private var editingLabel = false
@@ -22,9 +23,10 @@ struct MenuView: View {
     var body: some View {
         VStack(spacing: 0) {
             mainContent
-                .padding(16)
+                .padding([.horizontal, .top], 16)
+                .padding(.bottom, model.historyOpen && !model.settingsOpen && !history.isEmpty ? 6 : 16)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onCollapsedHeightChange($0) }
-            if !model.settingsOpen {
+            if !model.settingsOpen && !history.isEmpty {
                 HistoryList(refs: history)
                     .padding(.horizontal, 16).padding(.bottom, 16)
                     .disabled(!model.historyOpen)
@@ -32,6 +34,7 @@ struct MenuView: View {
                     .accessibilityHidden(!model.historyOpen)
             }
         }
+        .id(language)
         .frame(width: 320, alignment: .top)
         .fixedSize(horizontal: false, vertical: true)
         .coordinateSpace(name: GuideTarget.coordinateSpace)
@@ -54,7 +57,7 @@ struct MenuView: View {
                 inputSection
                 inputStatus
                 if !model.guardSecrets {
-                    Label("2차 승인이 꺼져 있어 새 시크릿은 승인 없이 쓰입니다.", systemImage: "exclamationmark.triangle.fill")
+                    Label(L("2차 승인이 꺼져 있어 새 시크릿은 승인 없이 쓰입니다.", "Approval is off, so new secrets are used without approval."), systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
                         .foregroundStyle(.orange)
                         .fixedSize(horizontal: false, vertical: true)
@@ -98,7 +101,7 @@ struct MenuView: View {
             ZStack(alignment: .leading) {
                 HStack {
                     Button { model.secret = SecretGenerator.generate(format: format, bytes: bytes) } label: {
-                        Label("값 생성", systemImage: "arrow.clockwise")
+                        Label(L("값 생성", "Generate"), systemImage: "arrow.clockwise")
                             .font(.system(size: 11)).foregroundStyle(.secondary)
                     }
                     .buttonStyle(.plain)
@@ -130,7 +133,7 @@ struct MenuView: View {
         if let error = model.labelError ?? model.errorMessage {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "exclamationmark.circle").foregroundStyle(.red).frame(width: 16)
-                Text(model.labelError == nil ? error : "이름표 저장 실패. 다시 시도해 주세요.")
+                Text(model.labelError == nil ? error : L("이름표 저장 실패. 다시 시도해 주세요.", "Couldn't save the label. Try again."))
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .help(error)
@@ -160,9 +163,9 @@ struct MenuView: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(model.guideStep != nil)
-                    .help("눌러서 이름표 변경")
-                    .accessibilityHint("눌러서 이름표를 바꿉니다")
-                    Text("저장됨")
+                    .help(L("눌러서 이름표 변경", "Click to rename"))
+                    .accessibilityHint(L("눌러서 이름표를 바꿉니다", "Click to change the label"))
+                    Text(L("저장됨", "Saved"))
                         .font(.system(size: 9)).foregroundStyle(.secondary)
                         .opacity(showingLabelSaved ? 1 : 0)
                         .accessibilityHidden(!showingLabelSaved)
@@ -175,10 +178,10 @@ struct MenuView: View {
                         }
                         .onDisappear { showingLabelSaved = false }
                 } else {
-                    TextField("이름표 추가 · 선택", text: $model.label)
+                    TextField(L("이름표 추가 · 선택", "Add label · optional"), text: $model.label)
                         .textFieldStyle(.plain)
                         .focused($labelFocused)
-                        .accessibilityLabel("이름표, 선택 사항")
+                        .accessibilityLabel(L("이름표, 선택 사항", "Label, optional"))
                         .onSubmit { saveLabel() }
                         .onChange(of: labelFocused) { _, focused in
                             if !focused { saveLabel() }
@@ -187,7 +190,7 @@ struct MenuView: View {
                             guard !((NSApp.keyWindow?.firstResponder as? NSTextView)?.hasMarkedText() ?? false) else { return }
                             if model.label.count > 40 { model.label = String(model.label.prefix(40)) }
                         }
-                        .help("입력 후 Enter를 누르거나 다른 곳을 누르면 저장됩니다")
+                        .help(L("입력 후 Enter를 누르거나 다른 곳을 누르면 저장됩니다", "Press Enter or click elsewhere to save"))
                 }
             }
             .frame(height: 28)
@@ -196,7 +199,7 @@ struct MenuView: View {
                     Rectangle().fill(.primary.opacity(0.25)).frame(height: 1)
                 }
             }
-            InputAction(title: "새 시크릿", icon: "plus", quiet: true, action: model.newSecret)
+            InputAction(title: L("새 시크릿", "New secret"), icon: "plus", quiet: true, action: model.newSecret)
                 .fixedSize()
                 .disabled(model.guideStep != nil)
         }
@@ -223,7 +226,7 @@ struct MenuView: View {
     private var settingsPage: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 6) {
-                FooterButton(systemName: "chevron.left", title: "돌아가기") { model.settingsOpen = false }
+                FooterButton(systemName: "chevron.left", title: L("돌아가기", "Back")) { model.settingsOpen = false }
                     .padding(.leading, -6)
                 Spacer()
                 Text("Keymole \(Preferences.version)")
@@ -231,32 +234,45 @@ struct MenuView: View {
                     .foregroundStyle(.tertiary)
             }
             errorText
-            SettingsGroup(title: "보안") {
+            SettingsGroup(title: L("보안", "Security")) {
                 SettingToggle(
-                    title: "2차 승인",
+                    title: L("2차 승인", "Approval"),
                     detail: model.isApproving
-                        ? "인증을 기다리고 있습니다."
-                        : "새 시크릿을 쓸 때마다 Touch ID나 암호를 요구합니다. 끌 때도 인증합니다.",
+                        ? L("인증을 기다리고 있습니다.", "Waiting for authentication.")
+                        : L("새 시크릿을 쓸 때마다 Touch ID나 암호를 요구합니다. 끌 때도 인증합니다.", "Requires Touch ID or your password each time a new secret is used. Turning it off also requires authentication."),
                     isOn: Binding(get: { model.guardSecrets }, set: { model.setGuardSecrets($0) })
                 )
                 .disabled(model.isApproving)
                 SettingsDivider()
-                SettingChoice(title: "참조 키 유효 시간", detail: "새로 발급하는 참조 키부터 적용합니다.") {
+                SettingChoice(title: L("참조 키 유효 시간", "Reference key lifetime"), detail: L("새로 발급하는 참조 키부터 적용합니다.", "Applies to newly issued reference keys.")) {
                     SegmentedChoice(options: RefStore.lifetimeOptions, selection: $lifetime) { Self.title(forLifetime: $0) }
                 }
             }
-            SettingsGroup(title: "시크릿 생성") {
-                SettingChoice(title: "형식") {
+            SettingsGroup(title: L("시크릿 생성", "Secret generation")) {
+                SettingChoice(title: L("형식", "Format")) {
                     SegmentedChoice(options: SecretFormat.allCases, selection: $format) { $0.shortTitle }
                 }
                 SettingsDivider()
-                SettingChoice(title: "길이", detail: "생성되는 값은 \(SecretGenerator.length(format: format, bytes: bytes))자입니다.") {
-                    SegmentedChoice(options: SecretGenerator.byteOptions, selection: $bytes) { "\($0)바이트" }
+                SettingChoice(title: L("길이", "Length"), detail: L("생성되는 값은 \(SecretGenerator.length(format: format, bytes: bytes))자입니다.", "Generated values are \(SecretGenerator.length(format: format, bytes: bytes)) characters.")) {
+                    SegmentedChoice(options: SecretGenerator.byteOptions, selection: $bytes) { L("\($0)바이트", "\($0) bytes") }
                 }
             }
-            SettingsGroup(title: "시스템") {
+            SettingsGroup(title: L("언어", "Language")) {
+                SegmentedChoice(options: AppLanguage.allCases, selection: Binding(
+                    get: { AppLanguage(rawValue: language) ?? .system },
+                    set: { AppLanguage.current = $0; language = $0.rawValue }
+                )) { option in
+                    switch option {
+                    case .system: return L("시스템 설정", "System")
+                    case .ko: return "한국어"
+                    case .en: return "English"
+                    }
+                }
+                .padding(12)
+            }
+            SettingsGroup(title: L("시스템", "System")) {
                 Button(action: model.beginGuide) {
-                    Label("사용법 다시 보기", systemImage: "questionmark.circle")
+                    Label(L("사용법 다시 보기", "Show guide again"), systemImage: "questionmark.circle")
                         .font(.system(size: 12))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
@@ -266,15 +282,15 @@ struct MenuView: View {
                 .pointingHandCursor()
                 SettingsDivider()
                 SettingToggle(
-                    title: "로그인 시 실행",
-                    detail: "Mac에 로그인하면 Keymole을 자동으로 실행합니다.",
+                    title: L("로그인 시 실행", "Open at login"),
+                    detail: L("Mac에 로그인하면 Keymole을 자동으로 실행합니다.", "Opens Keymole automatically when you log in to your Mac."),
                     isOn: Binding(get: { model.launchAtLogin }, set: { model.setLaunchAtLogin($0) })
                 )
                 SettingsDivider()
                 CLIRow(installed: model.cliInstalled, install: model.installCLI)
                 SettingsDivider()
                 Button(action: model.quit) {
-                    Label("Keymole 종료", systemImage: "power")
+                    Label(L("Keymole 종료", "Quit Keymole"), systemImage: "power")
                         .font(.system(size: 12))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
@@ -288,12 +304,12 @@ struct MenuView: View {
     }
 
     private static func title(forLifetime seconds: TimeInterval) -> String {
-        seconds >= 86400 * 2 ? "\(Int(seconds / 86400))일" : "\(Int(seconds / 3600))시간"
+        seconds >= 86400 ? L("\(Int(seconds / 86400))일", "\(Int(seconds / 86400))d") : L("\(Int(seconds / 3600))시간", "\(Int(seconds / 3600))h")
     }
 
     private var footer: some View {
         HStack {
-            HistoryToggle(count: history.count, open: $model.historyOpen)
+            HistoryHeader(count: history.count, open: $model.historyOpen)
                 .disabled(model.guideStep != nil)
             Spacer()
             Button {
@@ -305,7 +321,7 @@ struct MenuView: View {
             }
             .buttonStyle(.plain)
             .pointingHandCursor()
-            .help("설정").accessibilityLabel("설정")
+            .help(L("설정", "Settings")).accessibilityLabel(L("설정", "Settings"))
         }
     }
 
@@ -379,21 +395,21 @@ private struct CLIRow: View {
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text("터미널 명령")
+                Text(L("터미널 명령", "Terminal command"))
                     .font(.callout)
-                Text(installed ? "터미널에서 keymole 명령을 쓸 수 있습니다." : "~/.local/bin에 keymole 명령을 설치합니다.")
+                Text(installed ? L("터미널에서 keymole 명령을 쓸 수 있습니다.", "The keymole command is available in Terminal.") : L("~/.local/bin에 keymole 명령을 설치합니다.", "Installs the keymole command in ~/.local/bin."))
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
             if installed {
-                Text("설치됨")
+                Text(L("설치됨", "Installed"))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.green)
             } else {
                 Button(action: install) {
-                    Text("설치")
+                    Text(L("설치", "Install"))
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, 11)
                         .padding(.vertical, 5)
@@ -433,14 +449,14 @@ private struct SecretField: View {
             Group {
                 if saved {
                     Text(isDemo
-                         ? (hasCopiedPrompt ? "프롬프트 복사 예시" : "저장 완료 예시")
-                         : (hasCopiedPrompt ? "프롬프트를 복사했습니다" : "저장되었습니다"))
+                         ? (hasCopiedPrompt ? L("프롬프트 복사 예시", "Prompt copy example") : L("저장 완료 예시", "Save example"))
+                         : (hasCopiedPrompt ? L("프롬프트를 복사했습니다", "Prompt copied") : L("저장되었습니다", "Saved")))
                         .font(.system(size: 12))
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     SecretInput(
-                        placeholder: "시크릿 값", text: $text,
+                        placeholder: L("시크릿 값", "Secret value"), text: $text,
                         focusToken: focusToken, isRevealed: isRevealed,
                         isFocused: $focused, onSubmit: onSubmit
                     )
@@ -462,8 +478,8 @@ private struct SecretField: View {
                     }
                     .buttonStyle(.plain)
                     .pointingHandCursor()
-                    .help(isRevealed ? "값 숨기기" : "값 표시")
-                    .accessibilityLabel(isRevealed ? "시크릿 값 숨기기" : "시크릿 값 표시")
+                    .help(isRevealed ? L("값 숨기기", "Hide value") : L("값 표시", "Show value"))
+                    .accessibilityLabel(isRevealed ? L("시크릿 값 숨기기", "Hide secret value") : L("시크릿 값 표시", "Show secret value"))
                 }
                 Button(action: onSubmit) {
                     ZStack {
@@ -490,8 +506,8 @@ private struct SecretField: View {
                             .allowsHitTesting(false)
                     }
                 }
-                .help(saved ? "프롬프트 복사" : "시크릿 저장")
-                .accessibilityLabel(saved ? "프롬프트 복사" : "시크릿 저장")
+                .help(saved ? L("프롬프트 복사", "Copy prompt") : L("시크릿 저장", "Save secret"))
+                .accessibilityLabel(saved ? L("프롬프트 복사", "Copy prompt") : L("시크릿 저장", "Save secret"))
             }
             .padding(.trailing, 6)
             .opacity(showsActions ? 1 : 0)
@@ -545,55 +561,58 @@ private struct InputAction: View {
     }
 }
 
-private struct HistoryToggle: View {
+private struct HistoryHeader: View {
     let count: Int
     @Binding var open: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hovering = false
 
     var body: some View {
         Button {
             open.toggle()
+            Preferences.historyExpanded = open
         } label: {
             HStack(spacing: 6) {
-                Text("참조 키")
-                Text("\(count)개").monospacedDigit()
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .rotationEffect(.degrees(open ? 90 : 0))
-                    .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: open)
+                Text(L("저장된 키", "Saved keys")).fontWeight(.semibold).foregroundStyle(.primary)
+                Text("\(count)").monospacedDigit().foregroundStyle(.secondary)
+                if count > 0 {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 9, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .rotationEffect(.degrees(open ? 90 : 0))
+                        .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: open)
+                }
             }
             .font(.system(size: 11))
-            .foregroundStyle(hovering ? .primary : .secondary)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("참조 키 \(count)개")
-        .accessibilityValue(open ? "펼쳐짐" : "접힘")
-        .pointingHandCursor(hovering: $hovering)
+        .disabled(count == 0)
+        .accessibilityLabel(L("저장된 키 \(count)개", "\(count) saved keys"))
+        .accessibilityValue(open ? L("펼쳐짐", "Expanded") : L("접힘", "Collapsed"))
     }
 }
 
 private struct HistoryList: View {
     private static let visibleRows = 4
-    private static let scrollHeight: CGFloat = 206
+    private static let scrollHeight: CGFloat = 182
 
     let refs: [SecretRef]
 
     var body: some View {
         if refs.isEmpty {
-            Text("유효한 참조 키가 없습니다")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            EmptyView()
         } else if refs.count > Self.visibleRows {
-            ScrollView { rows }.frame(height: Self.scrollHeight)
+            ScrollView { rows }
+                .frame(height: Self.scrollHeight)
+                .scrollIndicators(.automatic)
+                .scrollIndicatorsFlash(onAppear: true)
         } else {
             rows
         }
     }
 
     private var rows: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 2) {
             ForEach(refs) { ref in
                 HistoryRow(ref: ref)
             }
@@ -609,12 +628,13 @@ private struct HistoryRow: View {
     @State private var renaming = false
     @State private var draft = ""
     @FocusState private var draftFocused: Bool
+    @State private var hovering = false
 
     private var remaining: String {
         let minutes = max(1, Int(ref.expiresAt.timeIntervalSinceNow / 60))
-        if minutes >= 60 * 48 { return "\(minutes / (60 * 24))일 남음" }
-        if minutes >= 60 { return "\(minutes / 60)시간 남음" }
-        return "\(minutes)분 남음"
+        if minutes >= 60 * 48 { return L("\(minutes / (60 * 24))일 남음", "\(minutes / (60 * 24))d left") }
+        if minutes >= 60 { return L("\(minutes / 60)시간 남음", "\(minutes / 60)h left") }
+        return L("\(minutes)분 남음", "\(minutes)m left")
     }
 
     var body: some View {
@@ -622,11 +642,11 @@ private struct HistoryRow: View {
             header
             if confirming {
                 HStack {
-                    Text("저장된 값과 참조 키를 삭제할까요?").font(.system(size: 10)).foregroundStyle(.secondary)
+                    Text(L("저장된 값과 참조 키를 삭제할까요?", "Delete the stored value and reference key?")).font(.system(size: 10)).foregroundStyle(.secondary)
                     Spacer(minLength: 4)
-                    Button("취소") { resetTask?.cancel(); confirming = false }
+                    Button(L("취소", "Cancel")) { resetTask?.cancel(); confirming = false }
                         .pointingHandCursor()
-                    Button("삭제", role: .destructive) { resetTask?.cancel(); model.revoke(ref) }
+                    Button(L("삭제", "Delete"), role: .destructive) { resetTask?.cancel(); model.revoke(ref) }
                         .pointingHandCursor()
                 }
                 .font(.system(size: 11))
@@ -642,11 +662,11 @@ private struct HistoryRow: View {
                     }
                     .frame(height: 54)
                     HStack {
-                        Text("30초 후 숨겨집니다")
+                        Text(L("30초 후 숨겨집니다", "Hides in 30 seconds"))
                             .font(.system(size: 10)).foregroundStyle(.secondary)
                         Spacer()
                         FlashingIconButton(icon: "doc.on.doc", size: 26) { model.copyRevealedValue(ref) }
-                            .help("실제 값 복사").accessibilityLabel("실제 값 복사")
+                            .help(L("실제 값 복사", "Copy real value")).accessibilityLabel(L("실제 값 복사", "Copy real value"))
                     }
                 }
                 .padding(8)
@@ -654,8 +674,11 @@ private struct HistoryRow: View {
             }
         }
         .padding(.vertical, 6)
-        .padding(.horizontal, 10)
-        .background(.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10))
+        .padding(.horizontal, 8)
+        .frame(minHeight: 44)
+        .background(.primary.opacity(hovering ? 0.05 : 0), in: RoundedRectangle(cornerRadius: 8))
+        .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovering)
         .onChange(of: model.historyOpen) {
             if !model.historyOpen {
                 resetTask?.cancel()
@@ -679,14 +702,14 @@ private struct HistoryRow: View {
                         Image(systemName: "lock.fill")
                             .font(.system(size: 9))
                             .foregroundStyle(.green)
-                            .help("사용할 때 승인이 필요합니다")
+                            .help(L("사용할 때 승인이 필요합니다", "Requires approval to use"))
                     }
                     if renaming {
-                        TextField("이름표", text: $draft)
+                        TextField(L("이름표", "Label"), text: $draft)
                             .textFieldStyle(.plain)
-                            .font(.callout)
+                            .font(.system(size: 13))
                             .focused($draftFocused)
-                            .accessibilityLabel("이름표")
+                            .accessibilityLabel(L("이름표", "Label"))
                             .onSubmit { commitRename() }
                             .onExitCommand { renaming = false }
                             .onChange(of: draftFocused) { _, focused in
@@ -697,7 +720,7 @@ private struct HistoryRow: View {
                             }
                     } else {
                         Text(ref.displayName)
-                            .font(.callout)
+                            .font(.system(size: 13))
                             .lineLimit(1)
                             .truncationMode(.tail)
                     }
@@ -708,20 +731,23 @@ private struct HistoryRow: View {
             }
             .help(ref.token)
             Spacer(minLength: 4)
+            FlashingIconButton(icon: "doc.on.doc", size: 26) { model.copy(ref) }
+                .help(L("프롬프트 복사", "Copy prompt"))
+                .accessibilityLabel(L("\(ref.displayName) 프롬프트 복사", "Copy prompt for \(ref.displayName)"))
             Menu {
-                Button("프롬프트 복사", systemImage: "text.bubble") { model.copy(ref) }
-                Button("이름표 변경", systemImage: "tag") {
+                Button(L("프롬프트 복사", "Copy prompt"), systemImage: "text.bubble") { model.copy(ref) }
+                Button(L("이름표 변경", "Rename"), systemImage: "tag") {
                     draft = ref.label
                     renaming = true
                     DispatchQueue.main.async { draftFocused = true }
                 }
-                Button(model.revealedToken == ref.token ? "값 숨기기" : "값 보기 및 복사",
+                Button(model.revealedToken == ref.token ? L("값 숨기기", "Hide value") : L("값 보기 및 복사", "Show and copy value"),
                        systemImage: model.revealedToken == ref.token ? "eye.slash" : "eye") {
                     DispatchQueue.main.async { model.revealValue(ref) }
                 }
                 .disabled(model.isApproving)
                 Divider()
-                Button(confirming ? "삭제 확인" : "값 삭제…", systemImage: "trash", role: .destructive) {
+                Button(confirming ? L("삭제 확인", "Confirm delete") : L("값 삭제…", "Delete value…"), systemImage: "trash", role: .destructive) {
                     if confirming {
                         resetTask?.cancel()
                         model.revoke(ref)
@@ -743,7 +769,7 @@ private struct HistoryRow: View {
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
             .pointingHandCursor()
-            .help("참조 키 작업").accessibilityLabel("참조 키 작업")
+            .help(L("저장된 키 작업", "Saved key actions")).accessibilityLabel(L("저장된 키 작업", "Saved key actions"))
         }
     }
 }
@@ -807,7 +833,7 @@ private struct SettingToggle: View {
                 }
                 Spacer(minLength: 0)
                 HStack(spacing: 7) {
-                    Text(isOn ? "켜짐" : "꺼짐")
+                    Text(isOn ? L("켜짐", "On") : L("꺼짐", "Off"))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(isOn ? .green : .secondary)
                     ZStack(alignment: isOn ? .trailing : .leading) {
@@ -829,7 +855,7 @@ private struct SettingToggle: View {
         .animation(.easeOut(duration: 0.15), value: isOn)
         .animation(.easeOut(duration: 0.12), value: hovering)
         .accessibilityLabel(title)
-        .accessibilityValue(isOn ? "켜짐" : "꺼짐")
+        .accessibilityValue(isOn ? L("켜짐", "On") : L("꺼짐", "Off"))
         .accessibilityAddTraits(.isToggle)
     }
 }

@@ -14,7 +14,7 @@ public enum SecretFormat: String, CaseIterable, Identifiable, Sendable {
         case .hex: return "hex"
         case .base64: return "base64"
         case .base64url: return "base64url"
-        case .alphanumeric: return "영문+숫자"
+        case .alphanumeric: return L("영문+숫자", "letters+digits")
         }
     }
 
@@ -23,7 +23,7 @@ public enum SecretFormat: String, CaseIterable, Identifiable, Sendable {
         case .hex: return "hex"
         case .base64: return "base64"
         case .base64url: return "b64url"
-        case .alphanumeric: return "영숫자"
+        case .alphanumeric: return L("영숫자", "alnum")
         }
     }
 }

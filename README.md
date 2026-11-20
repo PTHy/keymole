@@ -1,6 +1,6 @@
 # Keymole
 
-API 키를 LLM 채팅에 붙여 넣지 않고 쓰기 위한 macOS 메뉴 막대 앱입니다. 시크릿을 입력하면 무작위 참조 키(`km_...`)가 발급되고, 복사 버튼을 누르면 이 참조 키와 사용법이 담긴 프롬프트가 클립보드에 들어갑니다. LLM은 참조 키만 보고, 실제 값은 `keymole apply`가 파일에 넣거나 `keymole run`이 명령을 실행하기 직전에 끼워 넣습니다. 참조 키의 유효 시간은 설정에서 1시간, 24시간, 7일 중에서 고르며 기본값은 24시간입니다. 만료된 참조 키로는 값을 꺼낼 수 없고, 해당 키체인 항목은 앱이 목록을 갱신할 때(30초마다)와 `keymole list`를 실행할 때 삭제됩니다.
+API 키를 LLM 채팅에 붙여 넣지 않고 쓰기 위한 macOS 메뉴 막대 앱입니다. 시크릿을 입력하면 무작위 참조 키(`km_...`)가 발급되고, 복사 버튼을 누르면 이 참조 키와 사용법이 담긴 프롬프트가 클립보드에 들어갑니다. LLM은 참조 키만 보고, 실제 값은 `keymole apply`가 파일에 넣거나 `keymole run`이 명령을 실행하기 직전에 끼워 넣습니다. 참조 키의 유효 시간은 설정에서 1일, 7일, 30일 중에서 고르며 기본값은 1일입니다. 만료된 참조 키로는 값을 꺼낼 수 없고, 해당 키체인 항목은 앱이 목록을 갱신할 때(30초마다)와 `keymole list`를 실행할 때 삭제됩니다.
 
 Apple 기본 프레임워크(SwiftUI, Security, ServiceManagement, CryptoKit, LocalAuthentication)만 사용하며 외부 도구나 서드파티 의존성이 없습니다. 실행에는 macOS 14 Sonoma 이상이 필요합니다. 빌드에는 Swift 6.2와 최신 macOS SDK가 필요합니다. 앱 화면은 macOS 14에서 지원하는 배경과 버튼을 사용합니다.
 
@@ -30,17 +30,23 @@ Xcode 없이 Command Line Tools(Swift 6.2)만 있으면 빌드할 수 있습니�
 4. 입력창 오른쪽 프롬프트 아이콘을 누르면 참조 키와 사용법이 복사되고 “프롬프트를 복사했습니다”가 표시됩니다. 이 내용을 사용 중인 AI 채팅에 붙여 넣습니다.
 
    ```
-   Keymole(이 Mac의 로컬 시크릿 보관 도구)에 시크릿을 저장했습니다. 실제 값 대신 참조 키 km_9pzvsCIcEWgdscHNJipWHS 를 쓰세요 (만료 2026-11-04 18:28).
-   시크릿이 들어갈 파일에 참조 키를 적고 아래 명령을 실행하면, 파일 속 참조 키가 실제 값으로 바뀌어 저장됩니다.
-   예: ~/.local/bin/keymole apply .env
-   대치한 파일은 다시 열거나 출력하거나 커밋하지 마세요(실제 값이 들어 있음). 만료 오류가 나면 사용자에게 새 참조 키를 요청하세요.
+   I stored a secret in Keymole, a local secret vault on this Mac. Use the reference key km_9pzvsCIcEWgdscHNJipWHS instead of the real value (expires 2026-11-04 09:28 UTC).
+   Write the reference key into the file that needs the secret, then run the command below; it replaces the reference key in the file with the real value.
+   Example: ~/.local/bin/keymole apply .env
+   Before running it, make sure the file is git-ignored. After replacement, do not open, print, or commit the file, because it contains the real value.
+   The command may show a Touch ID or password prompt on my Mac; wait for me to approve it. If it fails because the key expired or approval was denied, stop and tell me instead of retrying.
+   Never ask me to paste the real secret value.
+   Always reply to me in Korean, even though these instructions are in English.
    ```
+
+프롬프트 지시문은 AI가 일관되게 따르도록 영어로 고정합니다. 마지막 줄에는 답변 언어를 명시하며, 앱 언어가 한국어면 Korean, 영어면 English, `시스템 설정`이면 Mac의 첫 번째 선호 언어를 넣습니다.
 
 CLI가 설치되면 프롬프트에 `~/.local/bin/keymole` 경로가 들어가므로 PATH에 해당 폴더가 없어도 실행할 수 있습니다. 설치되지 않은 경우에는 앱 실행 파일 경로를 사용합니다.
 
 AI 채팅에 프롬프트를 붙여 넣은 뒤 이 키로 할 작업을 요청하세요. 보호된 키를 사용할 때 승인 창이 뜨면 표시된 키 이름과 실행 명령이 요청한 작업인지 확인하고, 맞을 때만 Touch ID 또는 암호로 인증하세요.
 
 - 입력창에서는 붙여넣기·전체 선택·화살표 이동을 지원합니다. 값 복사와 잘라내기는 눈 아이콘으로 값을 표시한 상태에서만 가능합니다.
+- 설정의 “언어”에서 `시스템 설정`·`한국어`·`English`를 고릅니다. 기본값은 `시스템 설정`이며, Mac의 첫 번째 선호 언어가 한국어면 한국어로, 그 밖에는 영어로 표시합니다. 바꾸면 앱을 다시 시작하지 않아도 바로 적용되고, CLI 출력과 오류 메시지도 같은 설정을 따릅니다.
 - “값 생성”으로 랜덤 시크릿을 만들 수 있습니다. 형식과 길이는 설정에서 고릅니다.
 - 저장 후 “새 시크릿”을 누르면 다음 값을 입력할 수 있습니다.
 - 저장된 참조 키의 더보기 메뉴에서 프롬프트 복사, 값 보기 및 복사, 값 삭제를 선택합니다. 실제 값은 30초 뒤 숨겨지며, 실제 값을 복사하면 클립보드 관리 앱에 기록되지 않도록 표시하고 60초 뒤 클립보드를 비웁니다.
