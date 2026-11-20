@@ -12,8 +12,8 @@ Keymole is a macOS menu bar app and CLI for storing secrets in Keychain and givi
 
 ## Layout
 
-- `Sources/Keymole/`: AppKit lifecycle and panel management, SwiftUI views, secure input, settings, and CLI entry points.
-- `Sources/KeymoleCore/`: Keychain references, Secure Enclave encryption, approval, secret generation, output masking, and env-file parsing.
+- `Sources/Keymole/`: App target (AppKit lifecycle, panels, SwiftUI views, secure input, settings, CLI). Structure and panel flow: `Sources/Keymole/AGENTS.md`.
+- `Sources/KeymoleCore/`: Keychain references, Secure Enclave encryption, approval, generation, masking, env parsing. File map and compatibility rules: `Sources/KeymoleCore/AGENTS.md`.
 - `Tests/KeymoleCoreTests/`: Swift Testing coverage, including legacy item migration.
 - `Resources/`: Bundle metadata and the selected mole icon.
 - `scripts/`: Build, test, local installation, DMG packaging, and notarized releases.

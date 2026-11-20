@@ -106,3 +106,40 @@ struct FlashingIconButton: View {
         }
     }
 }
+
+struct InlinePressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+    }
+}
+
+struct FooterButton: View {
+    let systemName: String
+    let title: String
+    let action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                Image(systemName: systemName)
+                    .font(.system(size: 11, weight: .medium))
+                Text(title)
+            }
+            .font(.caption)
+            .foregroundStyle(hovering ? .primary : .secondary)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 6)
+                    .fill(.primary.opacity(hovering ? 0.06 : 0))
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 6))
+        }
+        .buttonStyle(InlinePressStyle())
+        .pointingHandCursor(hovering: $hovering)
+        .animation(.easeOut(duration: 0.12), value: hovering)
+    }
+}

@@ -8,8 +8,8 @@ let package = Package(
         .executable(name: "Keymole", targets: ["Keymole"]),
     ],
     targets: [
-        .target(name: "KeymoleCore", linkerSettings: [.linkedFramework("Security"), .linkedFramework("LocalAuthentication")]),
-        .executableTarget(name: "Keymole", dependencies: ["KeymoleCore"]),
+        .target(name: "KeymoleCore", exclude: ["AGENTS.md", "CLAUDE.md"], linkerSettings: [.linkedFramework("Security"), .linkedFramework("LocalAuthentication")]),
+        .executableTarget(name: "Keymole", dependencies: ["KeymoleCore"], exclude: ["AGENTS.md", "CLAUDE.md"]),
         .testTarget(name: "KeymoleCoreTests", dependencies: ["KeymoleCore"]),
     ],
     swiftLanguageModes: [.v5]

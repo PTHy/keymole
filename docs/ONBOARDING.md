@@ -32,4 +32,4 @@
 
 복사 프롬프트는 AI에게 참조 키와 사용법을 전달하는 별도 문구입니다. 사용자용 말풍선 문구를 복사 프롬프트에 섞지 않습니다. 파일 대치와 출력 가리기의 보안 한계는 [위협 모델](THREAT_MODEL.md)을 따릅니다.
 
-앱 문구는 `Sources/Keymole/OnboardingGuide.swift`의 `GuideStep.message`에 있습니다. 문구나 진행 조건을 바꾸면 이 문서와 README의 사용법도 함께 맞춥니다.
+앱 문구는 `Sources/Keymole/Guide/OnboardingGuide.swift`의 `GuideStep.message`에 있습니다. 문구나 진행 조건을 바꾸면 이 문서와 README의 사용법도 함께 맞춥니다.
