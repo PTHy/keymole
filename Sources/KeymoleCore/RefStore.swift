@@ -299,13 +299,12 @@ public enum RefStore {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         let expires = formatter.string(from: ref.expiresAt)
         return """
-        I stored a secret in Keymole, a local secret vault on this Mac. Use the reference key \(token) instead of the real value (expires \(expires)).
-        Write the reference key into the file that needs the secret, then run the command below; it replaces the reference key in the file with the real value.
-        Example: \(command) apply .env
-        Before running it, make sure the file is git-ignored. After replacement, do not open, print, or commit the file, because it contains the real value.
-        The command may show a Touch ID or password prompt on my Mac; wait for me to approve it. If it fails because the key expired or approval was denied, stop and tell me instead of retrying.
+        Use the Keymole reference key \(token) instead of the real secret (expires \(expires)).
+        Write it into the file that needs the secret, confirm the file is git-ignored, then run `\(command) apply <file>` to replace it with the real value.
+        After replacement, do not open, print, or commit that file.
+        The command may show a Touch ID or password prompt; wait for my approval. If the key expired or approval was denied, stop and tell me instead of retrying.
         Never ask me to paste the real secret value.
-        Always reply to me in \(AppLanguage.replyLanguageName), even though these instructions are in English.
+        Reply to me in \(AppLanguage.replyLanguageName).
         """
     }
 }

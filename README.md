@@ -30,13 +30,12 @@ Xcode 없이 Command Line Tools(Swift 6.2)만 있으면 빌드할 수 있습니�
 4. 입력창 오른쪽 프롬프트 아이콘을 누르면 참조 키와 사용법이 복사되고 “프롬프트를 복사했습니다”가 표시됩니다. 이 내용을 사용 중인 AI 채팅에 붙여 넣습니다.
 
    ```
-   I stored a secret in Keymole, a local secret vault on this Mac. Use the reference key km_9pzvsCIcEWgdscHNJipWHS instead of the real value (expires 2026-11-04 09:28 UTC).
-   Write the reference key into the file that needs the secret, then run the command below; it replaces the reference key in the file with the real value.
-   Example: ~/.local/bin/keymole apply .env
-   Before running it, make sure the file is git-ignored. After replacement, do not open, print, or commit the file, because it contains the real value.
-   The command may show a Touch ID or password prompt on my Mac; wait for me to approve it. If it fails because the key expired or approval was denied, stop and tell me instead of retrying.
+   Use the Keymole reference key km_9pzvsCIcEWgdscHNJipWHS instead of the real secret (expires 2026-11-04 09:28 UTC).
+   Write it into the file that needs the secret, confirm the file is git-ignored, then run `~/.local/bin/keymole apply <file>` to replace it with the real value.
+   After replacement, do not open, print, or commit that file.
+   The command may show a Touch ID or password prompt; wait for my approval. If the key expired or approval was denied, stop and tell me instead of retrying.
    Never ask me to paste the real secret value.
-   Always reply to me in Korean, even though these instructions are in English.
+   Reply to me in Korean.
    ```
 
 프롬프트 지시문은 AI가 일관되게 따르도록 영어로 고정합니다. 마지막 줄에는 답변 언어를 명시하며, 앱 언어가 한국어면 Korean, 영어면 English, `시스템 설정`이면 Mac의 첫 번째 선호 언어를 넣습니다.
