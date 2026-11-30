@@ -111,6 +111,10 @@ public enum Approval {
         }
     }
 
+    public static func isRequired(guarded: [SecretRef], all: [SecretRef], masked: Bool) -> Bool {
+        !guarded.isEmpty || (!masked && !all.isEmpty)
+    }
+
     public static func reason(action: String, refs: [SecretRef], masked: Bool = true) -> String {
         var lines = [L("시크릿 \(refs.count)개: ", "\(refs.count) secret(s): ") + describe(refs.map(\.displayName)), L("작업: ", "Action: ") + action]
         if !masked { lines.append(L("출력을 가리지 않습니다.", "Output will not be masked.")) }

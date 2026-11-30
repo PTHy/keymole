@@ -1,16 +1,17 @@
 # KeymoleCore
 
-UI-free library shared by the app and CLI. Everything security-relevant lives here and is covered by `Tests/KeymoleCoreTests/`.
+UI-free library shared by the app and CLI. Storage, crypto, approval policy, substitution, parsing, and multi-file replacement live here and are covered by `Tests/KeymoleCoreTests/`. The CLI target still owns argument parsing, the `LAContext` prompt call, and the masked `run` pipe (`runMasked`, `forwardMasked`), which have no automated tests.
 
 ## Files
 
 | File | Main symbols | Role |
 |---|---|---|
 | `RefStore.swift` | `SecretRef`, `KeymoleError`, `RefStore` | Keychain CRUD under service `keymole`, `km_` token format, lifetimes, reference substitution, the copied AI prompt |
-| `GuardedValue.swift` | `GuardedValue`, `Approval` | Secure Enclave P-256 key agreement + AES-GCM for protected values; `LAContext` approval and reason text |
+| `GuardedValue.swift` | `GuardedValue`, `Approval` | Secure Enclave P-256 key agreement + AES-GCM for protected values; `Approval.isRequired` policy, `LAContext` approval and reason text |
 | `SecretGenerator.swift` | `SecretFormat`, `SecretGenerator` | Random secret generation and length rules |
 | `OutputMasker.swift` | `OutputMasker` | Masks exact secret values in `run` output |
-| `EnvFile.swift` | `EnvFile.parse` | `.env` parsing for `apply` |
+| `EnvFile.swift` | `EnvFile.parse` | `.env` parsing for `run --env-file` (inline comments, last duplicate wins, unclosed quotes throw) |
+| `FileReplacement.swift` | `FileReplacement` | `apply` file writes: stage every temp file, verify originals are unchanged, then rename |
 | `Localization.swift` | `AppLanguage` | Language setting and the reply-language line for the AI prompt |
 
 ## Compatibility rules

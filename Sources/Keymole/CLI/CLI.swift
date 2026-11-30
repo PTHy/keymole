@@ -104,7 +104,7 @@ enum CLI {
             action: runAction(command: Array(rest), envFiles: envFiles),
             masked: masked
         )
-        let values = try RefStore.resolveAll(refs.all, now: now, context: context)
+        let values = try RefStore.resolveAll(refs.all, now: Date(), context: context)
 
         for (name, value) in inherited {
             setenv(name, RefStore.substitute(in: value, values: values), 1)
@@ -153,29 +153,32 @@ enum CLI {
         }
 
         let streams = DispatchGroup()
+        let activity = StreamActivity()
         for (input, output) in [(out[0], STDOUT_FILENO), (err[0], STDERR_FILENO)] {
-            DispatchQueue.global().async(group: streams) { forwardMasked(from: input, to: output, secrets: secrets) }
+            DispatchQueue.global().async(group: streams) {
+                forwardMasked(from: input, to: output, secrets: secrets, activity: activity)
+            }
         }
 
         var waitStatus: Int32 = 0
         while waitpid(child, &waitStatus, 0) == -1, errno == EINTR {}
-        _ = streams.wait(timeout: .now() + 1)
+        while streams.wait(timeout: .now() + 0.2) == .timedOut, !activity.isIdle(for: 1) {}
         withExtendedLifetime(forwarders) {}
 
         let signalled = waitStatus & 0x7F
         exit(signalled == 0 ? (waitStatus >> 8) & 0xFF : 128 + signalled)
     }
 
-    private static func forwardMasked(from input: Int32, to output: Int32, secrets: [String]) {
+    private static func forwardMasked(from input: Int32, to output: Int32, secrets: [String], activity: StreamActivity) {
         var masker = OutputMasker(secrets: secrets)
         var buffer = [UInt8](repeating: 0, count: 64 * 1024)
         while true {
             let count = read(input, &buffer, buffer.count)
             if count == -1, errno == EINTR { continue }
             guard count > 0 else { break }
-            writeAll(masker.process(Array(buffer[..<count])), to: output)
+            activity.writing { writeAll(masker.process(Array(buffer[..<count])), to: output) }
         }
-        writeAll(masker.finish(), to: output)
+        activity.writing { writeAll(masker.finish(), to: output) }
     }
 
     private static func writeAll(_ bytes: [UInt8], to fd: Int32) {
@@ -207,13 +210,12 @@ enum CLI {
             all: refs.all,
             action: "keymole apply \(Approval.describe(sources.map(\.url.path)))"
         )
-        let values = try RefStore.resolveAll(refs.all, now: now, context: context)
-        let pending = sources.map { source in
-            (url: source.url, text: RefStore.substitute(in: source.text, values: values), count: source.count)
-        }
-        for item in pending {
-            try replaceContents(of: item.url, with: item.text)
-            print("\(item.url.path): " + L("참조 키 \(item.count)개를 실제 값으로 대치함", "replaced \(item.count) reference key(s) with real values"))
+        let values = try RefStore.resolveAll(refs.all, now: Date(), context: context)
+        try FileReplacement.replace(sources.map { source in
+            FileReplacement.Item(url: source.url, original: source.text, replacement: RefStore.substitute(in: source.text, values: values))
+        })
+        for source in sources {
+            print("\(source.url.path): " + L("참조 키 \(source.count)개를 실제 값으로 대치함", "replaced \(source.count) reference key(s) with real values"))
         }
     }
 
@@ -224,36 +226,6 @@ enum CLI {
             action += "\n" + L("env 파일: ", "Env files: ") + Approval.describe(paths)
         }
         return action
-    }
-
-    private static func replaceContents(of url: URL, with text: String) throws {
-        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
-        let mode = mode_t((attributes[.posixPermissions] as? NSNumber)?.uint16Value ?? 0o600) & 0o7777
-        let temporary = url.deletingLastPathComponent()
-            .appendingPathComponent(".\(url.lastPathComponent).keymole-\(UUID().uuidString)")
-        let fd = open(temporary.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, mode)
-        guard fd >= 0 else { throw posixError() }
-        var succeeded = false
-        defer {
-            if !succeeded { unlink(temporary.path) }
-        }
-        guard fchmod(fd, mode) == 0 else { let error = posixError(); close(fd); throw error }
-        let bytes = Array(text.utf8)
-        var offset = 0
-        while offset < bytes.count {
-            let written = bytes[offset...].withUnsafeBytes { write(fd, $0.baseAddress, $0.count) }
-            if written == -1, errno == EINTR { continue }
-            guard written > 0 else { let error = posixError(); close(fd); throw error }
-            offset += written
-        }
-        guard fsync(fd) == 0 else { let error = posixError(); close(fd); throw error }
-        close(fd)
-        guard rename(temporary.path, url.path) == 0 else { throw posixError() }
-        succeeded = true
-    }
-
-    private static func posixError() -> Error {
-        NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
     }
 
     private static func listJSON() throws {
@@ -278,16 +250,37 @@ enum CLI {
     }
 
     private static func approve(guarded: [SecretRef], all: [SecretRef], action: String, masked: Bool = true) throws -> LAContext? {
-        guard !guarded.isEmpty || (!masked && !all.isEmpty) else { return nil }
+        guard Approval.isRequired(guarded: guarded, all: all, masked: masked) else { return nil }
         return try Approval.request(reason: Approval.reason(action: action, refs: all, masked: masked))
     }
 
     private static func parseEnvFile(_ path: String) throws -> [(String, String)] {
-        EnvFile.parse(try String(contentsOfFile: path, encoding: .utf8))
+        try EnvFile.parse(try String(contentsOfFile: path, encoding: .utf8), path: path)
     }
 
     private static func fail(_ message: String) -> Never {
         FileHandle.standardError.write(Data((message + "\n").utf8))
         exit(1)
+    }
+}
+
+private final class StreamActivity: @unchecked Sendable {
+    private let lock = NSLock()
+    private var activeWrites = 0
+    private var lastActivity = DispatchTime.now()
+
+    func writing(_ body: () -> Void) {
+        lock.withLock { activeWrites += 1 }
+        body()
+        lock.withLock {
+            activeWrites -= 1
+            lastActivity = .now()
+        }
+    }
+
+    func isIdle(for seconds: Double) -> Bool {
+        lock.withLock {
+            activeWrites == 0 && DispatchTime.now().uptimeNanoseconds - lastActivity.uptimeNanoseconds > UInt64(seconds * 1_000_000_000)
+        }
     }
 }

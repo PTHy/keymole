@@ -34,6 +34,8 @@ public enum KeymoleError: LocalizedError, Equatable {
     case approvalDenied(String)
     case approvalRequired
     case corruptedValue
+    case invalidEnvLine(path: String, line: Int)
+    case fileChanged(String)
 
     public var errorDescription: String? {
         switch self {
@@ -54,6 +56,10 @@ public enum KeymoleError: LocalizedError, Equatable {
             return L("2차 승인이 필요한 시크릿입니다.", "This secret requires approval.")
         case .corruptedValue:
             return L("저장된 값을 해석할 수 없습니다.", "The stored value could not be read.")
+        case .invalidEnvLine(let path, let line):
+            return "\(path):\(line): " + L("해석할 수 없는 줄입니다. 따옴표를 닫고, 여러 줄 값과 이스케이프는 쓰지 마세요.", "Unsupported line. Close quotes and avoid multi-line values and escapes.")
+        case .fileChanged(let path):
+            return L("승인을 기다리는 동안 파일이 바뀌어 아무 파일도 바꾸지 않았습니다: ", "No files were changed because this file changed while waiting for approval: ") + path
         }
     }
 }
@@ -69,7 +75,7 @@ public enum RefStore {
     public static let lifetime: TimeInterval = 24 * 60 * 60
     public static let lifetimeOptions: [TimeInterval] = [24 * 60 * 60, 7 * 24 * 60 * 60, 30 * 24 * 60 * 60]
     public static let tokenPrefix = "km_"
-    public static let tokenPattern = #"(?:km_|kh_)[A-Za-z0-9]{22}"#
+    public static let tokenPattern = #"(?<![A-Za-z0-9])(?:km_|kh_)[A-Za-z0-9]{22}(?![A-Za-z0-9])"#
 
     public static func containsReferences(in text: String) -> Bool {
         text.contains(tokenPrefix) || text.contains("kh_")
@@ -285,23 +291,18 @@ public enum RefStore {
         return regex.numberOfMatches(in: text, range: NSRange(location: 0, length: (text as NSString).length))
     }
 
-    public static func substitute(in text: String, now: Date = Date(), context: LAContext? = nil) throws -> String {
-        guard containsReferences(in: text) else { return text }
-        let regex = try NSRegularExpression(pattern: tokenPattern)
+    public static func substitute(in text: String, values: [String: String]) -> String {
+        guard containsReferences(in: text), let regex = try? NSRegularExpression(pattern: tokenPattern) else { return text }
         let ns = text as NSString
         var output = ""
         var cursor = 0
         for match in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            let token = ns.substring(with: match.range)
             output += ns.substring(with: NSRange(location: cursor, length: match.range.location - cursor))
-            output += try resolve(token: ns.substring(with: match.range), now: now, context: context)
-            cursor = match.range.location + match.range.length
+            output += values[token] ?? token
+            cursor = NSMaxRange(match.range)
         }
-        output += ns.substring(from: cursor)
-        return output
-    }
-
-    public static func substitute(in text: String, values: [String: String]) -> String {
-        values.reduce(text) { $0.replacingOccurrences(of: $1.key, with: $1.value) }
+        return output + ns.substring(from: cursor)
     }
 
     public static func prompt(for ref: SecretRef, command: String = "keymole") -> String {
