@@ -1,5 +1,7 @@
 # Keymole
 
+[English](README.en.md)
+
 API 키를 LLM 채팅에 붙여 넣지 않고 쓰기 위한 macOS 메뉴 막대 앱입니다. 시크릿을 입력하면 무작위 참조 키(`km_...`)가 발급되고, 복사 버튼을 누르면 이 참조 키와 사용법이 담긴 프롬프트가 클립보드에 들어갑니다. LLM은 참조 키만 보고, 실제 값은 `keymole apply`가 파일에 넣거나 `keymole run`이 명령을 실행하기 직전에 끼워 넣습니다. 참조 키의 유효 시간은 설정에서 1일, 7일, 30일 중에서 고르며 기본값은 1일입니다. 만료된 참조 키로는 값을 꺼낼 수 없고, 해당 키체인 항목은 앱이 목록을 갱신할 때(30초마다)와 `keymole list`를 실행할 때 삭제됩니다.
 
 Apple 기본 프레임워크(SwiftUI, Security, ServiceManagement, CryptoKit, LocalAuthentication)만 사용하며 외부 도구나 서드파티 의존성이 없습니다. 실행에는 macOS 14 Sonoma 이상이 필요합니다. 빌드에는 Swift 6.2와 최신 macOS SDK가 필요합니다. 앱 화면은 macOS 14에서 지원하는 배경과 버튼을 사용합니다.

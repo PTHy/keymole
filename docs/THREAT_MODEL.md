@@ -1,5 +1,7 @@
 # Keymole 위협 모델
 
+[English](THREAT_MODEL.en.md)
+
 Keymole은 같은 Mac에서 실행되는 LLM 에이전트가 시크릿을 직접 다루지 않고도 작업할 수 있게 합니다. 이 문서는 무엇을 막고 무엇을 막지 못하는지 설명합니다.
 
 ## 보호 대상과 공격자
