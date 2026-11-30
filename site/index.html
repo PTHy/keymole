@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Save a secret in your Mac’s Keychain. Give your AI coding tool a reference key and let Keymole supply the value when a local command needs it.">
+  <title>Keymole — Keep API keys out of your prompts.</title>
+  <link rel="icon" href="./assets/keymole.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./config.js"></script>
+  <script defer src="./signup.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap"><a class="brand" href="#top"><img src="./assets/keymole.webp" alt="" width="38" height="38">Keymole</a>
+<nav aria-label="Navigation"><a href="#workflow">How it works</a><a href="https://github.com/PTHy/keymole">GitHub</a><a class="locale" lang="ko" hreflang="ko" href="./ko/index.html">한국어</a></nav></header>
+<main id="main" class="wrap">
+<section class="hero"><div><h1>Keep API keys out of your prompts.</h1><p class="intro">Save a secret in your Mac’s Keychain. Give your AI coding tool a reference key and let Keymole supply the value when a local command needs it.</p><a class="button" href="#install">Install from source<span aria-hidden="true"> ↓</span></a>
+<p class="meta">macOS 14+ <span>·</span> Menu bar app + CLI</p></div>
+<div class="print"><div class="spec"><b>Keymole</b><span>macOS</span></div><img class="mole" src="./assets/keymole.webp" width="384" height="384" alt=""><div class="ticket"><div><small>Keychain</small><b aria-label="Hidden value">••••••••</b></div><span aria-hidden="true">→</span><div><small>AI prompt</small><code>km_…</code></div></div></div></section>
+<section class="section workflow" id="workflow"><div><h2>How it works</h2><div class="demo"><span class="film" aria-hidden="true"></span>Demo recording coming soon</div></div>
+<ol><li><h3>Save a secret</h3><p>Open Keymole in the menu bar, enter the value and click Save. Keymole creates a random reference key. Second approval is on by default. Changing it affects only secrets saved afterward.</p></li><li><h3>Copy the prompt</h3><p>Click the prompt icon and paste into your AI chat. The prompt contains the reference key and instructions to run <code>apply</code>, which writes the secret into the file.</p></li><li><h3>Choose what stays in the file</h3><p>To keep only the reference in your env file, replace the <code>apply</code> instruction before sending. Ask the agent to launch your command with <code>keymole run --env-file .env</code>.</p></li><li><h3>Review and approve</h3><p>For a protected secret, check the label and action, then approve with Touch ID or your Mac password. Secrets saved with second approval off need no extra Keymole approval for standard <code>run</code> or <code>apply</code>.</p></li></ol></section>
+<section class="section security"><div><h2>Before you approve</h2><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">Read the threat model ↗</a></div>
+<div><article><h3>Files keep the value</h3><p><code>apply</code> writes plaintext permanently. Even after the reference expires, an agent reading the file can see the secret. Keep the file out of Git.</p></article><article><h3>Masking needs an exact match</h3><p>By default, <code>run</code> masks exact secret values in stdout and stderr. Encoded or transformed output can still reveal them.</p></article><article><h3>Approved commands get the secret</h3><p>A command can save, encode or send the value over the network. Review the command and any script it invokes before approving.</p></article></div></section>
+<section class="section" id="install"><h2>Install from source</h2><div><p>Clone the repository and run the installer on your Mac. It builds the menu bar app, installs the CLI link and opens Keymole.</p>
+<pre><code>git clone https://github.com/PTHy/keymole.git
+cd keymole
+./scripts/install.sh</code></pre>
+<p>Requires macOS 14 Sonoma or later, Swift 6.2 or later and a recent macOS SDK. The build targets the architecture of the Mac that builds it.</p><p>A notarized DMG and Homebrew installation are in preparation.</p></div></section>
+<section class="section updates"><h2>Release updates</h2><div><p id="status">Email signup is coming soon.</p>
+<div id="signup"><label for="email">Email address</label><div class="fields"><input id="email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required disabled><button type="button" disabled>Subscribe</button></div></div></div></section>
+</main><footer class="wrap"><b>Keymole</b><span>MIT License</span><a href="https://github.com/PTHy/keymole">GitHub ↗</a></footer>
+</body></html>
