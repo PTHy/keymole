@@ -1,7 +1,21 @@
 (() => {
-  const action = window.keymoleSite?.action?.trim();
-  if (!action) return;
+  const korean = document.documentElement.lang === "ko";
+  const copy = document.getElementById("copy");
+  const result = document.getElementById("copy-result");
+  copy.hidden = false;
+  copy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("commands").textContent);
+      result.textContent = korean ? "복사했습니다." : "Commands copied.";
+    } catch {
+      result.textContent = korean
+        ? "복사할 수 없습니다. 위 명령을 선택해 직접 복사하세요."
+        : "Clipboard unavailable. Select the commands above and copy them manually.";
+    }
+  });
 
+  const action = window.keymoleSite?.action;
+  if (typeof action !== "string") return;
   let endpoint;
   try {
     endpoint = new URL(action);
@@ -10,17 +24,7 @@
   }
   if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) return;
 
-  const signup = document.getElementById("signup");
-  const form = document.createElement("form");
-  form.method = "post";
+  const form = document.getElementById("signup");
   form.action = endpoint.href;
-  form.append(...signup.childNodes);
-  signup.replaceWith(form);
-  form.elements.email.disabled = false;
-  const button = form.querySelector("button");
-  button.type = "submit";
-  button.disabled = false;
-  document.getElementById("status").textContent = document.documentElement.lang === "ko"
-    ? "이메일로 Keymole 출시 소식을 받아보세요."
-    : "Get Keymole release updates by email.";
+  form.hidden = false;
 })();

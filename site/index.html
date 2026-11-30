@@ -3,7 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Save a secret in your Mac’s Keychain. Give your AI coding tool a reference key and let Keymole supply the value when a local command needs it.">
+  <meta name="description" content="Save a secret from the Mac menu bar and paste the copied prompt into your AI chat. Your AI writes a reference key into a file. After you approve, Keymole’s apply command replaces it with the secret.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Keymole — Keep API keys out of your prompts.">
+  <meta property="og:description" content="Save a secret from the Mac menu bar and paste the copied prompt into your AI chat. Your AI writes a reference key into a file. After you approve, Keymole’s apply command replaces it with the secret.">
+  <meta property="og:url" content="https://pthy.github.io/keymole/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:image" content="https://pthy.github.io/keymole/assets/share-en.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Keymole workflow from a reference in .env to approval and file replacement.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Keymole — Keep API keys out of your prompts.">
+  <meta name="twitter:description" content="Save a secret from the Mac menu bar and paste the copied prompt into your AI chat. Your AI writes a reference key into a file. After you approve, Keymole’s apply command replaces it with the secret.">
+  <meta name="twitter:image" content="https://pthy.github.io/keymole/assets/share-en.png">
+  <meta name="twitter:image:alt" content="Keymole workflow from a reference in .env to approval and file replacement.">
+  <link rel="canonical" href="https://pthy.github.io/keymole/">
+  <link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/">
+  <link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/">
+  <link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
   <title>Keymole — Keep API keys out of your prompts.</title>
   <link rel="icon" href="./assets/keymole.webp">
   <link rel="stylesheet" href="./style.css">
@@ -13,21 +32,63 @@
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <header class="wrap"><a class="brand" href="#top"><img src="./assets/keymole.webp" alt="" width="38" height="38">Keymole</a>
-<nav aria-label="Navigation"><a href="#workflow">How it works</a><a href="https://github.com/PTHy/keymole">GitHub</a><a class="locale" lang="ko" hreflang="ko" href="./ko/index.html">한국어</a></nav></header>
+<nav aria-label="Navigation"><a href="#workflow">How it works</a><a href="https://github.com/PTHy/keymole">GitHub</a><a class="locale" lang="ko" hreflang="ko" href="./ko/">한국어</a></nav></header>
 <main id="main" class="wrap">
-<section class="hero"><div><h1>Keep API keys out of your prompts.</h1><p class="intro">Save a secret in your Mac’s Keychain. Give your AI coding tool a reference key and let Keymole supply the value when a local command needs it.</p><a class="button" href="#install">Install from source<span aria-hidden="true"> ↓</span></a>
+<section class="hero"><div><h1>Keep API keys out of your prompts.</h1><p class="intro">Save a secret from the Mac menu bar and paste the copied prompt into your AI chat. Your AI writes a reference key into a file. After you approve, Keymole’s <code>apply</code> command replaces it with the secret.</p><a class="button" href="#install">Install from source<span aria-hidden="true"> ↓</span></a>
 <p class="meta">macOS 14+ <span>·</span> Menu bar app + CLI</p></div>
-<div class="print"><div class="spec"><b>Keymole</b><span>macOS</span></div><img class="mole" src="./assets/keymole.webp" width="384" height="384" alt=""><div class="ticket"><div><small>Keychain</small><b aria-label="Hidden value">••••••••</b></div><span aria-hidden="true">→</span><div><small>AI prompt</small><code>km_…</code></div></div></div></section>
-<section class="section workflow" id="workflow"><div><h2>How it works</h2><div class="demo"><span class="film" aria-hidden="true"></span>Demo recording coming soon</div></div>
-<ol><li><h3>Save a secret</h3><p>Open Keymole in the menu bar, enter the value and click Save. Keymole creates a random reference key. Second approval is on by default. Changing it affects only secrets saved afterward.</p></li><li><h3>Copy the prompt</h3><p>Click the prompt icon and paste into your AI chat. The prompt contains the reference key and instructions to run <code>apply</code>, which writes the secret into the file.</p></li><li><h3>Let AI apply the reference</h3><p>Paste the copied prompt as it is. Your AI writes the reference into the file and runs <code>keymole apply .env</code> to replace it with the real value.</p><p>If you want to keep real values out of files, you can instead ask AI to use <code>keymole run</code> to launch your command.</p></li><li><h3>Review and approve</h3><p>For a protected secret, check the label and action, then approve with Touch ID or your Mac password. Secrets saved with second approval off need no extra Keymole approval for standard <code>run</code> or <code>apply</code>.</p></li></ol></section>
-<section class="section security"><div><h2>Before you approve</h2><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">Read the threat model ↗</a></div>
-<div><article><h3>Files keep the value</h3><p><code>apply</code> writes plaintext permanently. Even after the reference expires, an agent reading the file can see the secret. Keep the file out of Git.</p></article><article><h3>Masking needs an exact match</h3><p>By default, <code>run</code> masks exact secret values in stdout and stderr. Encoded or transformed output can still reveal them.</p></article><article><h3>Approved commands get the secret</h3><p>A command can save, encode or send the value over the network. Review the command and any script it invokes before approving.</p></article></div></section>
-<section class="section" id="install"><h2>Install from source</h2><div><p>Clone the repository and run the installer on your Mac. It builds the menu bar app, installs the CLI link and opens Keymole.</p>
-<pre><code>git clone https://github.com/PTHy/keymole.git
+<div class="print"><div class="spec"><b>Keymole</b><span>macOS</span></div><img class="mole" src="./assets/keymole.webp" width="384" height="384" alt=""><div class="ticket">
+  <div><small>File</small><code>.env</code></div><span aria-hidden="true">→</span>
+  <div><small>Reference</small><code>km_…</code></div><span aria-hidden="true">→</span>
+  <div><small>After approval</small><code>apply</code></div>
+</div></div></section>
+<section class="section workflow" id="workflow">
+  <div><h2>How it works</h2>
+    <div class="demo"><span class="film" aria-hidden="true"></span>Demo recording coming soon</div>
+  </div>
+  <div><ol>
+      <li><h3>Save a secret</h3><p>Enter the value in the menu bar app and click Save. Keymole stores it in Keychain and creates a random reference key.</p></li>
+      <li><h3>Copy the prompt and paste it into chat</h3><p>Click the prompt icon next to the saved item. The prompt gives your AI the reference key and instructions for using it.</p></li>
+      <li><h3>Have your AI write the reference into a file</h3><p>Your AI writes the reference where the secret belongs, confirms Git ignores the file, then requests replacement with <code>keymole apply .env</code>.</p></li>
+      <li><h3>Review the request and approve</h3><p>Check the label and target file. Once you approve with Touch ID or your Mac password, Keymole replaces the reference. Keep your AI from reopening, printing or committing the file.</p></li>
+    </ol>
+    <p class="note">By default, Keymole asks you to authenticate when a secret is used (Settings → Approval). Changing this setting affects future saves. Secrets saved with approval off need no additional authentication for standard <code>apply</code> or <code>run</code>.</p>
+    <p>To pass the secret directly to a command, ask your AI to use <code>keymole run</code>.</p>
+  </div>
+</section>
+<section class="section example">
+  <div><h2>Inside the prompt</h2><p>Example from the app and CLI source, with a fictional reference, expiry and absolute file path.</p></div>
+  <div>
+    <h3>Copied prompt</h3>
+    <blockquote class="prompt" lang="en">Use the Keymole reference key km_ExampleReference000001 instead of the real secret (expires 2026-12-01 09:30 UTC).
+Write it into the file that needs the secret, confirm the file is git-ignored, then run `~/.local/bin/keymole apply &lt;file&gt;` to replace it with the real value.
+After replacement, do not open, print, or commit that file.
+The command may show a Touch ID or password prompt; wait for my approval. If the key expired or approval was denied, stop and tell me instead of retrying.
+Never ask me to paste the real secret value.
+Reply to me in English.</blockquote>
+    <h3>CLI output after approval</h3>
+    <pre tabindex="0"><code>/tmp/keymole-demo/.env: replaced 1 reference key(s) with real values</code></pre>
+  </div>
+</section>
+<section class="section security"><div><h2>Before you approve</h2><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.en.md">Read the threat model ↗</a></div>
+<div><p>With protection on, Keymole encrypts each secret you save using a Secure Enclave key. Decryption requires local user authentication.</p><article><h3>Files keep the value</h3><p><code>apply</code> writes plaintext permanently. Even after the reference expires, an agent reading the file can see the secret. Keep the file out of Git.</p></article><article><h3>Masking needs an exact match</h3><p>By default, <code>run</code> masks exact secret values in stdout and stderr. Encoded or transformed output can still reveal them.</p></article><article><h3>Approved commands get the secret</h3><p>A command can save, encode or send the value over the network. Review the command and any script it invokes before approving.</p></article></div></section>
+<section class="section" id="install"><h2>Install from source</h2><div>
+  <p>Requires macOS 14 Sonoma or later, Swift 6.2 and a recent macOS SDK. Apple’s Command Line Tools are enough to build without installing Xcode. Default protection requires a Secure Enclave and local user authentication.</p>
+  <p><a href="https://github.com/PTHy/keymole/blob/main/README.en.md">Read the installation guide ↗</a></p>
+  <pre tabindex="0"><code id="commands">git clone https://github.com/PTHy/keymole.git
 cd keymole
 ./scripts/install.sh</code></pre>
-<p>Requires macOS 14 Sonoma or later, Swift 6.2 or later and a recent macOS SDK. The build targets the architecture of the Mac that builds it.</p><p>A notarized DMG and Homebrew installation are in preparation.</p></div></section>
-<section class="section updates"><h2>Release updates</h2><div><p id="status">Email signup is coming soon.</p>
-<div id="signup"><label for="email">Email address</label><div class="fields"><input id="email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required disabled><button type="button" disabled>Subscribe</button></div></div></div></section>
-</main><footer class="wrap"><b>Keymole</b><span>MIT License</span><a href="https://github.com/PTHy/keymole">GitHub ↗</a></footer>
+  <button type="button" id="copy" hidden>Copy commands</button> <span id="copy-result" role="status"></span>
+  <p>The installer builds for this Mac’s architecture, links the CLI and opens the app. To use <code>keymole</code> in Terminal, include <code>~/.local/bin</code> in your <code>PATH</code>.</p>
+  <p>A notarized DMG and Homebrew installation are in preparation.</p>
+</div></section>
+<section class="section updates"><h2>Release updates</h2><div>
+  <p>On GitHub, choose <strong>Watch → Custom → Releases</strong> to get notified when Keymole ships a release.</p>
+  <a href="https://github.com/PTHy/keymole">Watch Keymole on GitHub ↗</a>
+  <form id="signup" method="post" hidden>
+    <label for="email">Get release updates by email</label>
+    <div class="fields"><input id="email" aria-label="Email address" type="email" name="email" autocomplete="email" placeholder="you@example.com" required><button type="submit">Subscribe</button></div>
+  </form>
+</div></section>
+</main>
+<footer class="wrap"><b>Keymole</b><a href="https://github.com/PTHy/keymole">Open source ↗</a><a href="https://github.com/PTHy/keymole/blob/main/LICENSE">MIT License</a></footer>
 </body></html>
