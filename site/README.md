@@ -2,7 +2,20 @@
 
 영어 진입점은 `index.html`, 한국어는 `ko/index.html`입니다. 저장소 루트에서 `python3 -m http.server --directory site 8000`을 실행하고 브라우저에서 `http://localhost:8000/`을 엽니다.
 
-GitHub Pages에서는 Pages 배포 아티팩트의 루트에 `site/`의 내용을 넣습니다. Vercel에서는 Root Directory를 `site`, Framework Preset을 Other로 선택하고 빌드 명령을 비워 둡니다. 모든 사이트 내부 경로는 상대 경로입니다.
+모든 사이트 내부 경로는 상대 경로이므로 `/keymole/` 하위 경로에서도 동작합니다.
+
+## GitHub Pages 배포
+
+배포 주소는 https://pthy.github.io/keymole/ 이며 한국어판은 https://pthy.github.io/keymole/ko/ 입니다.
+
+1. GitHub Free 플랜에서는 Pages를 사용하려면 저장소를 public으로 전환해야 합니다.
+2. 저장소의 Settings → Pages → Build and deployment에서 Source를 **GitHub Actions**로 지정합니다.
+3. `.github/workflows/pages.yml`과 `site/`를 `main`에 반영하고 push합니다. `main` push에서 `site/**` 또는 워크플로 파일이 바뀌면 배포됩니다. 워크플로가 기본 브랜치에 있으면 Actions → Deploy to GitHub Pages → Run workflow에서 `main`을 선택해 수동 실행할 수도 있습니다.
+4. Actions 실행이 성공하면 배포 주소에서 영어·한국어 페이지를 확인합니다.
+
+워크플로는 빌드 없이 `site/`만 Pages 아티팩트로 업로드하고 단일 작업에서 배포합니다. 동시 배포는 한 번으로 제한하며 진행 중인 배포는 취소하지 않습니다. [공식 워크플로 안내](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+나중에 도메인을 연결하려면 Settings → Pages의 **Custom domain**에 구매한 도메인을 입력하고 Save를 누른 뒤, DNS 제공자에서 해당 도메인 유형에 맞는 레코드를 설정합니다. GitHub Actions 배포에서는 저장소에 `CNAME` 파일을 추가할 필요가 없습니다. 구체적인 DNS 값과 HTTPS 설정은 [공식 도메인 연결 안내](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)를 따릅니다.
 
 ## 이메일 구독 연결
 
