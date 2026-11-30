@@ -58,15 +58,17 @@
 <section class="section example">
   <div><h2>Inside the prompt</h2><p>Example from the app and CLI source, with a fictional reference, expiry and absolute file path.</p></div>
   <div>
-    <h3>Copied prompt</h3>
+    <details class="prompt-details">
+    <summary>View the full copied prompt</summary>
     <blockquote class="prompt" lang="en">Use the Keymole reference key km_ExampleReference000001 instead of the real secret (expires 2026-12-01 09:30 UTC).
 Write it into the file that needs the secret, confirm the file is git-ignored, then run `~/.local/bin/keymole apply &lt;file&gt;` to replace it with the real value.
 After replacement, do not open, print, or commit that file.
 The command may show a Touch ID or password prompt; wait for my approval. If the key expired or approval was denied, stop and tell me instead of retrying.
 Never ask me to paste the real secret value.
 Reply to me in English.</blockquote>
+    </details>
     <h3>CLI output after approval</h3>
-    <pre tabindex="0"><code>/tmp/keymole-demo/.env: replaced 1 reference key(s) with real values</code></pre>
+    <pre class="cli-output"><code>/tmp/keymole-demo/.env: replaced 1 reference key(s) with real values</code></pre>
   </div>
 </section>
 <section class="section security"><div><h2>Before you approve</h2><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.en.md">Read the threat model ↗</a></div>
@@ -86,7 +88,7 @@ cd keymole
   <a href="https://github.com/PTHy/keymole">Watch Keymole on GitHub ↗</a>
   <form id="signup" method="post" hidden>
     <label for="email">Get release updates by email</label>
-    <div class="fields"><input id="email" aria-label="Email address" type="email" name="email" autocomplete="email" placeholder="you@example.com" required><button type="submit">Subscribe</button></div>
+    <div class="fields"><input id="email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required><button type="submit">Subscribe</button></div>
   </form>
 </div></section>
 </main>

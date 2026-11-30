@@ -58,15 +58,17 @@
 <section class="section example">
   <div><h2>AI가 받는 프롬프트</h2><p>앱과 CLI 코드로 구성한 예시입니다. 참조 키와 만료 시각, 파일의 절대 경로는 가상입니다.</p></div>
   <div>
-    <h3>복사한 프롬프트 전문</h3>
+    <details class="prompt-details">
+    <summary>실제 복사 프롬프트 전문 보기</summary>
     <blockquote class="prompt" lang="en">Use the Keymole reference key km_ExampleReference000001 instead of the real secret (expires 2026-12-01 09:30 UTC).
 Write it into the file that needs the secret, confirm the file is git-ignored, then run `~/.local/bin/keymole apply &lt;file&gt;` to replace it with the real value.
 After replacement, do not open, print, or commit that file.
 The command may show a Touch ID or password prompt; wait for my approval. If the key expired or approval was denied, stop and tell me instead of retrying.
 Never ask me to paste the real secret value.
 Reply to me in Korean.</blockquote>
+    </details>
     <h3>승인 후 CLI 출력</h3>
-    <pre tabindex="0"><code>/tmp/keymole-demo/.env: 참조 키 1개를 실제 값으로 대치함</code></pre>
+    <pre class="cli-output"><code>/tmp/keymole-demo/.env: 참조 키 1개를 실제 값으로 대치함</code></pre>
   </div>
 </section>
 <section class="section security"><div><h2>승인하기 전에</h2><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">위협 모델 읽기 ↗</a></div>
@@ -86,7 +88,7 @@ cd keymole
   <a href="https://github.com/PTHy/keymole">GitHub에서 출시 알림 설정 ↗</a>
   <form id="signup" method="post" hidden>
     <label for="email">이메일로 출시 소식 받기</label>
-    <div class="fields"><input id="email" aria-label="이메일 주소" type="email" name="email" autocomplete="email" placeholder="you@example.com" required><button type="submit">구독하기</button></div>
+    <div class="fields"><input id="email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required><button type="submit">구독하기</button></div>
   </form>
 </div></section>
 </main>

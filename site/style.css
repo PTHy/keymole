@@ -104,6 +104,10 @@ pre code { word-break: normal; overflow-wrap: normal; }
 
 nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .prompt { white-space: pre-line; margin: .8rem 0 1.6rem; padding: 1.2rem 1.4rem; background: var(--soft); border-radius: 5px; font: .94rem/1.65 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.prompt-details { margin-bottom: 1.6rem; }
+.prompt-details summary { padding: .7rem 0; cursor: pointer; font-weight: 650; }
+.cli-output { white-space: pre-wrap; overflow-wrap: anywhere; }
+.cli-output code { overflow-wrap: anywhere; }
 .note { border-top: 1px solid var(--line); padding-top: 1.2rem; margin-top: 1.5rem; }
 #signup { margin-top: 1rem; }
 #copy { font-size: .9rem; cursor: pointer; }
