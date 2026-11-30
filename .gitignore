@@ -3,6 +3,9 @@ build/
 .swiftpm/xcode/
 
 .playwright-mcp/
+.claude/
+.impeccable/
+skills-lock.json
 .DS_Store
 *.log
 
