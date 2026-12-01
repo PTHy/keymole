@@ -170,6 +170,6 @@ import Testing
         let ref = SecretRef(token: "t", label: "운영 키", createdAt: Date())
         let reason = Approval.reason(action: "keymole run x", refs: [ref], masked: false)
         #expect(reason.contains("운영 키"))
-        #expect(reason.contains(L("출력을 가리지 않습니다", "Output will not be masked")))
+        #expect(reason.contains(L("출력을 가리지 않습니다", "Output will not be masked", "出力はマスクされません", "输出不会被遮蔽")))
     }
 }

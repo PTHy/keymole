@@ -116,8 +116,8 @@ public enum Approval {
     }
 
     public static func reason(action: String, refs: [SecretRef], masked: Bool = true) -> String {
-        var lines = [L("시크릿 \(refs.count)개: ", "\(refs.count) secret(s): ") + describe(refs.map(\.displayName)), L("작업: ", "Action: ") + action]
-        if !masked { lines.append(L("출력을 가리지 않습니다.", "Output will not be masked.")) }
+        var lines = [L("시크릿 \(refs.count)개: ", "\(refs.count) secret(s): ", "シークレット \(refs.count) 個: ", "\(refs.count) 个密钥：") + describe(refs.map(\.displayName)), L("작업: ", "Action: ", "操作: ", "操作：") + action]
+        if !masked { lines.append(L("출력을 가리지 않습니다.", "Output will not be masked.", "出力はマスクされません。", "输出不会被遮蔽。")) }
         return lines.joined(separator: "\n")
     }
 
@@ -127,6 +127,6 @@ public enum Approval {
         let tailLength = reasonLimit / 3
         let headLength = reasonLimit - tailLength
         let omitted = text.count - reasonLimit
-        return "\(text.prefix(headLength)) … " + L("(중간 \(omitted)자 생략)", "(\(omitted) characters omitted)") + " … \(text.suffix(tailLength))"
+        return "\(text.prefix(headLength)) … " + L("(중간 \(omitted)자 생략)", "(\(omitted) characters omitted)", "（\(omitted) 文字省略）", "（省略 \(omitted) 个字符）") + " … \(text.suffix(tailLength))"
     }
 }

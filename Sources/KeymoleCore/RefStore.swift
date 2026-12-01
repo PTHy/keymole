@@ -40,26 +40,26 @@ public enum KeymoleError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .emptyValue:
-            return L("시크릿 값이 비어 있습니다.", "The secret value is empty.")
+            return L("시크릿 값이 비어 있습니다.", "The secret value is empty.", "シークレットの値が空です。", "密钥值为空。")
         case .unknownToken(let token):
-            return L("등록되지 않은 참조 키입니다: ", "Unknown reference key: ") + token
+            return L("등록되지 않은 참조 키입니다: ", "Unknown reference key: ", "未登録の参照キー: ", "未知引用密钥：") + token
         case .expiredToken(let token):
-            return L("만료된 참조 키입니다: ", "Expired reference key: ") + token
+            return L("만료된 참조 키입니다: ", "Expired reference key: ", "期限切れの参照キー: ", "引用密钥已过期：") + token
         case .keychain(let status):
             let message = SecCopyErrorMessageString(status, nil) as String? ?? "unknown"
-            return L("키체인 오류", "Keychain error") + " (\(status)): \(message)"
+            return L("키체인 오류", "Keychain error", "キーチェーンエラー", "钥匙串错误") + " (\(status)): \(message)"
         case .guardUnavailable(let reason):
-            return L("2차 승인을 적용할 수 없어 저장하지 않았습니다: ", "Not saved because approval protection could not be applied: ") + reason
+            return L("2차 승인을 적용할 수 없어 저장하지 않았습니다: ", "Not saved because approval protection could not be applied: ", "追加認証を適用できないため保存しませんでした: ", "无法启用二次认证保护，未保存：") + reason
         case .approvalDenied(let reason):
-            return L("승인되지 않았습니다: ", "Not approved: ") + reason
+            return L("승인되지 않았습니다: ", "Not approved: ", "認証されませんでした: ", "未通过认证：") + reason
         case .approvalRequired:
-            return L("2차 승인이 필요한 시크릿입니다.", "This secret requires approval.")
+            return L("2차 승인이 필요한 시크릿입니다.", "This secret requires approval.", "このシークレットは追加認証が必要です。", "此密钥需要二次认证。")
         case .corruptedValue:
-            return L("저장된 값을 해석할 수 없습니다.", "The stored value could not be read.")
+            return L("저장된 값을 해석할 수 없습니다.", "The stored value could not be read.", "保存された値を読み取れませんでした。", "无法读取保存的值。")
         case .invalidEnvLine(let path, let line):
-            return "\(path):\(line): " + L("해석할 수 없는 줄입니다. 따옴표를 닫고, 여러 줄 값과 이스케이프는 쓰지 마세요.", "Unsupported line. Close quotes and avoid multi-line values and escapes.")
+            return "\(path):\(line): " + L("해석할 수 없는 줄입니다. 따옴표를 닫고, 여러 줄 값과 이스케이프는 쓰지 마세요.", "Unsupported line. Close quotes and avoid multi-line values and escapes.", "未対応の行です。引用符を閉じ、複数行の値とエスケープを避けてください。", "不支持的行。请闭合引号，避免多行值和转义。")
         case .fileChanged(let path):
-            return L("승인을 기다리는 동안 파일이 바뀌어 아무 파일도 바꾸지 않았습니다: ", "No files were changed because this file changed while waiting for approval: ") + path
+            return L("승인을 기다리는 동안 파일이 바뀌어 아무 파일도 바꾸지 않았습니다: ", "No files were changed because this file changed while waiting for approval: ", "認証待ちの間にファイルが変更されたため、どのファイルも変更していません: ", "等待认证时此文件已更改，因此未更改任何文件：") + path
         }
     }
 }

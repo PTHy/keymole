@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-API 키를 LLM 채팅에 붙여 넣지 않고 쓰기 위한 macOS 메뉴 막대 앱입니다. 시크릿을 입력하면 무작위 참조 키(`km_...`)가 발급되고, 복사 버튼을 누르면 이 참조 키와 사용법이 담긴 프롬프트가 클립보드에 들어갑니다. LLM은 참조 키만 보고, 실제 값은 `keymole apply`가 파일에 넣거나 `keymole run`이 명령을 실행하기 직전에 끼워 넣습니다. 참조 키의 유효 시간은 설정에서 1일, 7일, 30일 중에서 고르며 기본값은 1일입니다. 만료된 참조 키로는 값을 꺼낼 수 없고, 해당 키체인 항목은 앱이 목록을 갱신할 때(30초마다)와 `keymole list`를 실행할 때 삭제됩니다.
+API 키를 LLM 채팅에 붙여 넣지 않고 쓰기 위한 macOS 메뉴 막대 앱입니다. 시크릿을 입력하면 무작위 참조 키(`km_...`)가 발급되고, 복사 버튼을 누르면 이 참조 키와 사용법이 담긴 프롬프트가 클립보드에 들어갑니다. LLM은 참조 키만 보고, 실제 값은 `keymole apply`가 파일에 넣거나 `keymole run`이 명령을 실행하기 직전에 끼워 넣습니다. 참조 키의 유효 시간은 설정에서 1일, 7일, 30일 중에서 고르며 기본값은 7일입니다. 만료된 참조 키로는 값을 꺼낼 수 없고, 해당 키체인 항목은 앱이 목록을 갱신할 때(30초마다)와 `keymole list`를 실행할 때 삭제됩니다.
 
 Apple 기본 프레임워크(SwiftUI, Security, ServiceManagement, CryptoKit, LocalAuthentication)만 사용하며 외부 도구나 서드파티 의존성이 없습니다. 실행에는 macOS 14 Sonoma 이상이 필요합니다. 빌드에는 Swift 6.2와 최신 macOS SDK가 필요합니다. 앱 화면은 macOS 14에서 지원하는 배경과 버튼을 사용합니다.
 
@@ -16,7 +16,8 @@ Apple 기본 프레임워크(SwiftUI, Security, ServiceManagement, CryptoKit, Lo
 
 1. SwiftPM으로 릴리스 빌드를 만들고, ad-hoc 서명한 `Keymole.app`을 `/Applications`에 복사합니다. `/Applications`에 쓸 수 없으면 `~/Applications`에 복사하고, `KEYMOLE_APP_DIR`로 위치를 직접 지정할 수도 있습니다.
 2. CLI로 쓸 수 있도록 `~/.local/bin/keymole` 심볼릭 링크를 만듭니다. `~/.local/bin`이 `PATH`에 없으면 추가하라는 안내를 출력합니다.
-3. 앱을 실행합니다.
+3. Claude Code와 Codex가 읽는 `keymole` 스킬을 설치합니다. 자세한 내용은 아래 "LLM 연동"을 참고하세요.
+4. 앱을 실행합니다.
 
 Xcode 없이 Command Line Tools(Swift 6.2)만 있으면 빌드할 수 있습니다. 앱 번들만 만들려면 `./scripts/build-app.sh`를 실행하며, 결과물은 `build/Keymole.app`에 생성됩니다. 테스트는 `./scripts/test.sh`로 실행합니다. 앱을 설치한 뒤 CLI 링크가 없다면 설정의 "터미널 명령"에서 설치할 수 있습니다.
 
@@ -40,17 +41,25 @@ Xcode 없이 Command Line Tools(Swift 6.2)만 있으면 빌드할 수 있습니�
    Reply to me in Korean.
    ```
 
-프롬프트 지시문은 AI가 일관되게 따르도록 영어로 고정합니다. 마지막 줄에는 답변 언어를 명시하며, 앱 언어가 한국어면 Korean, 영어면 English, `시스템 설정`이면 Mac의 첫 번째 선호 언어를 넣습니다.
+프롬프트 지시문은 AI가 일관되게 따르도록 영어로 고정합니다. 마지막 줄에는 답변 언어를 명시하며, 앱에서 직접 선택한 언어에 따라 Korean, English, Japanese, Simplified Chinese를 넣습니다. `시스템 설정`에서는 Mac의 첫 번째 선호 언어를 따르며, 중국어는 Simplified Chinese로 안내합니다.
 
 CLI가 설치되면 프롬프트에 `~/.local/bin/keymole` 경로가 들어가므로 PATH에 해당 폴더가 없어도 실행할 수 있습니다. 설치되지 않은 경우에는 앱 실행 파일 경로를 사용합니다.
 
 AI 채팅에 프롬프트를 붙여 넣은 뒤 이 키로 할 작업을 요청하세요. 보호된 키를 사용할 때 승인 창이 뜨면 표시된 키 이름, 실행 명령, env 파일 경로가 요청한 작업인지 확인하고, 맞을 때만 Touch ID 또는 암호로 인증하세요.
 
 - 입력창에서는 붙여넣기·전체 선택·화살표 이동을 지원합니다. 값 복사와 잘라내기는 눈 아이콘으로 값을 표시한 상태에서만 가능합니다.
-- 설정의 “언어”에서 `시스템 설정`·`한국어`·`English`를 고릅니다. 기본값은 `시스템 설정`이며, Mac의 첫 번째 선호 언어가 한국어면 한국어로, 그 밖에는 영어로 표시합니다. 바꾸면 앱을 다시 시작하지 않아도 바로 적용되고, CLI 출력과 오류 메시지도 같은 설정을 따릅니다.
+- 설정의 “언어” 드롭다운에서 `시스템 설정`·`한국어`·`English`·`日本語`·`简体中文`을 고릅니다. 기본값은 `시스템 설정`이며, Mac의 첫 번째 선호 언어가 한국어·영어·일본어·중국어이면 해당 언어로, 그 밖에는 영어로 표시합니다. 중국어는 간체로 표시합니다. 직접 선택하면 시스템 언어보다 우선하며, 앱을 다시 시작하지 않아도 바로 적용됩니다. CLI 안내·도움말·앱 자체 오류 메시지도 같은 설정을 따릅니다. macOS가 제공하는 인증 창과 시스템 오류 문구는 OS 언어를 따를 수 있습니다.
 - “값 생성”으로 랜덤 시크릿을 만들 수 있습니다. 형식과 길이는 설정에서 고릅니다.
 - 저장 후 “새 시크릿”을 누르면 다음 값을 입력할 수 있습니다.
 - 저장된 참조 키의 더보기 메뉴에서 프롬프트 복사, 값 보기 및 복사, 값 삭제를 선택합니다. 실제 값은 30초 뒤 숨겨지며, 실제 값을 복사하면 클립보드 관리 앱에 기록되지 않도록 표시하고 60초 뒤 클립보드를 비웁니다.
+
+## LLM 연동: `keymole handoff`
+
+`keymole handoff [레이블]`을 실행하면 화면에 보안 입력 창이 뜹니다. 값을 입력하고 저장하면 Keychain에 저장한 뒤, 앱의 프롬프트 복사와 같은 내용을 표준 출력으로 내보냅니다. Claude Code에서 `!keymole handoff "OpenAI API key"`처럼 실행하면 출력이 대화에 바로 들어가므로 붙여 넣을 필요가 없습니다. 취소하거나 빈 값을 저장하면 아무것도 저장하지 않고 오류로 끝납니다.
+
+시크릿 값을 명령 인자로 넘기지 마세요. 명령줄은 AI 대화, 셸 히스토리, 프로세스 목록에 그대로 남습니다.
+
+설정의 "LLM 연동"에서 설치(또는 `keymole install-skill`)하면 `~/.agents/skills/keymole`에 스킬을 쓰고 `~/.claude/skills/keymole` 링크를 만듭니다. `~/.claude`가 없으면 링크는 만들지 않습니다. 스킬을 읽은 AI는 시크릿이 필요할 때 직접 `keymole handoff`를 실행하고, 사용자에게 값을 붙여 넣으라고 요청하지 않습니다. 같은 이름의 스킬을 직접 만들어 두었다면 덮어쓰지 않습니다. DMG로 설치했다면 설정에서 직접 설치해야 합니다.
 
 ## 파일에 실제 값 넣기: `keymole apply`
 
@@ -85,9 +94,11 @@ env 파일은 한 줄에 `NAME=value` 하나씩 읽습니다. 빈 줄과 `#`으�
 | `keymole run [--no-masking] [--env-file FILE ...] [--] COMMAND ...` | 참조 키를 실제 값으로 바꾸고 COMMAND를 실행합니다. 출력에 나온 값은 가립니다. |
 | `keymole apply FILE ...` | 파일 속 참조 키를 실제 값으로 영구 대치합니다. |
 | `keymole new [LABEL]` | 표준 입력으로 받은 값을 저장하고 참조 키를 출력합니다. |
+| `keymole handoff [LABEL]` | 보안 입력 창으로 값을 받아 저장하고 AI 프롬프트를 출력합니다. |
+| `keymole install-skill` | Claude Code와 Codex용 `keymole` 스킬을 설치합니다. |
 | `keymole list [--json]` | 만료되지 않은 참조 키, 이름표, 남은 시간을 출력합니다. |
 | `keymole revoke TOKEN` | 참조 키를 즉시 폐기합니다. |
-| `keymole doctor` | Secure Enclave, 인증 수단, 설정, CLI 설치 상태를 점검합니다. |
+| `keymole doctor` | Secure Enclave, 인증 수단, 설정, CLI와 LLM 스킬 설치 상태를 점검합니다. |
 | `keymole version` | 버전을 출력합니다. |
 
 ## 2차 승인
@@ -125,13 +136,13 @@ env 파일은 한 줄에 `NAME=value` 하나씩 읽습니다. 빈 줄과 `#`으�
 
 ## DMG 만들기
 
-`./scripts/build-dmg.sh`를 실행하면 릴리스 앱과 `build/Keymole-<버전>-<아키텍처>.dmg`를 만듭니다. DMG 안에서 Keymole을 Applications로 드래그해 설치합니다. CLI는 앱 설정의 “터미널 명령”에서 설치합니다.
+`./scripts/build-dmg.sh`를 실행하면 릴리스 앱과 `build/Keymole-<버전>-<아키텍처>.dmg`를 만듭니다. DMG 안에서 Keymole을 Applications로 드래그해 설치합니다. CLI는 앱 설정의 “터미널 명령”에서, LLM 스킬은 “LLM 연동”에서 설치합니다.
 
 기본 빌드는 ad-hoc 서명입니다. 외부 배포용 Developer ID 서명·공증은 `KEYMOLE_SIGN_IDENTITY`와 `KEYMOLE_NOTARY_PROFILE`을 설정하고 `./scripts/release.sh`를 실행합니다.
 
 ## 이전 Keyhole 데이터와의 호환
 
-새 번들 ID는 `local.keymole.Keymole`, Keychain 서비스명은 `keymole`, 참조 키 접두사는 `km_`입니다. 기존 `local.keyhole.Keyhole`의 설정 네 가지는 첫 실행 시 복사합니다. 이전 `keyhole` 서비스의 항목은 목록에 함께 표시되고, 값을 읽거나 이름표를 저장할 때 페이로드와 생성 시각을 유지한 채 새 서비스로 옮깁니다. 기존 `kh_` 참조 키와 암호화 형식은 계속 읽을 수 있습니다. 새 값은 Keymole 암호화 식별자를 사용합니다.
+번들 ID는 `com.eoadal.keymole`, Keychain 서비스명은 `keymole`, 참조 키 접두사는 `km_`입니다. 이전 번들 ID `local.keymole.Keymole`의 설정은 첫 실행 시 모두 복사하고, 기존 `local.keyhole.Keyhole`의 설정 네 가지도 복사합니다. 로그인 시 실행 설정은 번들 ID에 묶여 있어 새로 켜야 합니다. 이전 `keyhole` 서비스의 항목은 목록에 함께 표시되고, 값을 읽거나 이름표를 저장할 때 페이로드와 생성 시각을 유지한 채 새 서비스로 옮깁니다. 기존 `kh_` 참조 키와 암호화 형식은 계속 읽을 수 있습니다. 새 값은 Keymole 암호화 식별자를 사용합니다.
 
 기존 CLI 링크가 있으면 설치 스크립트는 `keyhole`도 새 실행 파일로 연결해 이전 프롬프트를 지원합니다. 앱 이름과 서명이 달라져 기존 항목에 접근할 때 macOS가 다시 허용을 요청할 수 있습니다. 이전 앱의 로그인 시 실행 등록은 새 앱에서 다시 설정해야 할 수 있습니다.
 

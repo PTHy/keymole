@@ -2,7 +2,7 @@
 
 [한국어](README.md)
 
-Keymole is a macOS menu bar app for using API keys without pasting them into an LLM chat. Save a secret to get a random reference key (`km_...`). Click the copy button to copy a prompt with the reference key and instructions for using it. The LLM sees only the reference key. `keymole apply` writes the real value into a file, and `keymole run` substitutes it just before starting a command. In Settings, choose a reference key lifetime of 1, 7, or 30 days. The default is 1 day. An expired key can no longer retrieve the value. Keymole deletes expired Keychain items when the app refreshes its list (every 30 seconds) and when you run `keymole list`.
+Keymole is a macOS menu bar app for using API keys without pasting them into an LLM chat. Save a secret to get a random reference key (`km_...`). Click the copy button to copy a prompt with the reference key and instructions for using it. The LLM sees only the reference key. `keymole apply` writes the real value into a file, and `keymole run` substitutes it just before starting a command. In Settings, choose a reference key lifetime of 1, 7, or 30 days. The default is 7 days. An expired key can no longer retrieve the value. Keymole deletes expired Keychain items when the app refreshes its list (every 30 seconds) and when you run `keymole list`.
 
 Keymole uses only Apple frameworks (SwiftUI, Security, ServiceManagement, CryptoKit, and LocalAuthentication), with no external tools or third-party dependencies at runtime. It runs on macOS 14 Sonoma or later. Building requires Swift 6.2 and a recent macOS SDK. The app uses backgrounds and buttons supported on macOS 14.
 
@@ -16,7 +16,8 @@ The installer takes these steps.
 
 1. Builds a release with SwiftPM and copies the ad-hoc signed app, `Keymole.app`, to `/Applications`. If that folder is not writable, the installer uses `~/Applications`. Set `KEYMOLE_APP_DIR` to choose a different destination.
 2. Creates the CLI symlink at `~/.local/bin/keymole`. If `~/.local/bin` is missing from your `PATH`, the installer prints instructions for adding it.
-3. Launches the app.
+3. Installs the `keymole` skill for Claude Code and Codex. See LLM integration below.
+4. Launches the app.
 
 You can build with Command Line Tools (Swift 6.2) alone, without installing Xcode. To build just the app bundle, run `./scripts/build-app.sh`. The bundle appears at `build/Keymole.app`. Run tests with `./scripts/test.sh`. If you have installed the app and the CLI link is missing, open Settings and install it under **Terminal command**.
 
@@ -40,17 +41,25 @@ For the guide text and the conditions for advancing each step, see the [first-la
    Reply to me in English.
    ```
 
-Keymole always writes the instructions in English for consistency across AI tools. The last line specifies the reply language. It requests Korean or English when you select that app language, or your Mac’s first preferred language when you select **System**.
+Keymole always writes the instructions in English for consistency across AI tools. The last line specifies the reply language. It requests Korean, English, Japanese, or Simplified Chinese when you select that app language. With **System**, it follows your Mac’s first preferred language, requesting Simplified Chinese for Chinese.
 
 When the CLI is installed, the prompt uses `~/.local/bin/keymole`, so the command works even if that directory is missing from your `PATH`. Otherwise, the prompt uses the path to the app executable.
 
 After pasting the prompt, tell the AI what you want it to do with the key. When an approval dialog appears for a protected key, check the key name, command, and env file paths. Authenticate with Touch ID or your password only if they match your request.
 
 - The input field supports paste, select all, and arrow-key navigation. To copy or cut the value, reveal it first with the eye icon.
-- Under **Language** in Settings, choose **System**, **한국어**, or **English**. The default, **System**, displays Korean if your Mac’s first preferred language is Korean and English otherwise. Changes take effect immediately without restarting the app. CLI output and error messages follow the same setting.
+- Under **Language** in Settings, choose **System**, **한국어**, **English**, **日本語**, or **简体中文**. The default, **System**, follows your Mac’s first preferred language for Korean, English, Japanese, or Chinese, and uses English otherwise. Chinese is displayed in Simplified Chinese. An explicit selection overrides the system language and takes effect immediately. CLI guidance, help, and app errors follow the same setting. macOS authentication dialogs and system errors may follow the OS language.
 - Click **Generate** to create a random secret. Choose its format and length in Settings.
 - After saving, click **New secret** to enter another value.
 - A saved key’s actions menu lets you copy its prompt, show and copy the real value, or delete it. Keymole hides a revealed value after 30 seconds. When you copy the real value, Keymole marks it so clipboard managers can skip recording it and clears it after 60 seconds if it is still on the clipboard.
+
+## LLM integration: `keymole handoff`
+
+Run `keymole handoff [LABEL]` to open a secure input dialog. Saving stores the value in Keychain and prints the same prompt as the app’s copy action to standard output. In Claude Code, running `!keymole handoff "OpenAI API key"` sends the output directly into the conversation without pasting. Canceling or saving an empty value stores nothing and exits with an error.
+
+Never pass a secret value as a command argument: arguments remain in AI conversations, shell history, and process listings.
+
+Install from **LLM integration** in Settings or run `keymole install-skill`. This writes the skill to `~/.agents/skills/keymole` and creates a link at `~/.claude/skills/keymole` if `~/.claude` exists. An AI that reads the skill runs `keymole handoff` when it needs a secret instead of asking you to paste it. An existing custom skill with the same name is left untouched. After installing from a DMG, install the skill from Settings.
 
 ## Write real values into files with `keymole apply`
 
@@ -85,9 +94,11 @@ When a command uses a reference key, Keymole replaces the real value in stdout a
 | `keymole run [--no-masking] [--env-file FILE ...] [--] COMMAND ...` | Replaces reference keys with real values and runs COMMAND. Masks the values in output by default. |
 | `keymole apply FILE ...` | Permanently replaces reference keys in files with their real values. |
 | `keymole new [LABEL]` | Stores a value from standard input and prints its reference key. |
+| `keymole handoff [LABEL]` | Saves a value from a secure input dialog and prints the AI prompt. |
+| `keymole install-skill` | Installs the `keymole` skill for Claude Code and Codex. |
 | `keymole list [--json]` | Lists unexpired reference keys, their labels, and their remaining lifetimes. |
 | `keymole revoke TOKEN` | Revokes a reference key immediately. |
-| `keymole doctor` | Checks Secure Enclave availability, authentication methods, settings, and CLI installation. |
+| `keymole doctor` | Checks Secure Enclave availability, authentication methods, settings, and CLI and LLM skill installation. |
 | `keymole version` | Prints the version. |
 
 ## Approval
@@ -125,13 +136,13 @@ While the secret input field has focus, Keymole enables macOS secure input mode 
 
 ## Build a DMG
 
-Run `./scripts/build-dmg.sh` to build the release app and create `build/Keymole-<version>-<architecture>.dmg`. Open the DMG and drag Keymole to Applications to install it. Install the CLI under **Terminal command** in the app’s settings.
+Run `./scripts/build-dmg.sh` to build the release app and create `build/Keymole-<version>-<architecture>.dmg`. Open the DMG and drag Keymole to Applications to install it. Install the CLI under **Terminal command** and the LLM skill under **LLM integration** in the app’s settings.
 
 The default build uses ad-hoc signing. To sign with Developer ID and notarize for external distribution, set `KEYMOLE_SIGN_IDENTITY` and `KEYMOLE_NOTARY_PROFILE`, then run `./scripts/release.sh`.
 
 ## Compatibility with existing Keyhole data
 
-The new bundle ID is `local.keymole.Keymole`, the Keychain service is `keymole`, and the reference key prefix is `km_`. On first launch, Keymole copies four settings from `local.keyhole.Keyhole`. The list includes items from the old `keyhole` service. When you read a value or save a label, Keymole migrates the item to the new service, preserving its payload and creation time. Existing `kh_` reference keys and the old encryption format remain readable. New values use the Keymole encryption identifier.
+The bundle ID is `com.eoadal.keymole`, the Keychain service is `keymole`, and the reference key prefix is `km_`. On first launch, Keymole copies all settings from the previous bundle ID `local.keymole.Keymole` and four settings from `local.keyhole.Keyhole`. Launch at login is tied to the bundle ID and must be enabled again. The list includes items from the old `keyhole` service. When you read a value or save a label, Keymole migrates the item to the new service, preserving its payload and creation time. Existing `kh_` reference keys and the old encryption format remain readable. New values use the Keymole encryption identifier.
 
 If the old CLI symlink exists, the installer also points `keyhole` to the new executable so existing prompts keep working. Because the app name and signature have changed, macOS may ask you to allow access to old items again. You may need to set up launch at login again in the new app.
 

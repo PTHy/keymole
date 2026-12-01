@@ -6,13 +6,13 @@ enum GuideStep: Int, CaseIterable {
 
     var message: String {
         switch self {
-        case .input: return L("API 키를 입력하거나\n‘예시 넣기’를 눌러 시작하세요.", "Enter an API key, or click\n‘Use example’ to get started.")
-        case .save: return L("입력창 오른쪽 저장 버튼을 누르세요.\n키는 이 Mac의 키체인에 보관됩니다.", "Click the save button on the right.\nThe key is kept in this Mac’s Keychain.")
-        case .label: return L("필요하면 아래에 이름표를 적고\nEnter를 누르거나 다른 곳을 눌러 저장하세요.", "Add a label below if you like,\nthen press Enter or click elsewhere to save.")
-        case .prompt: return L("오른쪽 프롬프트 버튼을 눌러\nAI에게 보낼 내용을 복사하세요.", "Click the prompt button on the right\nto copy what you’ll send to the AI.")
-        case .paste: return L("AI 채팅에 붙여 넣고\n이 키로 할 작업을 요청하세요.", "Paste it into your AI chat and\nask for the task that needs this key.")
-        case .approval: return L("키를 사용할 때 승인 창이 뜨면,\n요청한 키·작업인지 확인한 뒤 인증하세요.", "When an approval prompt appears, check\nthe key and task before you authenticate.")
-        case .reopen: return L("다시 사용할 때는 메뉴 막대의\nKeymole 아이콘을 눌러 여세요.", "To use it again, click the Keymole\nicon in the menu bar.")
+        case .input: return L("API 키를 입력하거나\n‘예시 넣기’를 눌러 시작하세요.", "Enter an API key, or click\n‘Use example’ to get started.", "API キーを入力するか、\n「サンプルを入力」を押してください。", "输入 API 密钥，或点击\n“填入示例”开始。")
+        case .save: return L("입력창 오른쪽 저장 버튼을 누르세요.\n키는 이 Mac의 키체인에 보관됩니다.", "Click the save button on the right.\nThe key is kept in this Mac’s Keychain.", "入力欄の右の保存ボタンを押してください。\nキーはこの Mac のキーチェーンに保存されます。", "点击输入框右侧的保存按钮。\n密钥将保存在此 Mac 的钥匙串中。")
+        case .label: return L("필요하면 아래에 이름표를 적고\nEnter를 누르거나 다른 곳을 눌러 저장하세요.", "Add a label below if you like,\nthen press Enter or click elsewhere to save.", "必要なら下にラベルを入力し、\nEnter または別の場所をクリックして保存します。", "可在下方填写标签，\n按 Enter 或点击其他位置保存。")
+        case .prompt: return L("오른쪽 프롬프트 버튼을 눌러\nAI에게 보낼 내용을 복사하세요.", "Click the prompt button on the right\nto copy what you’ll send to the AI.", "右のプロンプトボタンを押して、\nAI に送る内容をコピーしてください。", "点击右侧的提示词按钮，\n复制要发送给 AI 的内容。")
+        case .paste: return L("AI 채팅에 붙여 넣고\n이 키로 할 작업을 요청하세요.", "Paste it into your AI chat and\nask for the task that needs this key.", "AI チャットに貼り付けて、\nこのキーを使う作業を依頼してください。", "粘贴到 AI 聊天中，\n说明需要使用此密钥的任务。")
+        case .approval: return L("키를 사용할 때 승인 창이 뜨면,\n요청한 키·작업인지 확인한 뒤 인증하세요.", "When an approval prompt appears, check\nthe key and task before you authenticate.", "認証画面が表示されたらキーと作業を確認し、\n認証してください。", "出现认证提示时，请先确认\n密钥和操作，再进行认证。")
+        case .reopen: return L("다시 사용할 때는 메뉴 막대의\nKeymole 아이콘을 눌러 여세요.", "To use it again, click the Keymole\nicon in the menu bar.", "次回はメニューバーの\nKeymole アイコンを押して開きます。", "下次使用时，点击菜单栏中的\nKeymole 图标即可打开。")
         }
     }
 }
@@ -40,10 +40,10 @@ struct OnboardingCoach: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(L("사용 예시", "Example") + " · \(step.rawValue + 1) / \(GuideStep.allCases.count)")
+                Text(L("사용 예시", "Example", "使用例", "使用示例") + " · \(step.rawValue + 1) / \(GuideStep.allCases.count)")
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button(L("건너뛰기", "Skip"), action: skip)
+                Button(L("건너뛰기", "Skip", "スキップ", "跳过"), action: skip)
                     .foregroundStyle(.secondary)
                     .buttonStyle(.plain)
                     .pointingHandCursor()
@@ -59,7 +59,7 @@ struct OnboardingCoach: View {
                 .transition(.opacity)
 
             HStack {
-                Button(L("이전", "Back"), action: previous)
+                Button(L("이전", "Back", "戻る", "返回"), action: previous)
                     .buttonStyle(.plain)
                     .pointingHandCursor()
                     .disabled(step == .input)

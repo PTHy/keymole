@@ -7,7 +7,7 @@
     <key>CFBundleExecutable</key>
     <string>Keymole</string>
     <key>CFBundleIdentifier</key>
-    <string>local.keymole.Keymole</string>
+    <string>com.eoadal.keymole</string>
     <key>CFBundleName</key>
     <string>Keymole</string>
     <key>CFBundleDisplayName</key>

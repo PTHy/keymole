@@ -16,6 +16,7 @@ The assets are the secret values you save. The attacker is an agent that can run
 | Modifying the Keymole binary or injecting a library | The Secure Enclave enforces authentication even if the code is modified. The Hardened Runtime blocks library injection. |
 | Running `run` or `apply` without approval | If any secret involved is protected, Keymole requires authentication before using its value. Denying the request stops the operation. |
 | Reading a value from command output | `run` masks exact values in stdout and stderr. Using a secret with `--no-masking` requires authentication regardless of its Approval setting. If the secret was saved with Approval off, an agent can use `apply` to write the value into a file and read it back without approval. |
+| Leaving values in an AI conversation | `handoff` receives values through a secure input dialog instead of arguments and prints only reference keys and instructions. |
 | Intercepting keystrokes during entry | Keymole enables secure input while the secret input field has focus. |
 
 ## What Keymole cannot prevent
@@ -26,6 +27,7 @@ The assets are the secret values you save. The attacker is an agent that can run
 - **Misleading requests from a replacement Keymole binary.** The requesting program supplies the text in the approval dialog. If a program running under your account replaces the installed binary and gains access through the Keychain access dialog, it can ask for approval with a harmless-looking description. Deny unexpected Keychain access requests if you did not reinstall Keymole yourself.
 - **Changes to the Approval setting.** Turning Approval off in the app requires authentication, but a program under the same account can change the user preference directly. Existing secrets keep their original protection. The main panel shows a warning while Approval is off.
 - **Listing or revoking reference keys.** `keymole list` and `security dump-keychain` can reveal reference keys and labels, and `keymole revoke` works without approval. These operations do not reveal secret values. Keep sensitive information out of labels.
+- **Who opened a `handoff` dialog.** Any program under the same account can open it. The dialog only stores a value and prints a reference key, but do not enter anything if you did not request it.
 - **Secrets saved with Approval off.** Keymole stores the value directly in the login keychain. Only Keychain access controls protect it.
 
 ## What expiration means

@@ -78,7 +78,7 @@ final class SecretInputView: NSView {
     override func isAccessibilityEnabled() -> Bool { isEnabled }
     override func accessibilityRole() -> NSAccessibility.Role? { isEnabled ? .textField : .staticText }
     override func accessibilitySubrole() -> NSAccessibility.Subrole? { isEnabled && !isRevealed ? .secureTextField : nil }
-    override func accessibilityLabel() -> String? { isEnabled ? L("시크릿 값", "Secret value") : placeholder }
+    override func accessibilityLabel() -> String? { isEnabled ? L("시크릿 값", "Secret value", "シークレットの値", "密钥值") : placeholder }
     override func accessibilityValue() -> Any? { displayedText }
     override var isFlipped: Bool { true }
     override func resetCursorRects() {

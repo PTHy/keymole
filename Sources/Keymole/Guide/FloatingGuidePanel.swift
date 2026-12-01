@@ -43,7 +43,7 @@ final class FloatingGuidePanel {
     init(model: RefViewModel) {
         self.model = model
         window = GuidePanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: true)
-        window.title = L("Keymole 사용법", "Keymole Guide")
+        window.title = L("Keymole 사용법", "Keymole Guide", "Keymole の使い方", "Keymole 使用指南")
         window.level = .popUpMenu
         window.isFloatingPanel = true
         window.isOpaque = false

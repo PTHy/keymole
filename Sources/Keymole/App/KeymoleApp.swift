@@ -3,7 +3,7 @@ import Combine
 import SwiftUI
 import os
 
-let diagLog = Logger(subsystem: "local.keymole.Keymole", category: "diag")
+let diagLog = Logger(subsystem: "com.eoadal.keymole", category: "diag")
 
 final class KeyPanel: NSPanel {
     override var canBecomeKey: Bool { true }

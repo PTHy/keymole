@@ -23,6 +23,8 @@ if [ -L "$BIN_DIR/keyhole" ]; then
     ln -sf "$DEST/Keymole.app/Contents/MacOS/Keymole" "$BIN_DIR/keyhole"
 fi
 
+"$DEST/Keymole.app/Contents/MacOS/Keymole" install-skill || echo "LLM 스킬은 설치하지 않았습니다. 앱 설정의 \"LLM 연동\"에서 다시 시도할 수 있습니다."
+
 echo "설치 완료: $DEST/Keymole.app"
 echo "CLI: $BIN_DIR/keymole"
 case ":$PATH:" in

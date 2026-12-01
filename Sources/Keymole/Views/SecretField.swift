@@ -26,14 +26,14 @@ struct SecretField: View {
             Group {
                 if saved {
                     Text(isDemo
-                         ? (hasCopiedPrompt ? L("프롬프트 복사 예시", "Prompt copy example") : L("저장 완료 예시", "Save example"))
-                         : (hasCopiedPrompt ? L("프롬프트를 복사했습니다", "Prompt copied") : L("저장되었습니다", "Saved")))
+                         ? (hasCopiedPrompt ? L("프롬프트 복사 예시", "Prompt copy example", "プロンプトコピーのサンプル", "提示词复制示例") : L("저장 완료 예시", "Save example", "保存のサンプル", "保存示例"))
+                         : (hasCopiedPrompt ? L("프롬프트를 복사했습니다", "Prompt copied", "プロンプトをコピーしました", "提示词已复制") : L("저장되었습니다", "Saved", "保存済み", "已保存")))
                         .font(.system(size: 12))
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
                     SecretInput(
-                        placeholder: L("시크릿 값", "Secret value"), text: $text,
+                        placeholder: L("시크릿 값", "Secret value", "シークレットの値", "密钥值"), text: $text,
                         focusToken: focusToken, isRevealed: isRevealed,
                         isFocused: $focused, onSubmit: onSubmit
                     )
@@ -55,8 +55,8 @@ struct SecretField: View {
                     }
                     .buttonStyle(.plain)
                     .pointingHandCursor()
-                    .help(isRevealed ? L("값 숨기기", "Hide value") : L("값 표시", "Show value"))
-                    .accessibilityLabel(isRevealed ? L("시크릿 값 숨기기", "Hide secret value") : L("시크릿 값 표시", "Show secret value"))
+                    .help(isRevealed ? L("값 숨기기", "Hide value", "値を隠す", "隐藏值") : L("값 표시", "Show value", "値を表示", "显示值"))
+                    .accessibilityLabel(isRevealed ? L("시크릿 값 숨기기", "Hide secret value", "シークレットの値を隠す", "隐藏密钥值") : L("시크릿 값 표시", "Show secret value", "シークレットの値を表示", "显示密钥值"))
                 }
                 Button(action: onSubmit) {
                     ZStack {
@@ -83,8 +83,8 @@ struct SecretField: View {
                             .allowsHitTesting(false)
                     }
                 }
-                .help(saved ? L("프롬프트 복사", "Copy prompt") : L("시크릿 저장", "Save secret"))
-                .accessibilityLabel(saved ? L("프롬프트 복사", "Copy prompt") : L("시크릿 저장", "Save secret"))
+                .help(saved ? L("프롬프트 복사", "Copy prompt", "プロンプトをコピー", "复制提示词") : L("시크릿 저장", "Save secret", "シークレットを保存", "保存密钥"))
+                .accessibilityLabel(saved ? L("프롬프트 복사", "Copy prompt", "プロンプトをコピー", "复制提示词") : L("시크릿 저장", "Save secret", "シークレットを保存", "保存密钥"))
             }
             .padding(.trailing, 6)
             .opacity(showsActions ? 1 : 0)

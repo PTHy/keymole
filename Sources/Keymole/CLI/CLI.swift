@@ -8,22 +8,73 @@ import LocalAuthentication
 private func environmentPointer() -> UnsafeMutablePointer<UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?>
 
 enum CLI {
-    static let commands: Set<String> = ["run", "apply", "new", "list", "revoke", "doctor", "version", "help", "--help", "-h"]
+    static let commands: Set<String> = ["run", "apply", "new", "handoff", "install-skill", "list", "revoke", "doctor", "version", "help", "--help", "-h"]
 
-    static let usage = """
-    usage:
-      keymole run [--no-masking] [--env-file FILE ...] [--] COMMAND [ARG ...]
-          Replaces km_ (and legacy kh_) reference keys in arguments, environment variables,
-          and env files with their real values, then runs COMMAND.
-          Real values are concealed in its stdout and stderr unless --no-masking is set.
-      keymole apply FILE [FILE ...]
-          Permanently replaces km_ (and legacy kh_) reference keys inside the files with their real values.
-      keymole new [LABEL]        (value is read from stdin, prints the reference key)
-      keymole list [--json]      (reference keys that have not expired)
-      keymole revoke TOKEN
-      keymole doctor             (checks this Mac and the installation)
-      keymole version
-    """
+    static var usage: String {
+        L(
+        """
+        사용법:
+              keymole run [--no-masking] [--env-file FILE ...] [--] COMMAND [ARG ...]
+                  인자·환경 변수·env 파일의 km_ 및 기존 kh_ 참조 키를 실제 값으로 바꿔 COMMAND를 실행합니다.
+                  --no-masking을 지정하지 않으면 표준 출력과 오류의 실제 값을 가립니다.
+              keymole apply FILE [FILE ...]
+                  파일의 km_ 및 기존 kh_ 참조 키를 실제 값으로 대치합니다. 파일에 실제 값이 저장됩니다.
+              keymole new [LABEL]        (표준 입력에서 값을 읽고 참조 키 출력)
+              keymole handoff [LABEL]    (보안 입력 창으로 값을 받아 LLM용 프롬프트 출력)
+              keymole install-skill      (Claude Code·Codex용 keymole 스킬 설치)
+              keymole list [--json]      (만료되지 않은 참조 키 목록)
+              keymole revoke TOKEN
+              keymole doctor             (Mac 환경과 설치 상태 확인)
+              keymole version
+        """,
+        """
+        usage:
+              keymole run [--no-masking] [--env-file FILE ...] [--] COMMAND [ARG ...]
+                  Replaces km_ (and legacy kh_) reference keys in arguments, environment variables,
+                  and env files with their real values, then runs COMMAND.
+                  Real values are concealed in its stdout and stderr unless --no-masking is set.
+              keymole apply FILE [FILE ...]
+                  Permanently replaces km_ (and legacy kh_) reference keys inside the files with their real values.
+              keymole new [LABEL]        (value is read from stdin, prints the reference key)
+              keymole handoff [LABEL]    (asks for the value in a secure window, prints the LLM prompt)
+              keymole install-skill      (installs the keymole skill for Claude Code and Codex)
+              keymole list [--json]      (reference keys that have not expired)
+              keymole revoke TOKEN
+              keymole doctor             (checks this Mac and the installation)
+              keymole version
+        """,
+        """
+        使い方:
+              keymole run [--no-masking] [--env-file FILE ...] [--] COMMAND [ARG ...]
+                  引数・環境変数・env ファイルの km_ と旧 kh_ 参照キーを実際の値に置換して COMMAND を実行します。
+                  --no-masking を指定しない限り、標準出力と標準エラーの実際の値を隠します。
+              keymole apply FILE [FILE ...]
+                  ファイル内の km_ と旧 kh_ 参照キーを実際の値に置換します。ファイルに実際の値が保存されます。
+              keymole new [LABEL]        (標準入力から値を読み取り、参照キーを出力)
+              keymole handoff [LABEL]    (安全な入力画面で値を受け取り、LLM 用プロンプトを出力)
+              keymole install-skill      (Claude Code・Codex 用 keymole スキルをインストール)
+              keymole list [--json]      (有効期限内の参照キーを表示)
+              keymole revoke TOKEN
+              keymole doctor             (Mac の環境とインストール状況を確認)
+              keymole version
+        """,
+        """
+        用法：
+              keymole run [--no-masking] [--env-file FILE ...] [--] COMMAND [ARG ...]
+                  将参数、环境变量及 env 文件中的 km_ 和旧版 kh_ 引用密钥替换为实际值后运行 COMMAND。
+                  除非指定 --no-masking，否则会遮蔽标准输出和标准错误中的实际值。
+              keymole apply FILE [FILE ...]
+                  将文件中的 km_ 和旧版 kh_ 引用密钥替换为实际值。实际值将写入文件。
+              keymole new [LABEL]        (从标准输入读取值，输出引用密钥)
+              keymole handoff [LABEL]    (通过安全窗口接收值，输出 LLM 提示词)
+              keymole install-skill      (安装 Claude Code 和 Codex 的 keymole 技能)
+              keymole list [--json]      (列出尚未过期的引用密钥)
+              keymole revoke TOKEN
+              keymole doctor             (检查 Mac 环境和安装状态)
+              keymole version
+        """
+        )
+    }
 
     static func main(_ args: [String]) -> Never {
         do {
@@ -41,11 +92,16 @@ enum CLI {
                     lifetime: Preferences.lifetime
                 )
                 print(ref.token)
+            case "handoff" where args.count <= 2:
+                try handoff(label: args.count == 2 ? args[1] : "")
+            case "install-skill" where args.count == 1:
+                try LLMIntegration.install()
+                print(L("스킬을 설치했습니다: ", "Installed the skill: ", "スキルをインストールしました: ", "技能已安装：") + LLMIntegration.skillDirectory.path)
             case "list" where args.count == 1:
                 let now = Date()
                 for ref in try RefStore.list(now: now) {
                     let minutes = Int(ref.expiresAt.timeIntervalSince(now) / 60)
-                    print("\(ref.token)\t\(ref.label)\t\(minutes / 60)h\(minutes % 60)m left")
+                    print("\(ref.token)\t\(ref.label)\t" + L("\(minutes / 60)시간 \(minutes % 60)분 남음", "\(minutes / 60)h\(minutes % 60)m left", "残り \(minutes / 60) 時間 \(minutes % 60) 分", "剩余 \(minutes / 60) 小时 \(minutes % 60) 分钟"))
                 }
             case "list" where args.count == 2 && args[1] == "--json":
                 try listJSON()
@@ -53,7 +109,7 @@ enum CLI {
                 try apply(Array(args.dropFirst()))
             case "revoke" where args.count == 2:
                 guard try RefStore.delete(token: args[1]) else {
-                    fail("keymole: " + L("등록되지 않은 참조 키입니다: ", "unknown reference key: ") + args[1])
+                    fail("keymole: " + L("등록되지 않은 참조 키입니다: ", "unknown reference key: ", "未登録の参照キー: ", "未知引用密钥：") + args[1])
                 }
             case "doctor" where args.count == 1:
                 doctor()
@@ -199,7 +255,7 @@ enum CLI {
             let original = try String(contentsOf: url, encoding: .utf8)
             let count = RefStore.tokenCount(in: original)
             if count == 0 {
-                print("\(path): " + L("참조 키 없음", "no reference keys"))
+                print("\(path): " + L("참조 키 없음", "no reference keys", "参照キーなし", "没有引用密钥"))
                 continue
             }
             sources.append((url, original, count))
@@ -215,7 +271,7 @@ enum CLI {
             FileReplacement.Item(url: source.url, original: source.text, replacement: RefStore.substitute(in: source.text, values: values))
         })
         for source in sources {
-            print("\(source.url.path): " + L("참조 키 \(source.count)개를 실제 값으로 대치함", "replaced \(source.count) reference key(s) with real values"))
+            print("\(source.url.path): " + L("참조 키 \(source.count)개를 실제 값으로 대치함", "replaced \(source.count) reference key(s) with real values", "\(source.count) 個の参照キーを実際の値に置換しました", "已将 \(source.count) 个引用密钥替换为实际值"))
         }
     }
 
@@ -223,7 +279,7 @@ enum CLI {
         var action = "keymole run \(Approval.describe(command))"
         if !envFiles.isEmpty {
             let paths = envFiles.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath().path }
-            action += "\n" + L("env 파일: ", "Env files: ") + Approval.describe(paths)
+            action += "\n" + L("env 파일: ", "Env files: ", "env ファイル: ", "env 文件：") + Approval.describe(paths)
         }
         return action
     }
@@ -237,16 +293,35 @@ enum CLI {
         print(String(decoding: data, as: UTF8.self))
     }
 
+    private static func handoff(label: String) throws {
+        let value = MainActor.assumeIsolated { HandoffDialog.ask(label: label) }
+        guard let value else { fail("keymole: " + L("입력을 취소했습니다. 저장하지 않았습니다.", "Input cancelled. Nothing was saved.", "入力をキャンセルしました。保存していません。", "已取消输入，未保存任何内容。")) }
+        guard !value.isEmpty else { fail("keymole: " + L("값이 비어 있어 저장하지 않았습니다.", "The value was empty. Nothing was saved.", "値が空です。保存していません。", "输入值为空，未保存任何内容。")) }
+        let ref = try RefStore.create(
+            value: value,
+            label: label,
+            guarded: Preferences.guardSecrets,
+            lifetime: Preferences.lifetime
+        )
+        let command = MainActor.assumeIsolated { RefViewModel.cliCommand() }
+        print(RefStore.prompt(for: ref, command: command))
+    }
+
     private static func doctor() {
         var error: NSError?
         let canAuthenticate = LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
-        print("version: \(Preferences.version)")
-        print("secure enclave: \(SecureEnclave.isAvailable ? "available" : "unavailable")")
-        print("device authentication: \(canAuthenticate ? "available" : "unavailable")")
-        print("second approval for new secrets: \(Preferences.guardSecrets ? "on" : "off")")
-        print("reference key lifetime: \(Int(Preferences.lifetime / 3600))h")
-        print("cli link: \(Preferences.isCLIInstalled ? "ok" : "missing") (\(Preferences.cliLink.path))")
-        print("active reference keys: \((try? RefStore.list().count) ?? 0)")
+        print(L("버전", "version", "バージョン", "版本") + ": \(Preferences.version)")
+        let available = L("사용 가능", "available", "利用可能", "可用")
+        let unavailable = L("사용 불가", "unavailable", "利用不可", "不可用")
+        let ok = L("정상", "ok", "正常", "正常")
+        let missing = L("없음", "missing", "未設定", "缺失")
+        print(L("Secure Enclave", "secure enclave", "Secure Enclave", "Secure Enclave") + ": \(SecureEnclave.isAvailable ? available : unavailable)")
+        print(L("기기 인증", "device authentication", "デバイス認証", "设备认证") + ": \(canAuthenticate ? available : unavailable)")
+        print(L("새 시크릿의 2차 승인", "second approval for new secrets", "新しいシークレットの追加認証", "新密钥的二次认证") + ": " + (Preferences.guardSecrets ? L("켜짐", "on", "オン", "开启") : L("꺼짐", "off", "オフ", "关闭")))
+        print(L("참조 키 유효 시간", "reference key lifetime", "参照キーの有効期間", "引用密钥有效期") + ": " + L("\(Int(Preferences.lifetime / 3600))시간", "\(Int(Preferences.lifetime / 3600))h", "\(Int(Preferences.lifetime / 3600)) 時間", "\(Int(Preferences.lifetime / 3600)) 小时"))
+        print(L("CLI 연결", "cli link", "CLI リンク", "CLI 链接") + ": \(Preferences.isCLIInstalled ? ok : missing) (\(Preferences.cliLink.path))")
+        print(L("LLM 스킬", "llm skill", "LLM スキル", "LLM 技能") + ": \(LLMIntegration.isInstalled ? ok : missing) (\(LLMIntegration.skillDirectory.path))")
+        print(L("유효한 참조 키", "active reference keys", "有効な参照キー", "有效引用密钥") + ": \((try? RefStore.list().count) ?? 0)")
     }
 
     private static func approve(guarded: [SecretRef], all: [SecretRef], action: String, masked: Bool = true) throws -> LAContext? {

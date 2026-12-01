@@ -12,6 +12,7 @@ final class RefViewModel: ObservableObject {
     @Published var launchAtLogin = SMAppService.mainApp.status == .enabled
     @Published var guardSecrets = Preferences.guardSecrets
     @Published var cliInstalled = Preferences.isCLIInstalled
+    @Published var llmInstalled = LLMIntegration.isInstalled
     @Published private(set) var isApproving = false
     @Published var secret = ""
     @Published var label = "" {
@@ -52,6 +53,7 @@ final class RefViewModel: ObservableObject {
         settingsOpen = false
         guardSecrets = Preferences.guardSecrets
         cliInstalled = Preferences.isCLIInstalled
+        llmInstalled = LLMIntegration.isInstalled
         reload()
     }
 
@@ -70,8 +72,8 @@ final class RefViewModel: ObservableObject {
     }
 
     var guideNextTitle: String {
-        if guideStep == .input && secret.isEmpty && saved == nil { return L("예시 넣기", "Use example") }
-        return guideStep == .reopen ? L("시작하기", "Get started") : L("다음", "Next")
+        if guideStep == .input && secret.isEmpty && saved == nil { return L("예시 넣기", "Use example", "サンプルを入力", "填入示例") }
+        return guideStep == .reopen ? L("시작하기", "Get started", "使い始める", "开始使用") : L("다음", "Next", "次へ", "下一步")
     }
 
     var canAdvanceGuide: Bool { guideStep != nil }
@@ -94,7 +96,7 @@ final class RefViewModel: ObservableObject {
             previewGuideStep(.label)
         case .label:
             if saved?.label.isEmpty == true {
-                if label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { label = L("예시 API 키", "Example API key") }
+                if label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { label = L("예시 API 키", "Example API key", "サンプル API キー", "示例 API 密钥") }
                 _ = saveLabel()
             }
             guideStep = .prompt
@@ -126,8 +128,8 @@ final class RefViewModel: ObservableObject {
         case .label:
             saved = guideReference()
         default:
-            saved = guideReference(label: L("예시 API 키", "Example API key"))
-            label = L("예시 API 키", "Example API key")
+            saved = guideReference(label: L("예시 API 키", "Example API key", "サンプル API キー", "示例 API 密钥"))
+            label = L("예시 API 키", "Example API key", "サンプル API キー", "示例 API 密钥")
             hasCopiedPrompt = step.rawValue >= GuideStep.paste.rawValue
         }
         guideStep = step
@@ -168,7 +170,7 @@ final class RefViewModel: ObservableObject {
             self.saved = guideReference(label: name)
             label = name
             labelError = nil
-            announce(L("이름표 저장 동작 예시입니다", "Label save example"))
+            announce(L("이름표 저장 동작 예시입니다", "Label save example", "ラベル保存のサンプル", "标签保存示例"))
             if guideStep == .label { guideStep = .prompt }
             return true
         }
@@ -178,7 +180,7 @@ final class RefViewModel: ObservableObject {
             label = updated.label
             refs = refs.map { $0.token == updated.token ? updated : $0 }
             labelError = nil
-            announce(L("이름표를 저장했습니다", "Label saved"))
+            announce(L("이름표를 저장했습니다", "Label saved", "ラベルを保存しました", "标签已保存"))
             return true
         } catch {
             labelError = error.localizedDescription
@@ -191,13 +193,13 @@ final class RefViewModel: ObservableObject {
         if guideStep == nil { copyText(RefStore.prompt(for: saved, command: Self.cliCommand())) }
         hasCopiedPrompt = true
         flashToken += 1
-        announce(guideStep == nil ? L("프롬프트를 복사했습니다", "Prompt copied") : L("프롬프트 복사 동작 예시입니다", "Prompt copy example"))
+        announce(guideStep == nil ? L("프롬프트를 복사했습니다", "Prompt copied", "プロンプトをコピーしました", "提示词已复制") : L("프롬프트 복사 동작 예시입니다", "Prompt copy example", "プロンプトコピーのサンプル", "提示词复制示例"))
         if guideStep == .prompt { guideStep = .paste }
     }
 
     func submit() {
         if primaryAction() {
-            announce(guideStep == nil ? L("시크릿을 저장했습니다. 프롬프트 아이콘을 눌러 복사할 수 있습니다", "Secret saved. Click the prompt icon to copy it") : L("저장 동작 예시입니다", "Save example"))
+            announce(guideStep == nil ? L("시크릿을 저장했습니다. 프롬프트 아이콘을 눌러 복사할 수 있습니다", "Secret saved. Click the prompt icon to copy it", "シークレットを保存しました。プロンプトアイコンでコピーできます", "密钥已保存。点击提示词图标即可复制") : L("저장 동작 예시입니다", "Save example", "保存のサンプル", "保存示例"))
         }
     }
 
@@ -246,7 +248,7 @@ final class RefViewModel: ObservableObject {
     @discardableResult
     func copy(_ ref: SecretRef) -> Bool {
         copyText(RefStore.prompt(for: ref, command: Self.cliCommand()))
-        announce(L("\(ref.displayName) 프롬프트를 복사했습니다", "Copied prompt for \(ref.displayName)"))
+        announce(L("\(ref.displayName) 프롬프트를 복사했습니다", "Copied prompt for \(ref.displayName)", "\(ref.displayName) のプロンプトをコピーしました", "已复制 \(ref.displayName) 的提示词"))
         return true
     }
 
@@ -296,7 +298,7 @@ final class RefViewModel: ObservableObject {
             }
             do {
                 let context = LAContext()
-                context.localizedReason = L("\(Approval.describe([ref.displayName])) 시크릿 값을 표시합니다.", "Show the secret value for \(Approval.describe([ref.displayName])).")
+                context.localizedReason = L("\(Approval.describe([ref.displayName])) 시크릿 값을 표시합니다.", "Show the secret value for \(Approval.describe([ref.displayName])).", "\(Approval.describe([ref.displayName])) のシークレットを表示します。", "显示 \(Approval.describe([ref.displayName])) 的密钥值。")
                 let value = try await Task.detached(priority: .userInitiated) {
                     try RefStore.resolve(token: ref.token, context: context)
                 }.value
@@ -324,7 +326,7 @@ final class RefViewModel: ObservableObject {
             return false
         }
         SecretClipboard.copy(revealedValue)
-        announce(L("시크릿 값을 복사했습니다", "Secret value copied"))
+        announce(L("시크릿 값을 복사했습니다", "Secret value copied", "シークレットをコピーしました", "密钥值已复制"))
         return true
     }
 
@@ -338,7 +340,7 @@ final class RefViewModel: ObservableObject {
                 label = updated.label
             }
             errorMessage = nil
-            announce(L("이름표를 바꿨습니다", "Label changed"))
+            announce(L("이름표를 바꿨습니다", "Label changed", "ラベルを変更しました", "标签已更改"))
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -362,7 +364,7 @@ final class RefViewModel: ObservableObject {
             return
         }
         isApproving = true
-        Approval.request(reason: L("새로 저장하는 시크릿의 2차 승인을 끕니다.", "Turn off approval for newly saved secrets.")) { [weak self] error in
+        Approval.request(reason: L("새로 저장하는 시크릿의 2차 승인을 끕니다.", "Turn off approval for newly saved secrets.", "新しく保存するシークレットの追加認証を無効にします。", "关闭新保存密钥的二次认证。")) { [weak self] error in
             let message = error?.localizedDescription
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
@@ -393,6 +395,16 @@ final class RefViewModel: ObservableObject {
             errorMessage = error.localizedDescription
         }
         cliInstalled = Preferences.isCLIInstalled
+    }
+
+    func installLLMIntegration() {
+        do {
+            try LLMIntegration.install()
+            errorMessage = nil
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        llmInstalled = LLMIntegration.isInstalled
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
