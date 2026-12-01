@@ -36,7 +36,7 @@
 <nav aria-label="Navigation"><a href="#workflow">How it works</a><a href="https://github.com/PTHy/keymole">GitHub</a><a class="locale" lang="ko" hreflang="ko" href="./ko/">한국어</a></nav></header>
 <main id="main" class="wrap">
 <section class="hero"><div><h1>Keep API keys out of chat.</h1><p class="intro">Store the key on your Mac. Give AI the copied prompt. AI writes the reference into a file; after approval, <code>keymole apply</code> fills in the real value.</p><a class="button" href="#install">Install from source<span aria-hidden="true"> ↓</span></a>
-<p class="meta">macOS 14+ <span>·</span> Menu bar app + CLI</p></div>
+<p class="meta">macOS 14+ <span>·</span> Menu bar app + CLI</p><div class="motion-control"><button id="motion-toggle" type="button" hidden>Pause motion</button></div></div>
 <div class="print"><div class="spec"><b>Keymole</b><span>macOS</span></div><img class="mole" src="./assets/keymole.webp" width="384" height="384" alt=""><div class="ticket">
   <div><small>File</small><code>.env</code></div><span aria-hidden="true">→</span>
   <div><small>Reference</small><code>km_…</code></div><span aria-hidden="true">→</span>
@@ -52,7 +52,7 @@
       <li><h3>AI writes the reference into a file</h3></li>
       <li><h3>Approve, and <code>apply</code> fills in the real value</h3></li>
     </ol>
-    <p>For passing the value to a command instead of a file: <code>keymole run</code>.</p>
+    <p>To pass the value to a command, use <code>keymole run</code>.</p>
   </div>
 </section>
 <section class="section example">

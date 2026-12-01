@@ -131,3 +131,7 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; }
 @media (prefers-reduced-motion: reduce) {
   .motion-ambient { display: none; }
 }
+
+.motion-control { display: flex; align-items: flex-start; min-height: 44px; margin-top: .6rem; }
+#motion-toggle { min-height: 44px; padding: .45rem .75rem; font-size: .85rem; background: transparent; color: var(--muted); border: 1px solid var(--line); }
+#motion-toggle:hover { color: var(--ink); border-color: var(--ink); }
