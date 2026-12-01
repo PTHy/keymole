@@ -9,6 +9,7 @@ const media=matchMedia('(prefers-reduced-motion: reduce)');
 const english=document.documentElement.lang==='en';
 const words=english?{pause:'Pause',play:'Play',replay:'Replay',done:'.env filled with the real value',auth:'Authenticating',wait:'Waiting for authentication'}:{pause:'일시정지',play:'재생',replay:'다시 보기',done:'.env에 실제 값 대치 완료',auth:'인증 확인 중',wait:'인증 대기 중'};
 let hovered=false,focused=false,complete=false;
+let explicitPlayback=false;
 let elapsed=0,last=0,paused=false,visible=true,raf=0,currentTarget='',currentLine=-1;
 function point(target){
  if(target===currentTarget)return;
@@ -44,17 +45,17 @@ function sync(){
  steps.forEach(button=>button.disabled=!moving);
  pause.textContent=complete?words.replay:paused?words.play:words.pause;
  pause.setAttribute('aria-pressed',String(paused));
- if(moving&&!paused&&!complete&&!hovered&&!focused&&visible&&!document.hidden)raf=requestAnimationFrame(tick);
+ if(moving&&!paused&&!complete&&(explicitPlayback||(!hovered&&!focused))&&visible&&!document.hidden)raf=requestAnimationFrame(tick);
 }
-pause.addEventListener('click',()=>{if(complete){elapsed=0;complete=false;paused=false;currentTarget='';currentLine=-1;scene.classList.remove('complete');scene.classList.add('restart-cut');render();requestAnimationFrame(()=>requestAnimationFrame(()=>scene.classList.remove('restart-cut')))}else paused=!paused;sync()});
+pause.addEventListener('click',()=>{if(complete){elapsed=0;complete=false;paused=false;currentTarget='';currentLine=-1;scene.classList.remove('complete');scene.classList.add('restart-cut');render();requestAnimationFrame(()=>requestAnimationFrame(()=>scene.classList.remove('restart-cut')))}else paused=!paused;explicitPlayback=!paused;sync()});
 const demo=document.querySelector('.demo');
-demo.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovered=true;sync()}});
+demo.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovered=true;explicitPlayback=false;sync()}});
 demo.addEventListener('pointerleave',()=>{hovered=false;sync()});
-demo.addEventListener('focusin',()=>{focused=true;sync()});
+demo.addEventListener('focusin',event=>{if(!demo.contains(event.relatedTarget)){focused=true;explicitPlayback=false;sync()}});
 demo.addEventListener('focusout',event=>{if(!demo.contains(event.relatedTarget)){focused=false;sync()}});
-steps.forEach(button=>button.addEventListener('click',()=>{complete=false;scene.classList.remove('complete');elapsed=[0,3500,9700][Number(button.dataset.go)];paused=true;currentTarget='';currentLine=-1;render();sync()}));
+steps.forEach(button=>button.addEventListener('click',()=>{complete=false;scene.classList.remove('complete');elapsed=[0,3500,9700][Number(button.dataset.go)];paused=true;explicitPlayback=false;currentTarget='';currentLine=-1;render();sync()}));
 document.addEventListener('visibilitychange',sync);
-media.addEventListener('change',()=>{elapsed=0;complete=false;currentLine=-1;sync();render()});
+media.addEventListener('change',()=>{elapsed=0;complete=false;explicitPlayback=false;scene.classList.remove('complete');currentLine=-1;sync();render()});
 window.addEventListener('resize',()=>{currentTarget='';currentLine=-1;render()});
 new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;sync()},{threshold:.1}).observe(scene);
 const reveal=new IntersectionObserver(entries=>entries.forEach(entry=>{
