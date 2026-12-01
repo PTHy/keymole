@@ -1,96 +1,49 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Store the key on your Mac. Give AI the copied prompt. AI writes the reference into a file; after approval, keymole apply fills in the real value.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Keymole: Keep API keys out of chat.">
-  <meta property="og:description" content="Store the key on your Mac. Give AI the copied prompt. AI writes the reference into a file; after approval, keymole apply fills in the real value.">
-  <meta property="og:url" content="https://pthy.github.io/keymole/">
-  <meta property="og:locale" content="en_US">
-  <meta property="og:locale:alternate" content="ko_KR">
-  <meta property="og:image" content="https://pthy.github.io/keymole/assets/share-en.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Keymole workflow from a reference in .env to approval and file replacement.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Keymole: Keep API keys out of chat.">
-  <meta name="twitter:description" content="Store the key on your Mac. Give AI the copied prompt. AI writes the reference into a file; after approval, keymole apply fills in the real value.">
-  <meta name="twitter:image" content="https://pthy.github.io/keymole/assets/share-en.png">
-  <meta name="twitter:image:alt" content="Keymole workflow from a reference in .env to approval and file replacement.">
-  <link rel="canonical" href="https://pthy.github.io/keymole/">
-  <link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/">
-  <link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/">
-  <link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
-  <title>Keymole: Keep API keys out of chat.</title>
-  <link rel="icon" href="./assets/keymole.webp">
-  <link rel="stylesheet" href="./style.css">
-  <script defer src="./config.js"></script>
-  <script defer src="./signup.js"></script>
-  <script defer src="./motion.js"></script>
-</head>
-<body id="top">
-<a class="skip" href="#main">Skip to content</a>
-<header class="wrap"><a class="brand" href="#top"><img src="./assets/keymole.webp" alt="" width="38" height="38">Keymole</a>
-<nav aria-label="Navigation"><a href="#workflow">How it works</a><a href="https://github.com/PTHy/keymole">GitHub</a><a class="locale" lang="ko" hreflang="ko" href="./ko/">한국어</a></nav></header>
-<main id="main" class="wrap">
-<section class="hero"><div><h1>Keep API keys out of chat.</h1><p class="intro">Store the key on your Mac. Give AI the copied prompt. AI writes the reference into a file; after approval, <code>keymole apply</code> fills in the real value.</p><a class="button" href="#install">Install from source<span aria-hidden="true"> ↓</span></a>
-<p class="meta">macOS 14+ <span>·</span> Menu bar app + CLI</p><div class="motion-control"><button id="motion-toggle" type="button" hidden>Pause motion</button></div></div>
-<div class="print"><div class="spec"><b>Keymole</b><span>macOS</span></div><img class="mole" src="./assets/keymole.webp" width="384" height="384" alt=""><div class="ticket">
-  <div><small>File</small><code>.env</code></div><span aria-hidden="true">→</span>
-  <div><small>Reference</small><code>km_…</code></div><span aria-hidden="true">→</span>
-  <div><small>After approval</small><code>apply</code></div>
-</div></div></section>
-<section class="section workflow" id="workflow">
-  <div><h2>How it works</h2>
-    <div class="demo"><span class="film" aria-hidden="true"></span>Demo recording coming soon</div>
-  </div>
-  <div><ol>
-      <li><h3>Save the key on your Mac</h3></li>
-      <li><h3>Paste the copied prompt into AI chat</h3></li>
-      <li><h3>AI writes the reference into a file</h3></li>
-      <li><h3>Approve, and <code>apply</code> fills in the real value</h3></li>
-    </ol>
-    <p>To pass the value to a command, use <code>keymole run</code>.</p>
-  </div>
-</section>
-<section class="section example">
-  <div><h2>Inside the prompt</h2></div>
-  <div>
-    <details class="prompt-details">
-    <summary>Full copied prompt (example key)</summary>
-    <blockquote class="prompt" lang="en">Use the Keymole reference key km_ExampleReference000001 instead of the real secret (expires 2026-12-01 09:30 UTC).
-Write it into the file that needs the secret, confirm the file is git-ignored, then run `~/.local/bin/keymole apply &lt;file&gt;` to replace it with the real value.
-After replacement, do not open, print, or commit that file.
-The command may show a Touch ID or password prompt; wait for my approval. If the key expired or approval was denied, stop and tell me instead of retrying.
-Never ask me to paste the real secret value.
-Reply to me in English.</blockquote>
-    </details>
-    <h3>CLI output after approval</h3>
-    <pre class="cli-output"><code>/tmp/keymole-demo/.env: replaced 1 reference key(s) with real values</code></pre>
-  </div>
-</section>
-<section class="section security"><div><h2>Before you approve</h2><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.en.md">Read the threat model ↗</a></div>
-<div><p>Secrets saved with Approval on are encrypted with a Secure Enclave key and require local authentication to decrypt.</p><article><p>Plaintext written by <code>apply</code> stays in the file after the reference expires.</p></article><article><p>Default <code>run</code> masking only hides exact matches in output.</p></article><article><p>An approved command can still save, encode or send the value.</p></article></div></section>
-<section class="section" id="install"><h2>Install from source</h2><div>
-  <p>macOS 14+ · Swift 6.2 Command Line Tools</p>
-  <p><a href="https://github.com/PTHy/keymole/blob/main/README.en.md">Read the installation guide ↗</a></p>
-  <pre tabindex="0"><code id="commands">git clone https://github.com/PTHy/keymole.git
-cd keymole
-./scripts/install.sh</code></pre>
-  <button type="button" id="copy" hidden>Copy commands</button> <span id="copy-result" role="status"></span>
-  <p>Source build for this Mac. Notarized DMG and Homebrew releases are in preparation.</p>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="When AI needs an API key, paste it into Keymole, save, and approve. AI works with a reference key."><title>Keymole: Keep API keys out of chat.</title><link rel="icon" href="./assets/Keymole.png"><link rel="stylesheet" href="./style.css"><script src="./demo.js" defer></script><link rel="canonical" href="https://pthy.github.io/keymole/"><link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/"><link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/"><link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
+<meta property="og:type" content="website"><meta property="og:title" content="Keymole: Keep API keys out of chat."><meta property="og:description" content="When AI needs an API key, paste it into Keymole, save, and approve. AI works with a reference key."><meta property="og:url" content="https://pthy.github.io/keymole/"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:image" content="https://pthy.github.io/keymole/assets/share-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Keymole: Keep API keys out of chat."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Keymole: Keep API keys out of chat."><meta name="twitter:description" content="When AI needs an API key, paste it into Keymole, save, and approve. AI works with a reference key."><meta name="twitter:image" content="https://pthy.github.io/keymole/assets/share-en.png"></head>
+<body>
 
-</div></section>
-<section class="section updates"><h2>Release updates</h2><div>
-  <p>Release notifications: <strong>Watch → Custom → Releases</strong> on GitHub.</p>
-  <a href="https://github.com/PTHy/keymole">Watch Keymole on GitHub ↗</a>
-  <form id="signup" method="post" hidden>
-    <label for="email">Get release updates by email</label>
-    <div class="fields"><input id="email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required><button type="submit">Subscribe</button></div>
-  </form>
-</div></section>
-</main>
-<footer class="wrap"><b>Keymole</b><a href="https://github.com/PTHy/keymole">Open source ↗</a><a href="https://github.com/PTHy/keymole/blob/main/LICENSE">MIT License</a></footer>
+<a class="skip" href="#main">Skip to content</a>
+<header class="wrap"><a class="brand" href="#"><img src="./assets/Keymole.png" width="40" height="40" alt="">Keymole</a><nav aria-label="Main navigation"><a class="language" href="./ko/" lang="ko" hreflang="ko">한국어</a><a href="https://github.com/PTHy/keymole">GitHub ↗</a><a class="button small" href="#install">Install on Mac</a></nav></header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="headline">
+<div class="intro"><h1 id="headline">AI needs your API key?<br><span>Put it in Keymole.</span></h1><p>Paste, save, approve.<br>AI takes it from there with a reference key.<br><small>A macOS menu bar app + CLI</small></p></div>
+<figure class="demo" aria-label="Three-step Keymole handoff demo">
+<div class="menubar"><span>My Mac</span><img src="./assets/Keymole.png" width="24" height="24" alt="Keymole in the menu bar"></div><div class="scene ss-stage" data-step="0" data-panel="input">
+
+<div class="terminal ss-window"><div class="chrome"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span>my-app — zsh</span></div><div class="terminal-viewport"><div class="transcript">
+<div class="scrollback">✓ build completed · 12 modules</div>
+<div class="shell"><span>~/my-app</span> <span class="branch">git:(main)</span> ❯ agent</div>
+<div class="term-line shown" data-at="0"><span class="term-role">you ›</span> Finish the OpenAI setup.</div>
+<div class="term-line shown" data-at="0"><span class="term-role">agent ›</span> I need OPENAI_API_KEY.</div>
+<div class="term-line tool-call" data-at="400"><span class="term-role">tool · shell</span><code>keymole handoff "OpenAI API key"</code></div>
+<div class="term-line wait-handoff" data-at="700"><span class="spinner" aria-hidden="true">◐</span> Waiting for secure input<span class="block-caret" aria-hidden="true">▌</span></div>
+<div class="term-line handoff-output" data-at="4200"><span class="term-role">stdout · excerpt / reference received</span><code>Use the Keymole reference key <b>km_9pzvsCIcEWgdscHNJipWHS</b> instead of the real secret […]</code></div>
+
+<div class="term-line" data-at="6100"><span class="term-role">agent ›</span> Confirmed .env is gitignored<br><code>OPENAI_API_KEY=km_9pzvsCIcEWgdscHNJipWHS</code></div>
+<div class="term-line tool-call" data-at="6600"><span class="term-role">tool · shell</span><code>keymole apply .env</code></div>
+<div class="term-line wait-apply" data-at="6900"><span class="spinner" aria-hidden="true">◐</span> Waiting for approval<span class="block-caret" aria-hidden="true">▌</span></div>
+<div class="term-line apply-output" data-at="8800"><span class="term-role">stdout</span><code>/Users/demo/my-app/.env: replaced 1 reference key(s) with real values</code></div>
+<div class="term-line" data-at="9500"><span class="term-role">agent ›</span> Setup complete.<br>I won’t read the replaced file.</div>
+</div></div></div><div class="reference-result"><span>Keychain ✓</span><code>km_9pzvsCIcEWgdscHNJipWHS</code><span>→ AI</span></div>
+<div class="poster" aria-label="Three-step summary"><img src="./assets/Keymole.png" width="40" height="40" alt="Keymole"><ol><li><b>1 · Paste</b><span>Secure input: ••••••••</span></li><li><b>2 · Save</b><span>Value in Keychain · km_ reference for AI</span></li><li><b>3 · Approve</b><span>Touch ID or Mac password → fill .env</span></li></ol></div>
+<div class="frames">
+<article class="frame paste"><div class="dialog ss-card"><img src="./assets/Keymole.png" width="56" height="56" alt="Keymole mole app icon"><div class="dialog-title">Save a secret to Keymole</div><p>Enter the value for OpenAI API key.<br>The LLM receives only a reference key.</p><div class="secret"><span class="input-caret" aria-hidden="true"></span><span class="masked">••••••••••••••••</span><kbd>⌘ V</kbd></div><div class="dialog-actions"><span>Cancel</span><span class="save">Save</span></div></div><span class="annotation">Paste your key into Keymole</span></article>
+
+<article class="frame approve"><div class="dialog approval ss-card"><svg class="fingerprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg><div class="dialog-title">Approve with Touch ID</div><p>OpenAI API key<br><code>keymole apply .env</code></p><span class="approval-hint">Or use your Mac password</span><div class="done">.env filled with the real value</div></div><span class="annotation">Approve before it goes into the file</span></article>
+</div>
+<svg class="cursor" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g transform="translate(10 7)"><path d="m6.148 18.473 1.863-1.003 1.615-.839-2.568-4.816h4.332l-11.379-11.408v16.015l3.316-3.221z" fill="#fff"/><path d="m6.431 17 1.765-.941-2.775-5.202h3.604l-8.025-8.043v11.188l2.53-2.442z" fill="#000"/></g></svg>
+</div>
+<figcaption><span>Example with approval enabled</span><button id="pause" hidden type="button">Pause</button></figcaption>
+</figure>
+<div class="steps" aria-label="Choose a demo step"><button type="button" disabled data-go="0"><b>1</b><span>Paste<small>In Keymole’s secure input</small></span></button><button type="button" disabled data-go="1"><b>2</b><span>Save<small>Only the reference goes to chat</small></span></button><button type="button" disabled data-go="2"><b>3</b><span>Approve<small>Touch ID or Mac password</small></span></button></div>
+
+</section>
+<section class="safety wrap"><div><h2>Your key stays in Keychain.<br>AI gets a reference.</h2><p>Secrets are stored in macOS Keychain.</p><p><code>apply</code> replaces references in a file with real values. Keys saved with approval enabled require Touch ID or your Mac password at this step.</p></div><div class="route" aria-label="Real values in Keychain, reference keys for AI"><img src="./assets/Keymole.png" width="84" height="84" alt="Keymole"><div><div><span>My Mac · Keychain</span><strong>••••••••••••</strong></div><div><span>AI · reference key</span><code>km_9pzvsCIcEWgdscHNJipWHS</code></div></div></div></section>
+<section class="limits wrap"><h2>Three things to know</h2><ul><li>After <code>apply</code>, the file contains plaintext. Keep AI from reading it back or committing it.</li><li><code>run</code> masks exact values only. Encoded values can still appear.</li><li>An approved command can send values to files or the network. Check the command and paths before approving.</li></ul><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.en.md">Read the threat model ↗</a></section>
+<section class="install wrap" id="install"><div><h2>Install Keymole on your Mac</h2><p>Install from source · macOS 14 or later<br>Requires Swift 6.2 Command Line Tools</p></div><div><pre>git clone https://github.com/PTHy/keymole.git
+cd keymole
+./scripts/install.sh</pre><p>Install the skill under “LLM integration” in app settings.</p><p class="fallback">Without the skill, save a key in the app, then copy its prompt to AI.</p><a href="https://github.com/PTHy/keymole/blob/main/README.en.md">Setup and usage ↗</a></div></section>
+</main><footer class="wrap"><a class="brand" href="#"><img src="./assets/Keymole.png" width="32" height="32" alt="">Keymole</a><span>Open source for macOS · MIT</span><a href="https://github.com/PTHy/keymole">Repository ↗</a></footer>
 </body></html>

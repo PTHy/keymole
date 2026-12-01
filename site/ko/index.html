@@ -1,96 +1,49 @@
 <!doctype html>
 <html lang="ko">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="키는 Mac에 저장하고, 복사한 프롬프트만 AI에게. AI가 파일에 참조 키를 쓰면, 승인 후 keymole apply가 실제 값을 채웁니다.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Keymole: API 키는 채팅 밖에.">
-  <meta property="og:description" content="키는 Mac에 저장하고, 복사한 프롬프트만 AI에게. AI가 파일에 참조 키를 쓰면, 승인 후 keymole apply가 실제 값을 채웁니다.">
-  <meta property="og:url" content="https://pthy.github.io/keymole/ko/">
-  <meta property="og:locale" content="ko_KR">
-  <meta property="og:locale:alternate" content="en_US">
-  <meta property="og:image" content="https://pthy.github.io/keymole/assets/share-ko.png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Keymole이 .env 파일의 참조 키를 승인 후 실제 값으로 대치하는 흐름.">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Keymole: API 키는 채팅 밖에.">
-  <meta name="twitter:description" content="키는 Mac에 저장하고, 복사한 프롬프트만 AI에게. AI가 파일에 참조 키를 쓰면, 승인 후 keymole apply가 실제 값을 채웁니다.">
-  <meta name="twitter:image" content="https://pthy.github.io/keymole/assets/share-ko.png">
-  <meta name="twitter:image:alt" content="Keymole이 .env 파일의 참조 키를 승인 후 실제 값으로 대치하는 흐름.">
-  <link rel="canonical" href="https://pthy.github.io/keymole/ko/">
-  <link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/">
-  <link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/">
-  <link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
-  <title>Keymole: API 키는 채팅 밖에.</title>
-  <link rel="icon" href="../assets/keymole.webp">
-  <link rel="stylesheet" href="../style.css">
-  <script defer src="../config.js"></script>
-  <script defer src="../signup.js"></script>
-  <script defer src="../motion.js"></script>
-</head>
-<body id="top">
-<a class="skip" href="#main">본문으로 건너뛰기</a>
-<header class="wrap"><a class="brand" href="#top"><img src="../assets/keymole.webp" alt="" width="38" height="38">Keymole</a>
-<nav aria-label="탐색"><a href="#workflow">사용 흐름</a><a href="https://github.com/PTHy/keymole">GitHub</a><a class="locale" lang="en" hreflang="en" href="../">English</a></nav></header>
-<main id="main" class="wrap">
-<section class="hero"><div><h1>API 키는 채팅 밖에.</h1><p class="intro">키는 Mac에 저장하고, 복사한 프롬프트만 AI에게. AI가 파일에 참조 키를 쓰면, 승인 후 <code>keymole apply</code>가 실제 값을 채웁니다.</p><a class="button" href="#install">소스에서 빌드·설치<span aria-hidden="true"> ↓</span></a>
-<p class="meta">macOS 14+ <span>·</span> 메뉴 막대 앱 + CLI</p><div class="motion-control"><button id="motion-toggle" type="button" hidden>모션 일시정지</button></div></div>
-<div class="print"><div class="spec"><b>Keymole</b><span>macOS</span></div><img class="mole" src="../assets/keymole.webp" width="384" height="384" alt=""><div class="ticket">
-  <div><small>파일</small><code>.env</code></div><span aria-hidden="true">→</span>
-  <div><small>참조 키</small><code>km_…</code></div><span aria-hidden="true">→</span>
-  <div><small>승인 후 대치</small><code>apply</code></div>
-</div></div></section>
-<section class="section workflow" id="workflow">
-  <div><h2>사용 흐름</h2>
-    <div class="demo"><span class="film" aria-hidden="true"></span>데모 영상 준비 중</div>
-  </div>
-  <div><ol>
-      <li><h3>키를 Mac에 저장</h3></li>
-      <li><h3>복사한 프롬프트를 AI 채팅에 붙여 넣기</h3></li>
-      <li><h3>AI가 파일에 참조 키 작성</h3></li>
-      <li><h3>승인하면 <code>apply</code>가 실제 값으로 대치</h3></li>
-    </ol>
-    <p>파일 대신 명령에 값을 넘길 땐 <code>keymole run</code>.</p>
-  </div>
-</section>
-<section class="section example">
-  <div><h2>AI가 받는 프롬프트</h2></div>
-  <div>
-    <details class="prompt-details">
-    <summary>복사 프롬프트 전문 (예시 키)</summary>
-    <blockquote class="prompt" lang="en">Use the Keymole reference key km_ExampleReference000001 instead of the real secret (expires 2026-12-01 09:30 UTC).
-Write it into the file that needs the secret, confirm the file is git-ignored, then run `~/.local/bin/keymole apply &lt;file&gt;` to replace it with the real value.
-After replacement, do not open, print, or commit that file.
-The command may show a Touch ID or password prompt; wait for my approval. If the key expired or approval was denied, stop and tell me instead of retrying.
-Never ask me to paste the real secret value.
-Reply to me in Korean.</blockquote>
-    </details>
-    <h3>승인 후 CLI 출력</h3>
-    <pre class="cli-output"><code>/tmp/keymole-demo/.env: 참조 키 1개를 실제 값으로 대치함</code></pre>
-  </div>
-</section>
-<section class="section security"><div><h2>승인하기 전에</h2><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">위협 모델 읽기 ↗</a></div>
-<div><p>2차 승인을 켜고 저장한 값은 Secure Enclave 키로 암호화되며, 꺼낼 때 Mac 인증을 거칩니다.</p><article><p><code>apply</code>가 쓴 평문은 참조 키가 만료돼도 파일에 남습니다.</p></article><article><p><code>run</code>의 기본 출력 가리기는 원문과 정확히 일치할 때만 동작합니다.</p></article><article><p>승인한 명령이 값을 저장하거나 변형해 출력하거나 전송하는 것은 막지 않습니다.</p></article></div></section>
-<section class="section" id="install"><h2>소스에서 빌드·설치</h2><div>
-  <p>macOS 14+ · Swift 6.2 Command Line Tools</p>
-  <p><a href="https://github.com/PTHy/keymole/blob/main/README.md">설치 안내 읽기 ↗</a></p>
-  <pre tabindex="0"><code id="commands">git clone https://github.com/PTHy/keymole.git
-cd keymole
-./scripts/install.sh</code></pre>
-  <button type="button" id="copy" hidden>설치 명령 복사</button> <span id="copy-result" role="status"></span>
-  <p>현재 Mac용 소스 빌드. 공증 DMG·Homebrew는 준비 중입니다.</p>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="AI가 API 키를 요청하면, Keymole에 붙여 넣고 저장하고 승인하세요. 실제 값 대신 참조 키로 이어지는 작업."><title>Keymole — 키가 필요한 순간, 세 동작.</title><link rel="icon" href="../assets/Keymole.png"><link rel="stylesheet" href="../style.css"><script src="../demo.js" defer></script><link rel="canonical" href="https://pthy.github.io/keymole/ko/"><link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/"><link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/"><link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
+<meta property="og:type" content="website"><meta property="og:title" content="Keymole — 키가 필요한 순간, 세 동작."><meta property="og:description" content="AI가 API 키를 요청하면, Keymole에 붙여 넣고 저장하고 승인하세요. 실제 값 대신 참조 키로 이어지는 작업."><meta property="og:url" content="https://pthy.github.io/keymole/ko/"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:image" content="https://pthy.github.io/keymole/assets/share-ko.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Keymole — 키가 필요한 순간, 세 동작."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Keymole — 키가 필요한 순간, 세 동작."><meta name="twitter:description" content="AI가 API 키를 요청하면, Keymole에 붙여 넣고 저장하고 승인하세요. 실제 값 대신 참조 키로 이어지는 작업."><meta name="twitter:image" content="https://pthy.github.io/keymole/assets/share-ko.png"></head>
+<body>
 
-</div></section>
-<section class="section updates"><h2>출시 소식</h2><div>
-  <p>새 버전 알림: GitHub의 <strong>Watch → Custom → Releases</strong>.</p>
-  <a href="https://github.com/PTHy/keymole">GitHub에서 출시 알림 설정 ↗</a>
-  <form id="signup" method="post" hidden>
-    <label for="email">이메일로 출시 소식 받기</label>
-    <div class="fields"><input id="email" type="email" name="email" autocomplete="email" placeholder="you@example.com" required><button type="submit">구독하기</button></div>
-  </form>
-</div></section>
-</main>
-<footer class="wrap"><b>Keymole</b><a href="https://github.com/PTHy/keymole">오픈소스 ↗</a><a href="https://github.com/PTHy/keymole/blob/main/LICENSE">MIT 라이선스</a></footer>
+<a class="skip" href="#main">본문으로 이동</a>
+<header class="wrap"><a class="brand" href="#"><img src="../assets/Keymole.png" width="40" height="40" alt="">Keymole</a><nav aria-label="주 메뉴"><a class="language" href="../" lang="en" hreflang="en">English</a><a href="https://github.com/PTHy/keymole">GitHub ↗</a><a class="button small" href="#install">Mac에 설치</a></nav></header>
+<main id="main">
+<section class="hero wrap" aria-labelledby="headline">
+<div class="intro"><h1 id="headline">AI가 키를 달라고요?<br><span>채팅 대신, Keymole.</span></h1><p>붙여 넣고, 저장하고, 승인하면 끝<br>AI는 참조 키로 작업을 이어갑니다.<br><small>macOS 메뉴 막대 앱 + CLI</small></p></div>
+<figure class="demo" aria-label="Keymole handoff 세 동작 데모">
+<div class="menubar"><span>내 Mac</span><img src="../assets/Keymole.png" width="24" height="24" alt="메뉴 막대의 Keymole"></div><div class="scene ss-stage" data-step="0" data-panel="input">
+
+<div class="terminal ss-window"><div class="chrome"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span>my-app — zsh</span></div><div class="terminal-viewport"><div class="transcript">
+<div class="scrollback">✓ build completed · 12 modules</div>
+<div class="shell"><span>~/my-app</span> <span class="branch">git:(main)</span> ❯ agent</div>
+<div class="term-line shown" data-at="0"><span class="term-role">you ›</span> OpenAI 연결을 마무리해 줘.</div>
+<div class="term-line shown" data-at="0"><span class="term-role">agent ›</span> OPENAI_API_KEY가 필요합니다.</div>
+<div class="term-line tool-call" data-at="400"><span class="term-role">tool · shell</span><code>keymole handoff "OpenAI API key"</code></div>
+<div class="term-line wait-handoff" data-at="700"><span class="spinner" aria-hidden="true">◐</span> 보안 입력을 기다리는 중<span class="block-caret" aria-hidden="true">▌</span></div>
+<div class="term-line handoff-output" data-at="4200"><span class="term-role">stdout · 발췌 / 참조 키 수신</span><code>Use the Keymole reference key <b>km_9pzvsCIcEWgdscHNJipWHS</b> instead of the real secret […]</code></div>
+
+<div class="term-line" data-at="6100"><span class="term-role">agent ›</span> .env의 gitignore 확인 완료<br><code>OPENAI_API_KEY=km_9pzvsCIcEWgdscHNJipWHS</code></div>
+<div class="term-line tool-call" data-at="6600"><span class="term-role">tool · shell</span><code>keymole apply .env</code></div>
+<div class="term-line wait-apply" data-at="6900"><span class="spinner" aria-hidden="true">◐</span> 사용자 승인 대기<span class="block-caret" aria-hidden="true">▌</span></div>
+<div class="term-line apply-output" data-at="8800"><span class="term-role">stdout</span><code>/Users/demo/my-app/.env: 참조 키 1개를 실제 값으로 대치함</code></div>
+<div class="term-line" data-at="9500"><span class="term-role">agent ›</span> 연결 설정을 마쳤습니다.<br>대치한 파일은 다시 읽지 않습니다.</div>
+</div></div></div><div class="reference-result"><span>Keychain ✓</span><code>km_9pzvsCIcEWgdscHNJipWHS</code><span>→ AI</span></div>
+<div class="poster" aria-label="세 동작 완료 요약"><img src="../assets/Keymole.png" width="40" height="40" alt="Keymole"><ol><li><b>1 · 붙여 넣기</b><span>보안 입력 창에 ••••••••</span></li><li><b>2 · 저장</b><span>값은 Keychain · AI에는 km_ 참조 키</span></li><li><b>3 · 승인</b><span>Touch ID 또는 Mac 암호 → .env 대치</span></li></ol></div>
+<div class="frames">
+<article class="frame paste"><div class="dialog ss-card"><img src="../assets/Keymole.png" width="56" height="56" alt="Keymole 두더지 앱 아이콘"><div class="dialog-title">Keymole에 시크릿 저장</div><p>OpenAI API key 값을 입력하세요.<br>LLM에게는 참조 키만 전달됩니다.</p><div class="secret"><span class="input-caret" aria-hidden="true"></span><span class="masked">••••••••••••••••</span><kbd>⌘ V</kbd></div><div class="dialog-actions"><span>취소</span><span class="save">저장</span></div></div><span class="annotation">키는 Keymole 창에 붙여 넣기</span></article>
+
+<article class="frame approve"><div class="dialog approval ss-card"><svg class="fingerprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg><div class="dialog-title">Touch ID로 승인</div><p>OpenAI API key<br><code>keymole apply .env</code></p><span class="approval-hint">또는 Mac 암호로 인증</span><div class="done">.env에 실제 값 대치 완료</div></div><span class="annotation">파일에 넣기 전, 내가 승인</span></article>
+</div>
+<svg class="cursor" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g transform="translate(10 7)"><path d="m6.148 18.473 1.863-1.003 1.615-.839-2.568-4.816h4.332l-11.379-11.408v16.015l3.316-3.221z" fill="#fff"/><path d="m6.431 17 1.765-.941-2.775-5.202h3.604l-8.025-8.043v11.188l2.53-2.442z" fill="#000"/></g></svg>
+</div>
+<figcaption><span>2차 승인을 켠 예시</span><button id="pause" hidden type="button">일시정지</button></figcaption>
+</figure>
+<div class="steps" aria-label="데모 단계 선택"><button type="button" disabled data-go="0"><b>1</b><span>붙여 넣기<small>Keymole 보안 입력 창에</small></span></button><button type="button" disabled data-go="1"><b>2</b><span>저장<small>채팅에는 참조 키만</small></span></button><button type="button" disabled data-go="2"><b>3</b><span>승인<small>Touch ID 또는 Mac 암호</small></span></button></div>
+
+</section>
+<section class="safety wrap"><div><h2>값은 Keychain에.<br>AI에게는 참조 키만.</h2><p>시크릿은 macOS Keychain에 저장됩니다.</p><p><code>apply</code>가 파일의 참조 키를 실제 값으로 바꿉니다. 2차 승인을 켜고 저장한 키는 이때 Touch ID 또는 Mac 암호로 승인합니다.</p></div><div class="route" aria-label="실제 값은 Keychain에, 참조 키는 AI에게"><img src="../assets/Keymole.png" width="84" height="84" alt="Keymole"><div><div><span>내 Mac · Keychain</span><strong>••••••••••••</strong></div><div><span>AI · 참조 키</span><code>km_9pzvsCIcEWgdscHNJipWHS</code></div></div></div></section>
+<section class="limits wrap"><h2>알고 써야 할 세 가지</h2><ul><li><code>apply</code> 후 파일에는 평문이 남습니다. AI가 다시 읽거나 커밋하지 않도록 해야 합니다.</li><li><code>run</code>은 원문 값만 가립니다. 인코딩된 값은 숨기지 못합니다.</li><li>승인한 명령은 값을 파일이나 네트워크로 보낼 수 있습니다. 승인 전에 명령과 경로를 확인하세요.</li></ul><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">위협 모델 읽기 ↗</a></section>
+<section class="install wrap" id="install"><div><h2>Mac에 Keymole 설치</h2><p>소스에서 설치 · macOS 14 이상<br>Swift 6.2 Command Line Tools 필요</p></div><div><pre>git clone https://github.com/PTHy/keymole.git
+cd keymole
+./scripts/install.sh</pre><p>앱 설정의 ‘LLM 연동’에서 스킬 설치</p><p class="fallback">스킬 없이 쓸 때는 앱에 저장한 뒤 프롬프트를 복사해 AI에 전달하세요.</p><a href="https://github.com/PTHy/keymole/blob/main/README.md">설치와 사용법 ↗</a></div></section>
+</main><footer class="wrap"><a class="brand" href="#"><img src="../assets/Keymole.png" width="32" height="32" alt="">Keymole</a><span>macOS를 위한 오픈소스 · MIT</span><a href="https://github.com/PTHy/keymole">저장소 ↗</a></footer>
 </body></html>
