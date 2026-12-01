@@ -125,6 +125,9 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; }
 .motion-ambient .key { right: 43%; bottom: 7%; width: 72px; height: 30px; }
 .motion-ambient .key::before { content: ""; position: absolute; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; }
 .motion-ambient .key::after { content: ""; position: absolute; left: 22px; top: 10px; width: 40px; height: 10px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; }
+@media (max-width: 720px) {
+  .motion-ambient .key { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .motion-ambient { display: none; }
 }

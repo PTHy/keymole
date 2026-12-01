@@ -1,6 +1,7 @@
 (() => {
   if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 720px)');
   const hero = document.querySelector('.hero');
   const pending = new Map();
   const active = new Set();
@@ -33,7 +34,10 @@
   };
   const sync = () => {
     const playing = heroVisible && !document.hidden && !stopped;
-    loops.forEach(animation => playing ? animation.play() : animation.pause());
+    loops.forEach(animation => {
+      const obscured = compact.matches && animation.effect.target.classList.contains('key');
+      playing && !obscured ? animation.play() : animation.pause();
+    });
     if (playing && !sequencePlayed) {
       sequencePlayed = true;
       hero.querySelectorAll('.ticket > div').forEach((item, index) => {
@@ -50,18 +54,20 @@
     revealObserver = new IntersectionObserver(entries => {
       try {
         const entering = entries.filter(entry => entry.isIntersecting);
-        entering.forEach((entry, index) => {
+        const steps = entering.filter(entry => entry.target.matches('.workflow li'));
+        entering.forEach(entry => {
           const animation = pending.get(entry.target);
           if (!animation) return;
           pending.delete(entry.target);
           revealObserver.unobserve(entry.target);
-          animation.effect.updateTiming({ delay: Math.min(index * 70, 140) });
+          const stepIndex = steps.indexOf(entry);
+          animation.effect.updateTiming({ delay: stepIndex < 0 ? 0 : Math.min(stepIndex * 70, 140) });
           track(animation).play();
         });
       } catch { stop(); }
     }, { threshold: 0, rootMargin: '0px 0px 40px 0px' });
 
-    document.querySelectorAll('.section h2, .workflow li, .security article, #install > div').forEach(element => {
+    document.querySelectorAll('.workflow li, .security article, #install > div').forEach(element => {
       if (element.getBoundingClientRect().top <= innerHeight + 40) return;
       const animation = element.animate([
         { opacity: 0, transform: 'translateY(12px)' },
@@ -79,6 +85,7 @@
     ambient.innerHTML = '<span class="reference">km_…</span><span class="key"></span>';
     hero.append(ambient);
     ambient.querySelectorAll('span').forEach((element, index) => {
+      if (compact.matches && element.classList.contains('key')) return;
       const animation = element.animate([
         { transform: 'translate(0, 0) rotate(-4deg)' },
         { transform: 'translate(-12px, 8px) rotate(2deg)' },
@@ -96,6 +103,9 @@
     });
     heroObserver.observe(hero);
     document.addEventListener('visibilitychange', () => {
+      try { sync(); } catch { stop(); }
+    });
+    compact.addEventListener('change', () => {
       try { sync(); } catch { stop(); }
     });
     document.addEventListener('focusin', event => {
