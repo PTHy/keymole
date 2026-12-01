@@ -33,6 +33,19 @@
     return animation;
   };
   const sync = () => {
+    if (stopped || preference.matches) return;
+    ambient.querySelectorAll('span').forEach((element, index) => {
+      if (loops.some(animation => animation.effect.target === element)) return;
+      if (compact.matches && element.classList.contains('key')) return;
+      const animation = element.animate([
+        { transform: 'translate(0, 0) rotate(-4deg)' },
+        { transform: 'translate(-12px, 8px) rotate(2deg)' },
+        { transform: 'translate(5px, -6px) rotate(-2deg)' },
+        { transform: 'translate(0, 0) rotate(-4deg)' }
+      ], { duration: 18000 + index * 6000, iterations: Infinity, easing: 'ease-in-out' });
+      animation.pause();
+      loops.push(animation);
+    });
     const playing = heroVisible && !document.hidden && !stopped;
     loops.forEach(animation => {
       const obscured = compact.matches && animation.effect.target.classList.contains('key');
@@ -84,17 +97,6 @@
     ambient.setAttribute('aria-hidden', 'true');
     ambient.innerHTML = '<span class="reference">km_…</span><span class="key"></span>';
     hero.append(ambient);
-    ambient.querySelectorAll('span').forEach((element, index) => {
-      if (compact.matches && element.classList.contains('key')) return;
-      const animation = element.animate([
-        { transform: 'translate(0, 0) rotate(-4deg)' },
-        { transform: 'translate(-12px, 8px) rotate(2deg)' },
-        { transform: 'translate(5px, -6px) rotate(-2deg)' },
-        { transform: 'translate(0, 0) rotate(-4deg)' }
-      ], { duration: 18000 + index * 6000, iterations: Infinity, easing: 'ease-in-out' });
-      animation.pause();
-      loops.push(animation);
-    });
     heroObserver = new IntersectionObserver(entries => {
       try {
         heroVisible = entries[0].isIntersecting;
