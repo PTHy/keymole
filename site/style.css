@@ -91,10 +91,8 @@ footer a:first-of-type { margin-left: auto; }
   nav { gap: .6rem; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero { animation: enter .35s ease-out both; }
   .button { transition: transform .15s ease-out; }
   .button:hover { transform: translateY(-2px); }
-  @keyframes enter { from { transform: translateY(5px); opacity: .3; } }
 }
 .section > *, .hero > * { min-width: 0; }
 pre code { word-break: normal; overflow-wrap: normal; }
@@ -119,3 +117,14 @@ nav a { display: inline-flex; align-items: center; min-height: 44px; }
 }
 
 .workflow { padding-top: clamp(2.5rem, 4vw, 3.5rem); }
+
+.hero { position: relative; isolation: isolate; }
+.motion-ambient { position: absolute; inset: 0; overflow: clip; pointer-events: none; z-index: -1; color: var(--accent); }
+.motion-ambient span { position: absolute; opacity: .13; font: 1.1rem ui-monospace, monospace; }
+.motion-ambient .reference { right: 3%; top: 6%; }
+.motion-ambient .key { right: 43%; bottom: 7%; width: 72px; height: 30px; }
+.motion-ambient .key::before { content: ""; position: absolute; width: 22px; height: 22px; border: 2px solid currentColor; border-radius: 50%; }
+.motion-ambient .key::after { content: ""; position: absolute; left: 22px; top: 10px; width: 40px; height: 10px; border-top: 2px solid currentColor; border-right: 2px solid currentColor; }
+@media (prefers-reduced-motion: reduce) {
+  .motion-ambient { display: none; }
+}

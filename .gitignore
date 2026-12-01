@@ -4,6 +4,7 @@ build/
 
 .playwright-mcp/
 .claude/
+.agents/
 .impeccable/
 skills-lock.json
 .DS_Store
