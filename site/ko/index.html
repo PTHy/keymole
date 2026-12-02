@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="AI가 API 키를 요청하면, Keymole에 붙여 넣고 저장하고 승인하세요. 실제 값 대신 참조 키로 이어지는 작업."><title>Keymole — 키가 필요한 순간, 세 동작.</title><link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon.png"><link rel="stylesheet" href="../style.css"><script src="../demo.js" defer></script><link rel="canonical" href="https://pthy.github.io/keymole/ko/"><link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/"><link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/"><link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="AI가 API 키를 요청하면, Keymole에 붙여 넣고 저장하고 승인하세요. 실제 값 대신 참조 키로 이어지는 작업."><title>Keymole — 키가 필요한 순간, 세 동작.</title><link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon.png"><link rel="stylesheet" href="../style.css"><script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("scroll-demo")</script><script src="../demo.js" defer></script><link rel="canonical" href="https://pthy.github.io/keymole/ko/"><link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/"><link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/"><link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
 <meta property="og:type" content="website"><meta property="og:title" content="Keymole — 키가 필요한 순간, 세 동작."><meta property="og:description" content="AI가 API 키를 요청하면, Keymole에 붙여 넣고 저장하고 승인하세요. 실제 값 대신 참조 키로 이어지는 작업."><meta property="og:url" content="https://pthy.github.io/keymole/ko/"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:image" content="https://pthy.github.io/keymole/assets/share-ko.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Keymole — 키가 필요한 순간, 세 동작."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Keymole — 키가 필요한 순간, 세 동작."><meta name="twitter:description" content="AI가 API 키를 요청하면, Keymole에 붙여 넣고 저장하고 승인하세요. 실제 값 대신 참조 키로 이어지는 작업."><meta name="twitter:image" content="https://pthy.github.io/keymole/assets/share-ko.png"></head>
 <body>
 
@@ -9,24 +9,17 @@
 <main id="main">
 <section class="hero wrap" aria-labelledby="headline">
 <div class="intro"><h1 id="headline">AI가 키를 달라고요?<br><span>채팅 대신, Keymole.</span></h1><p>붙여 넣고, 저장하고, 승인하면 끝<br>AI는 참조 키로 작업을 이어갑니다.<br><small>macOS 메뉴 막대 앱 + CLI</small></p></div>
+<div class="demo-track"><div class="demo-sticky">
 <figure class="demo" aria-label="Keymole handoff 세 동작 데모">
 <div class="menubar"><span>내 Mac</span><img src="../assets/logo.png" width="24" height="24" alt="메뉴 막대의 Keymole"></div><div class="scene ss-stage" data-step="0" data-panel="input">
 
 <div class="terminal ss-window"><div class="chrome"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span>my-app — zsh</span></div><div class="terminal-viewport"><div class="transcript">
-<div class="scrollback">✓ build completed · 12 modules</div>
-<div class="shell"><span>~/my-app</span> <span class="branch">git:(main)</span> ❯ agent</div>
-<div class="term-line shown" data-at="0"><span class="term-role">you ›</span> OpenAI 연결을 마무리해 줘.</div>
-<div class="term-line shown" data-at="0"><span class="term-role">agent ›</span> OPENAI_API_KEY가 필요합니다.</div>
-<div class="term-line tool-call" data-at="400"><span class="term-role">tool · shell</span><code>keymole handoff "OpenAI API key"</code></div>
-<div class="term-line wait-handoff" data-at="700"><span class="spinner" aria-hidden="true">◐</span> 보안 입력을 기다리는 중<span class="block-caret" aria-hidden="true">▌</span></div>
-<div class="term-line handoff-output" data-at="4200"><span class="term-role">stdout · 발췌 / 참조 키 수신</span><code>Use the Keymole reference key <b>km_9pzvsCIcEWgdscHNJipWHS</b> instead of the real secret […]</code></div>
-
-<div class="term-line" data-at="6100"><span class="term-role">agent ›</span> .env의 gitignore 확인 완료<br><code>OPENAI_API_KEY=km_9pzvsCIcEWgdscHNJipWHS</code></div>
-<div class="term-line tool-call" data-at="6600"><span class="term-role">tool · shell</span><code>keymole apply .env</code></div>
-<div class="term-line wait-apply" data-at="6900"><span class="spinner" aria-hidden="true">◐</span> 사용자 승인 대기<span class="block-caret" aria-hidden="true">▌</span></div>
-<div class="term-line apply-output" data-at="8800"><span class="term-role">stdout</span><code>/Users/demo/my-app/.env: 참조 키 1개를 실제 값으로 대치함</code></div>
-<div class="term-line" data-at="9500"><span class="term-role">agent ›</span> 연결 설정을 마쳤습니다.<br>대치한 파일은 다시 읽지 않습니다.</div>
-</div></div></div><div class="reference-result"><span>Keychain ✓</span><code>km_9pzvsCIcEWgdscHNJipWHS</code><span>→ AI</span></div>
+<div class="term-line" data-at="0"><span class="term-role">AI ›</span> OPENAI_API_KEY가 필요해요.</div>
+<div class="term-line" data-at="400"><code>keymole handoff<br>"OpenAI API key"</code></div>
+<div class="term-line handoff-output" data-at="5100"><span class="term-role">AI에게는 참조 키만</span><code><b>km_9pzvsCIcEWgdscHNJipWHS</b></code></div>
+<div class="term-line" data-at="6600"><code>keymole apply .env</code></div>
+<div class="term-line apply-output" data-at="8800"><code>… replaced 1 reference key(s)<br>with real values</code></div>
+</div></div></div><span class="reference-flight" aria-hidden="true">km_…</span>
 <div class="poster" aria-label="세 동작 완료 요약"><img src="../assets/logo.png" width="40" height="40" alt="Keymole"><ol><li><b>1 · 붙여 넣기</b><span>보안 입력 창에 ••••••••</span></li><li><b>2 · 저장</b><span>값은 Keychain · AI에는 km_ 참조 키</span></li><li><b>3 · 승인</b><span>Touch ID 또는 Mac 암호 → .env 대치</span></li></ol></div>
 <div class="frames">
 <article class="frame paste"><div class="dialog ss-card"><img src="../assets/logo.png" width="56" height="56" alt="Keymole 두더지 앱 아이콘"><div class="dialog-title">Keymole에 시크릿 저장</div><p>OpenAI API key 값을 입력하세요.<br>LLM에게는 참조 키만 전달됩니다.</p><div class="secret"><span class="input-caret" aria-hidden="true"></span><span class="masked">••••••••••••••••</span><kbd>⌘ V</kbd></div><div class="dialog-actions"><span>취소</span><span class="save">저장</span></div></div><span class="annotation handoff-route"><span>•••• → Keychain</span><span aria-hidden="true">↓</span><span><code>km_…</code> → AI</span></span></article>
@@ -35,10 +28,10 @@
 </div>
 <svg class="cursor" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g transform="translate(10 7)"><path d="m6.148 18.473 1.863-1.003 1.615-.839-2.568-4.816h4.332l-11.379-11.408v16.015l3.316-3.221z" fill="#fff"/><path d="m6.431 17 1.765-.941-2.775-5.202h3.604l-8.025-8.043v11.188l2.53-2.442z" fill="#000"/></g></svg>
 </div>
-<figcaption><span>2차 승인을 켜고 저장한 키의 예시</span><button id="pause" hidden type="button">일시정지</button></figcaption>
+<figcaption><span>2차 승인을 켜고 저장한 키의 예시</span><span class="scroll-hint">스크롤로 따라가기 ↓</span></figcaption>
 </figure>
-<div class="steps" aria-label="데모 단계 선택"><button type="button" disabled data-go="0"><b>1</b><span>붙여 넣기<small>Keymole 보안 입력 창에</small></span></button><button type="button" disabled data-go="1"><b>2</b><span>저장<small>채팅에는 참조 키만</small></span></button><button type="button" disabled data-go="2"><b>3</b><span>승인<small>Touch ID 또는 Mac 암호</small></span></button></div>
-
+<div class="steps" aria-label="데모 진행 단계"><div class="step" data-step="0"><b>1</b><span>붙여 넣기<small>Keymole 보안 입력 창에</small></span></div><div class="step" data-step="1"><b>2</b><span>저장<small>채팅에는 참조 키만</small></span></div><div class="step" data-step="2"><b>3</b><span>승인<small>Touch ID 또는 Mac 암호</small></span></div></div>
+</div></div>
 </section>
 <section class="safety wrap"><div><h2>값은 Keychain에.<br>AI에게는 참조 키만.</h2><p>시크릿은 macOS Keychain에 저장됩니다.</p><p><code>apply</code>가 파일의 참조 키를 실제 값으로 바꿉니다. 2차 승인을 켜고 저장한 키는 이때 Touch ID 또는 Mac 암호로 승인합니다.</p></div><div class="route" aria-label="실제 값은 Keychain에, 참조 키는 AI에게"><img src="../assets/logo.png" width="84" height="84" alt="Keymole"><div><div><span>내 Mac · Keychain</span><strong>••••••••••••</strong></div><div><span>AI · 참조 키</span><code>km_9pzvsCIcEWgdscHNJipWHS</code></div></div></div></section>
 <section class="limits wrap"><h2>알고 써야 할 세 가지</h2><ul><li><code>apply</code> 후 파일에는 평문이 남습니다. AI가 다시 읽거나 커밋하지 않도록 해야 합니다.</li><li><code>run</code>은 원문 값만 가립니다. 인코딩된 값은 숨기지 못합니다.</li><li>승인한 명령은 값을 파일이나 네트워크로 보낼 수 있습니다. 승인 전에 명령과 경로를 확인하세요.</li></ul><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">위협 모델 읽기 ↗</a></section>

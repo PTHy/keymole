@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="When AI needs an API key, paste it into Keymole, save, and approve. AI works with a reference key."><title>Keymole: Keep API keys out of chat.</title><link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon.png"><link rel="stylesheet" href="./style.css"><script src="./demo.js" defer></script><link rel="canonical" href="https://pthy.github.io/keymole/"><link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/"><link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/"><link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="When AI needs an API key, paste it into Keymole, save, and approve. AI works with a reference key."><title>Keymole: Keep API keys out of chat.</title><link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon.png"><link rel="stylesheet" href="./style.css"><script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("scroll-demo")</script><script src="./demo.js" defer></script><link rel="canonical" href="https://pthy.github.io/keymole/"><link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/"><link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/"><link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
 <meta property="og:type" content="website"><meta property="og:title" content="Keymole: Keep API keys out of chat."><meta property="og:description" content="When AI needs an API key, paste it into Keymole, save, and approve. AI works with a reference key."><meta property="og:url" content="https://pthy.github.io/keymole/"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:image" content="https://pthy.github.io/keymole/assets/share-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Keymole: Keep API keys out of chat."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Keymole: Keep API keys out of chat."><meta name="twitter:description" content="When AI needs an API key, paste it into Keymole, save, and approve. AI works with a reference key."><meta name="twitter:image" content="https://pthy.github.io/keymole/assets/share-en.png"></head>
 <body>
 
@@ -9,24 +9,17 @@
 <main id="main">
 <section class="hero wrap" aria-labelledby="headline">
 <div class="intro"><h1 id="headline">AI needs your API key?<br><span>Put it in Keymole.</span></h1><p>Paste, save, approve.<br>AI takes it from there with a reference key.<br><small>A macOS menu bar app + CLI</small></p></div>
+<div class="demo-track"><div class="demo-sticky">
 <figure class="demo" aria-label="Three-step Keymole handoff demo">
 <div class="menubar"><span>My Mac</span><img src="./assets/logo.png" width="24" height="24" alt="Keymole in the menu bar"></div><div class="scene ss-stage" data-step="0" data-panel="input">
 
 <div class="terminal ss-window"><div class="chrome"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span>my-app — zsh</span></div><div class="terminal-viewport"><div class="transcript">
-<div class="scrollback">✓ build completed · 12 modules</div>
-<div class="shell"><span>~/my-app</span> <span class="branch">git:(main)</span> ❯ agent</div>
-<div class="term-line shown" data-at="0"><span class="term-role">you ›</span> Finish the OpenAI setup.</div>
-<div class="term-line shown" data-at="0"><span class="term-role">agent ›</span> I need OPENAI_API_KEY.</div>
-<div class="term-line tool-call" data-at="400"><span class="term-role">tool · shell</span><code>keymole handoff "OpenAI API key"</code></div>
-<div class="term-line wait-handoff" data-at="700"><span class="spinner" aria-hidden="true">◐</span> Waiting for secure input<span class="block-caret" aria-hidden="true">▌</span></div>
-<div class="term-line handoff-output" data-at="4200"><span class="term-role">stdout · excerpt / reference received</span><code>Use the Keymole reference key <b>km_9pzvsCIcEWgdscHNJipWHS</b> instead of the real secret […]</code></div>
-
-<div class="term-line" data-at="6100"><span class="term-role">agent ›</span> Confirmed .env is gitignored<br><code>OPENAI_API_KEY=km_9pzvsCIcEWgdscHNJipWHS</code></div>
-<div class="term-line tool-call" data-at="6600"><span class="term-role">tool · shell</span><code>keymole apply .env</code></div>
-<div class="term-line wait-apply" data-at="6900"><span class="spinner" aria-hidden="true">◐</span> Waiting for approval<span class="block-caret" aria-hidden="true">▌</span></div>
-<div class="term-line apply-output" data-at="8800"><span class="term-role">stdout</span><code>/Users/demo/my-app/.env: replaced 1 reference key(s) with real values</code></div>
-<div class="term-line" data-at="9500"><span class="term-role">agent ›</span> Setup complete.<br>I won’t open the file again.</div>
-</div></div></div><div class="reference-result"><span>Keychain ✓</span><code>km_9pzvsCIcEWgdscHNJipWHS</code><span>→ AI</span></div>
+<div class="term-line" data-at="0"><span class="term-role">AI ›</span> I need OPENAI_API_KEY.</div>
+<div class="term-line" data-at="400"><code>keymole handoff<br>"OpenAI API key"</code></div>
+<div class="term-line handoff-output" data-at="5100"><span class="term-role">AI receives only a reference</span><code><b>km_9pzvsCIcEWgdscHNJipWHS</b></code></div>
+<div class="term-line" data-at="6600"><code>keymole apply .env</code></div>
+<div class="term-line apply-output" data-at="8800"><code>… replaced 1 reference key(s)<br>with real values</code></div>
+</div></div></div><span class="reference-flight" aria-hidden="true">km_…</span>
 <div class="poster" aria-label="Three-step summary"><img src="./assets/logo.png" width="40" height="40" alt="Keymole"><ol><li><b>1 · Paste</b><span>Secure input: ••••••••</span></li><li><b>2 · Save</b><span>Value in Keychain · km_ reference for AI</span></li><li><b>3 · Approve</b><span>Touch ID or Mac password → fill .env</span></li></ol></div>
 <div class="frames">
 <article class="frame paste"><div class="dialog ss-card"><img src="./assets/logo.png" width="56" height="56" alt="Keymole mole app icon"><div class="dialog-title">Save a secret to Keymole</div><p>Enter the value for OpenAI API key.<br>The LLM receives only a reference key.</p><div class="secret"><span class="input-caret" aria-hidden="true"></span><span class="masked">••••••••••••••••</span><kbd>⌘ V</kbd></div><div class="dialog-actions"><span>Cancel</span><span class="save">Save</span></div></div><span class="annotation handoff-route"><span>•••• → Keychain</span><span aria-hidden="true">↓</span><span><code>km_…</code> → AI</span></span></article>
@@ -35,10 +28,10 @@
 </div>
 <svg class="cursor" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g transform="translate(10 7)"><path d="m6.148 18.473 1.863-1.003 1.615-.839-2.568-4.816h4.332l-11.379-11.408v16.015l3.316-3.221z" fill="#fff"/><path d="m6.431 17 1.765-.941-2.775-5.202h3.604l-8.025-8.043v11.188l2.53-2.442z" fill="#000"/></g></svg>
 </div>
-<figcaption><span>Example using a key saved with approval enabled</span><button id="pause" hidden type="button">Pause</button></figcaption>
+<figcaption><span>Example using a key saved with approval enabled</span><span class="scroll-hint">Scroll to follow ↓</span></figcaption>
 </figure>
-<div class="steps" aria-label="Choose a demo step"><button type="button" disabled data-go="0"><b>1</b><span>Paste<small>In Keymole’s secure input</small></span></button><button type="button" disabled data-go="1"><b>2</b><span>Save<small>Only the reference goes to chat</small></span></button><button type="button" disabled data-go="2"><b>3</b><span>Approve<small>Touch ID or Mac password</small></span></button></div>
-
+<div class="steps" aria-label="Demo progress"><div class="step" data-step="0"><b>1</b><span>Paste<small>In Keymole’s secure input</small></span></div><div class="step" data-step="1"><b>2</b><span>Save<small>Only the reference goes to chat</small></span></div><div class="step" data-step="2"><b>3</b><span>Approve<small>Touch ID or Mac password</small></span></div></div>
+</div></div>
 </section>
 <section class="safety wrap"><div><h2>Store your key in Keychain.<br>Give AI a reference.</h2><p>Secrets are stored in macOS Keychain.</p><p><code>apply</code> replaces references in a file with real values. Keys saved with approval enabled require Touch ID or your Mac password at this step.</p></div><div class="route" aria-label="Real values in Keychain, reference keys for AI"><img src="./assets/logo.png" width="84" height="84" alt="Keymole"><div><div><span>My Mac · Keychain</span><strong>••••••••••••</strong></div><div><span>AI · reference key</span><code>km_9pzvsCIcEWgdscHNJipWHS</code></div></div></div></section>
 <section class="limits wrap"><h2>Three things to know</h2><ul><li>After <code>apply</code>, the file contains plaintext. Keep AI from reading it back or committing it.</li><li><code>run</code> masks exact values only. Encoded values can still appear.</li><li>An approved command can send values to files or the network. Check the command and paths before approving.</li></ul><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.en.md">Read the threat model ↗</a></section>
