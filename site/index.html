@@ -33,7 +33,13 @@
 <div class="steps" aria-label="Demo progress"><div class="step" data-step="0"><b>1</b><span>Paste<small>In Keymole’s secure input</small></span></div><div class="step" data-step="1"><b>2</b><span>Save<small>Only the reference goes to chat</small></span></div><div class="step" data-step="2"><b>3</b><span>Approve<small>Touch ID or Mac password</small></span></div></div>
 </div></div>
 </section>
-<section class="safety wrap"><div><h2>Store your key in Keychain.<br>Give AI a reference.</h2><p>Secrets are stored in macOS Keychain.</p><p><code>apply</code> replaces references in a file with real values. Keys saved with approval enabled require Touch ID or your Mac password at this step.</p></div><div class="route" aria-label="Real values in Keychain, reference keys for AI"><img src="./assets/logo.png" width="84" height="84" alt="Keymole"><div><div><span>My Mac · Keychain</span><strong>••••••••••••</strong></div><div><span>AI · reference key</span><code>km_9pzvsCIcEWgdscHNJipWHS</code></div></div></div></section>
+<section class="safety wrap"><div><h2>Store your key in Keychain.<br>Give AI a reference.</h2><dl class="protections">
+<div><dt>Stored in Keychain. Encrypted again.</dt><dd>Save with Approval on to encrypt the value with a Secure Enclave key.</dd></div>
+<div><dt>You approve before use</dt><dd>Protected values require Touch ID or your Mac password before they can be used.</dd></div>
+<div><dt>A reference for your chat</dt><dd>The copied prompt contains a reference key and instructions instead of the real value.</dd></div>
+<div><dt>References with an expiry date</dt><dd>Choose 1, 7, or 30 days. Revoke a key you no longer need with <code>keymole revoke</code>.</dd></div>
+<div><dt>Real values masked in output</dt><dd>By default, <code>run</code> masks exact matches in standard output and errors.</dd></div>
+</dl></div><div class="route" aria-label="Real values in Keychain, reference keys for AI"><img src="./assets/logo.png" width="84" height="84" alt="Keymole"><div><div><span>My Mac · Keychain</span><strong>••••••••••••</strong></div><div><span>AI · reference key</span><code>km_9pzvsCIcEWgdscHNJipWHS</code></div></div></div></section>
 <section class="limits wrap"><h2>Three things to know</h2><ul><li>After <code>apply</code>, the file contains plaintext. Keep AI from reading it back or committing it.</li><li><code>run</code> masks exact values only. Encoded values can still appear.</li><li>An approved command can send values to files or the network. Check the command and paths before approving.</li></ul><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.en.md">Read the threat model ↗</a></section>
 <section class="install wrap" id="install"><div><h2>Install Keymole on your Mac</h2><p>Install from source · macOS 14 or later<br>Requires Swift 6.2 Command Line Tools</p></div><div><pre>git clone https://github.com/PTHy/keymole.git
 cd keymole
