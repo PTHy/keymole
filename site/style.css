@@ -245,3 +245,25 @@ html:not(.scroll-demo) .scene{height:390px}
 @media(max-width:600px){html:not(.scroll-demo) .scene{height:420px}}
 @media(prefers-reduced-motion:reduce){.scroll-demo .scene{height:390px}}
 @media(prefers-reduced-motion:reduce) and (max-width:600px){.scroll-demo .scene{height:420px}}
+
+.intro{display:block;text-align:center;padding:44px 0 24px}
+.intro p{margin:18px auto 0}
+.download{text-align:center;padding-bottom:64px;scroll-margin-top:24px}
+.chip-picker{border:0;padding:0;margin:0 0 18px;display:flex;justify-content:center;gap:8px}
+.chip-picker legend{font-size:13px;color:var(--muted);margin-bottom:8px;padding:0}
+.chip-picker input{position:absolute;width:1px;height:1px;opacity:0}
+.chip-picker label{display:flex;align-items:center;min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:7px;font-size:14px;cursor:pointer}
+.chip-picker input:checked+label{background:var(--color-23);color:var(--color-9);border-color:var(--green)}
+.chip-picker input:focus-visible+label{outline:3px solid var(--color-6);outline-offset:3px}
+.chip-picker label:hover{border-color:var(--green)}
+.download>.button{min-width:252px;padding:14px 24px;font-size:18px;text-decoration:none}
+.download>.download-intel{display:none}
+.download:has(#chip-intel:checked)>.download-arm{display:none}
+.download:has(#chip-intel:checked)>.download-intel{display:inline-block}
+.download p{font-size:12px;color:var(--muted);margin:12px 0 0}
+.source-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px}
+@media(max-width:600px){
+.intro{padding:28px 0 22px}
+.intro p{margin-top:16px}
+.download{padding-bottom:40px}
+}

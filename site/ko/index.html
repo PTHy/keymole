@@ -5,10 +5,11 @@
 <body>
 
 <a class="skip" href="#main">본문으로 이동</a>
-<header class="wrap"><a class="brand" href="#"><img src="../assets/logo.png" width="40" height="40" alt="">Keymole</a><nav aria-label="주 메뉴"><a class="language" href="../" lang="en" hreflang="en">English</a><a href="https://github.com/PTHy/keymole">GitHub ↗</a><a class="button small" href="#install">Mac에 설치</a></nav></header>
+<header class="wrap"><a class="brand" href="#"><img src="../assets/logo.png" width="40" height="40" alt="">Keymole</a><nav aria-label="주 메뉴"><a class="language" href="../" lang="en" hreflang="en">English</a><a href="https://github.com/PTHy/keymole">GitHub ↗</a><a class="button small" href="#download">다운로드</a></nav></header>
 <main id="main">
 <section class="hero wrap" aria-labelledby="headline">
 <div class="intro"><h1 id="headline">AI가 키를 달라고요?<br><span>채팅 대신, Keymole.</span></h1><p>붙여 넣고, 저장하고, 승인하면 끝<br>AI는 참조 키로 작업을 이어갑니다.<br><small>macOS 메뉴 막대 앱 + CLI</small></p></div>
+<div class="download" id="download"><fieldset class="chip-picker"><legend>Mac 칩 선택</legend><input type="radio" name="chip" id="chip-arm" checked><label for="chip-arm">Apple Silicon</label><input type="radio" name="chip" id="chip-intel"><label for="chip-intel">Intel</label></fieldset><a class="button download-arm" href="https://github.com/PTHy/keymole/releases/latest/download/Keymole-arm64.dmg" aria-label="Mac용 다운로드 · Apple Silicon">Mac용 다운로드</a><a class="button download-intel" href="https://github.com/PTHy/keymole/releases/latest/download/Keymole-x86_64.dmg" aria-label="Mac용 다운로드 · Intel">Mac용 다운로드</a><p>macOS 14 이상</p><a class="source-link" href="#install">소스로 설치</a></div>
 <div class="demo-track"><div class="demo-sticky">
 <figure class="demo" aria-label="Keymole handoff 세 동작 데모">
 <div class="menubar"><span>내 Mac</span><img src="../assets/logo.png" width="24" height="24" alt="메뉴 막대의 Keymole"></div><div class="scene ss-stage" data-step="0" data-panel="input">
@@ -41,7 +42,7 @@
 <div><dt>명령 출력에 나온 값도 가리기</dt><dd><code>run</code>은 기본적으로 표준 출력과 오류에서 원문과 일치하는 값을 가립니다.</dd></div>
 </dl></div><div class="route" aria-label="실제 값은 Keychain에, 참조 키는 AI에게"><img src="../assets/logo.png" width="84" height="84" alt="Keymole"><div><div><span>내 Mac · Keychain</span><strong>••••••••••••</strong></div><div><span>AI · 참조 키</span><code>km_9pzvsCIcEWgdscHNJipWHS</code></div></div></div></section>
 <section class="limits wrap"><h2>알고 써야 할 세 가지</h2><ul><li><code>apply</code> 후 파일에는 평문이 남습니다. AI가 다시 읽거나 커밋하지 않도록 해야 합니다.</li><li><code>run</code>은 원문 값만 가립니다. 인코딩된 값은 숨기지 못합니다.</li><li>승인한 명령은 값을 파일이나 네트워크로 보낼 수 있습니다. 승인 전에 명령과 경로를 확인하세요.</li></ul><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">위협 모델 읽기 ↗</a></section>
-<section class="install wrap" id="install"><div><h2>Mac에 Keymole 설치</h2><p>소스에서 설치 · macOS 14 이상<br>Swift 6.2 Command Line Tools 필요</p></div><div><pre>git clone https://github.com/PTHy/keymole.git
+<section class="install wrap" id="install"><div><h2>Mac용 다운로드</h2><p>Mac의 칩에 맞는 DMG를 선택하세요.<br>macOS 14 이상</p><a href="#download">Apple Silicon / Intel 선택 ↗</a></div><div><h2>소스로 설치</h2><p>Swift 6.2 Command Line Tools 필요</p><pre>git clone https://github.com/PTHy/keymole.git
 cd keymole
 ./scripts/install.sh</pre><p>앱 설정의 ‘LLM 연동’에서 스킬 설치</p><p class="fallback">스킬 없이 쓸 때는 앱에 저장한 뒤 프롬프트를 복사해 AI에 전달하세요.</p><a href="https://github.com/PTHy/keymole/blob/main/README.md">설치와 사용법 ↗</a></div></section>
 </main><footer class="wrap"><a class="brand" href="#"><img src="../assets/logo.png" width="32" height="32" alt="">Keymole</a><span>macOS를 위한 오픈소스 · MIT</span><a href="https://github.com/PTHy/keymole">저장소 ↗</a></footer>
