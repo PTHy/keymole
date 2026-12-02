@@ -2,62 +2,25 @@ import Foundation
 import KeymoleCore
 
 enum LLMIntegration {
-    struct Conflict: LocalizedError {
-        let path: String
-        var errorDescription: String? {
-            L("직접 만든 파일이 있어 덮어쓰지 않았습니다: ", "Left an existing file you created untouched: ", "既存のユーザー作成ファイルは上書きしませんでした: ", "未覆盖您创建的现有文件：") + path
-        }
-    }
-
     private static let marker = "<!-- managed by Keymole -->"
     private static var home: URL { FileManager.default.homeDirectoryForCurrentUser }
     static var skillDirectory: URL { home.appendingPathComponent(".agents/skills/keymole") }
-    private static var claudeRoot: URL { home.appendingPathComponent(".claude") }
-    private static var claudeLink: URL { claudeRoot.appendingPathComponent("skills/keymole") }
-    private static let claudeLinkTarget = "../../.agents/skills/keymole"
+    private static var installer: SkillInstaller {
+        SkillInstaller(home: home,
+                       files: ["SKILL.md": skill, "agents/openai.yaml": openAIMetadata],
+                       previousFiles: ["SKILL.md": previousSkill, "agents/openai.yaml": openAIMetadata])
+    }
+    static var isInstalled: Bool { installer.isInstalled }
+    static func install() throws { try installer.install() }
 
-    private static var files: [String: String] {
-        ["SKILL.md": skill, "agents/openai.yaml": openAIMetadata]
+    private static var skill: String {
+        previousSkill.replacingOccurrences(
+            of: "The command waits until they save or cancel, so give it a timeout of at least 5 minutes if your shell tool has one.",
+            with: "The window shows the protection setting fixed for this request; saving without approval protection requires an explicit confirmation. Each request expires after 5 minutes with an error and no save, so give your shell tool a timeout of at least 6 minutes. The window and stderr show the same request ID to distinguish concurrent requests. Tool cancellation is not detected immediately: cancel the matching window if it remains open, or wait for expiry."
+        ).replacingOccurrences(of: "(cancelled or empty)", with: "(cancelled, expired, or empty)")
     }
 
-    static var isInstalled: Bool {
-        let manager = FileManager.default
-        for (name, text) in files {
-            let url = skillDirectory.appendingPathComponent(name)
-            guard (try? String(contentsOf: url, encoding: .utf8)) == text else { return false }
-        }
-        guard manager.fileExists(atPath: claudeRoot.path) else { return true }
-        return (try? manager.destinationOfSymbolicLink(atPath: claudeLink.path)) == claudeLinkTarget
-    }
-
-    static func install() throws {
-        let manager = FileManager.default
-        let skillFile = skillDirectory.appendingPathComponent("SKILL.md")
-        if manager.fileExists(atPath: skillDirectory.path) {
-            let existing = try? String(contentsOf: skillFile, encoding: .utf8)
-            guard existing?.contains(marker) == true else { throw Conflict(path: skillDirectory.path) }
-        }
-        for (name, text) in files {
-            let url = skillDirectory.appendingPathComponent(name)
-            try manager.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try text.write(to: url, atomically: true, encoding: .utf8)
-        }
-
-        guard manager.fileExists(atPath: claudeRoot.path) else { return }
-        if let destination = try? manager.destinationOfSymbolicLink(atPath: claudeLink.path) {
-            if destination == claudeLinkTarget { return }
-            guard claudeLink.resolvingSymlinksInPath() == skillDirectory.resolvingSymlinksInPath() else {
-                throw Conflict(path: claudeLink.path)
-            }
-            try manager.removeItem(at: claudeLink)
-        } else if manager.fileExists(atPath: claudeLink.path) {
-            throw Conflict(path: claudeLink.path)
-        }
-        try manager.createDirectory(at: claudeLink.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try manager.createSymbolicLink(atPath: claudeLink.path, withDestinationPath: claudeLinkTarget)
-    }
-
-    private static let skill = """
+    private static let previousSkill = """
     ---
     name: keymole
     description: Get secrets (API keys, tokens, passwords, credentials, .env values) from the user through Keymole without ever seeing the value. Use whenever a task needs a secret, the user mentions an API key, token, password, or credential, or you would otherwise ask the user to paste a secret.

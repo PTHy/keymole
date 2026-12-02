@@ -12,6 +12,8 @@ UI-free library shared by the app and CLI. Storage, crypto, approval policy, sub
 | `OutputMasker.swift` | `OutputMasker` | Masks exact secret values in `run` output |
 | `EnvFile.swift` | `EnvFile.parse` | `.env` parsing for `run --env-file` (inline comments, last duplicate wins, unclosed quotes throw) |
 | `FileReplacement.swift` | `FileReplacement` | `apply` file writes: stage every temp file, verify originals are unchanged, then rename |
+| `HandoffRequest.swift` | `HandoffRequest` | Captured protection and lifetime, request ID, monotonic five-minute expiry and confirmation policy |
+| `SkillInstaller.swift` | `SkillInstaller` | Descriptor-based skill installation, path checks and known-file conflict policy |
 | `Localization.swift` | `AppLanguage` | Language setting and the reply-language line for the AI prompt |
 
 ## Compatibility rules

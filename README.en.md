@@ -57,9 +57,15 @@ After pasting the prompt, tell the AI what you want it to do with the key. When 
 
 Run `keymole handoff [LABEL]` to open a secure input dialog. Saving stores the value in Keychain and prints the same prompt as the app’s copy action to standard output. In Claude Code, running `!keymole handoff "OpenAI API key"` sends the output directly into the conversation without pasting. Canceling or saving an empty value stores nothing and exits with an error.
 
+The dialog shows the Approval setting captured when the request starts. If it is off, you must check a confirmation after reading that the value will be stored as plaintext in Keychain and can be used without approval. Saving uses that captured protection setting and lifetime. Protection failures never fall back to plaintext.
+
+Each request expires after 5 minutes, closes without saving, and exits with an error. Set your AI tool’s command timeout to at least 6 minutes. For concurrent requests, match the request ID in the window with stderr. Tool cancellation and output disconnection are not detected immediately. Cancel a leftover window yourself or wait for expiry; do not enter values for a task that has ended.
+
 Never pass a secret value as a command argument: arguments remain in AI conversations, shell history, and process listings.
 
 Install from **LLM integration** in Settings or run `keymole install-skill`. This writes the skill to `~/.agents/skills/keymole` and creates a link at `~/.claude/skills/keymole` if `~/.claude` exists. An AI that reads the skill runs `keymole handoff` when it needs a secret instead of asking you to paste it. An existing custom skill with the same name is left untouched. After installing from a DMG, install the skill from Settings.
+
+The installer anchors operations to the resolved home directory and rejects directory and file symlinks below it, except the Claude skill link to the exact expected target. Directories must belong to you and must not be writable by other users. Both files and Claude link conflicts are checked before writing. Only exact known distributions of the marked skill and known metadata are updated; edited files are preserved with a conflict error. Replacement uses validated directory descriptors. The whole installation is not a multi-file transaction, so an I/O failure may leave a partial update.
 
 ## Write real values into files with `keymole apply`
 

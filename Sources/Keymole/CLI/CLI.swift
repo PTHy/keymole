@@ -294,14 +294,17 @@ enum CLI {
     }
 
     private static func handoff(label: String) throws {
-        let value = MainActor.assumeIsolated { HandoffDialog.ask(label: label) }
+        let request = HandoffRequest(guarded: Preferences.guardSecrets, lifetime: Preferences.lifetime)
+        fputs("keymole handoff: \(request.id)\n", stderr)
+        let value = MainActor.assumeIsolated { HandoffDialog.ask(label: label, request: request) }
+        guard !request.isExpired() else { fail("keymole: " + L("입력 요청이 만료되었습니다. 저장하지 않았습니다.", "Input request expired. Nothing was saved.", "入力リクエストの期限が切れました。保存していません。", "输入请求已过期，未保存任何内容。")) }
         guard let value else { fail("keymole: " + L("입력을 취소했습니다. 저장하지 않았습니다.", "Input cancelled. Nothing was saved.", "入力をキャンセルしました。保存していません。", "已取消输入，未保存任何内容。")) }
         guard !value.isEmpty else { fail("keymole: " + L("값이 비어 있어 저장하지 않았습니다.", "The value was empty. Nothing was saved.", "値が空です。保存していません。", "输入值为空，未保存任何内容。")) }
         let ref = try RefStore.create(
             value: value,
             label: label,
-            guarded: Preferences.guardSecrets,
-            lifetime: Preferences.lifetime
+            guarded: request.guarded,
+            lifetime: request.lifetime
         )
         let command = MainActor.assumeIsolated { RefViewModel.cliCommand() }
         print(RefStore.prompt(for: ref, command: command))

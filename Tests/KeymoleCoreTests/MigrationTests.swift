@@ -17,7 +17,13 @@ import Testing
         item[kSecAttrGeneric as String] = metadata
         item[kSecValueData as String] = payload
         #expect(SecItemAdd(item as CFDictionary, nil) == errSecSuccess)
-        defer { _ = try? RefStore.delete(token: token) }
+        defer {
+            _ = try? RefStore.delete(token: token)
+            #expect(SecItemCopyMatching(legacy as CFDictionary, nil) == errSecItemNotFound)
+            var currentQuery = legacy
+            currentQuery[kSecAttrService as String] = RefStore.service
+            #expect(SecItemCopyMatching(currentQuery as CFDictionary, nil) == errSecItemNotFound)
+        }
 
         var originalQuery = legacy
         originalQuery[kSecReturnAttributes as String] = true

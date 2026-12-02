@@ -36,3 +36,6 @@ outside click / Esc / other app active / resign key ─► closePanel ─► ord
 - Views in `Views/` are internal but used only by `MenuView`; do not grow new cross-view dependencies on them.
 - All user-visible strings use `L(ko, en, ja, zhHans)`. Guide copy changes must update `docs/ONBOARDING.md` and README.
 - The guide never writes to Keychain or the clipboard; demo state lives in `RefViewModel` and is cleared on finish or skip.
+
+- Handoff displays captured protection, requires confirmation when off, and closes expired requests without saving. Keep its timer active in the modal run loop. The bundled skill must allow a shell timeout longer than the request deadline.
+- LLMIntegration owns bundled text; SkillInstaller in Core owns validated filesystem operations.

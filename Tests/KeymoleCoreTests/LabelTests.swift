@@ -19,7 +19,10 @@ import Testing
         item[kSecAttrGeneric as String] = Data(#"{"lifetime":3600,"guarded":true}"#.utf8)
         item[kSecValueData as String] = Data("swapped".utf8)
         try #require(SecItemAdd(item as CFDictionary, nil) == errSecSuccess)
-        defer { SecItemDelete(query as CFDictionary) }
+        defer {
+            #expect(SecItemDelete(query as CFDictionary) == errSecSuccess)
+            #expect(SecItemCopyMatching(query as CFDictionary, nil) == errSecItemNotFound)
+        }
 
         #expect(throws: KeymoleError.corruptedValue) { try RefStore.resolve(token: token) }
     }
