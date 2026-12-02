@@ -267,3 +267,7 @@ html:not(.scroll-demo) .scene{height:390px}
 .intro p{margin-top:16px}
 .download{padding-bottom:40px}
 }
+
+.download .chip-help{margin:-8px auto 16px;max-width:52ch}
+.download .hardware-requirement{max-width:52ch;margin-inline:auto}
+.limits p{font-size:14px;color:var(--muted);max-width:75ch}

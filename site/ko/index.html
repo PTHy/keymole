@@ -9,7 +9,7 @@
 <main id="main">
 <section class="hero wrap" aria-labelledby="headline">
 <div class="intro"><h1 id="headline">AI가 키를 달라고요?<br><span>채팅 대신, Keymole.</span></h1><p>붙여 넣고, 저장하고, 승인하면 끝<br>AI는 참조 키로 작업을 이어갑니다.<br><small>macOS 메뉴 막대 앱 + CLI</small></p></div>
-<div class="download" id="download"><fieldset class="chip-picker"><legend>Mac 칩 선택</legend><input type="radio" name="chip" id="chip-arm" checked><label for="chip-arm">Apple Silicon</label><input type="radio" name="chip" id="chip-intel"><label for="chip-intel">Intel</label></fieldset><a class="button download-arm" href="https://github.com/PTHy/keymole/releases/latest/download/Keymole-arm64.dmg" aria-label="Mac용 다운로드 · Apple Silicon">Mac용 다운로드</a><a class="button download-intel" href="https://github.com/PTHy/keymole/releases/latest/download/Keymole-x86_64.dmg" aria-label="Mac용 다운로드 · Intel">Mac용 다운로드</a><p>macOS 14 이상</p><a class="source-link" href="#install">소스로 설치</a></div>
+<div class="download" id="download"><fieldset class="chip-picker"><legend>Mac 칩 선택</legend><input type="radio" name="chip" id="chip-arm" checked><label for="chip-arm">Apple Silicon</label><input type="radio" name="chip" id="chip-intel"><label for="chip-intel">Intel</label></fieldset><p class="chip-help">Apple 메뉴 &gt; 이 Mac에 관하여에서 칩을 확인하세요.</p><a class="button download-arm" href="https://github.com/PTHy/keymole/releases/latest/download/Keymole-arm64.dmg" aria-label="Mac용 다운로드 · Apple Silicon">Mac용 다운로드</a><a class="button download-intel" href="https://github.com/PTHy/keymole/releases/latest/download/Keymole-x86_64.dmg" aria-label="Mac용 다운로드 · Intel">Mac용 다운로드</a><p>macOS 14 이상</p><p class="hardware-requirement">추가 암호화와 2차 승인에는 Secure Enclave가 필요합니다. 사용할 수 없으면 보호된 저장을 완료하지 않습니다.</p><a class="source-link" href="#install">소스로 설치</a></div>
 <div class="demo-track"><div class="demo-sticky">
 <figure class="demo" aria-label="Keymole handoff 세 동작 데모">
 <div class="menubar"><span>내 Mac</span><img src="../assets/logo.png" width="24" height="24" alt="메뉴 막대의 Keymole"></div><div class="scene ss-stage" data-step="0" data-panel="input">
@@ -35,14 +35,14 @@
 </div></div>
 </section>
 <section class="safety wrap"><div><h2>값은 Keychain에.<br>AI에게는 참조 키만.</h2><dl class="protections">
-<div><dt>Keychain에 저장하고, 한 번 더 암호화</dt><dd>2차 승인을 켜고 저장하면 Secure Enclave 키로 값을 암호화합니다.</dd></div>
+<div><dt>Keychain에 저장하고, 한 번 더 암호화</dt><dd>기본으로 켜진 2차 승인은 Secure Enclave 키로 값을 암호화합니다. Secure Enclave를 사용할 수 없으면 보호된 저장을 완료하지 않습니다.</dd></div>
 <div><dt>값을 쓰기 전, 내가 승인</dt><dd>보호된 값은 Touch ID 또는 Mac 암호로 인증해야 사용할 수 있습니다.</dd></div>
 <div><dt>채팅에 붙여 넣는 건 참조 키만</dt><dd>복사한 프롬프트에는 실제 값 대신 참조 키와 사용 지침이 들어갑니다.</dd></div>
 <div><dt>참조 키에도 유효 시간을</dt><dd>1·7·30일 중 선택하고, 필요 없어진 키는 <code>keymole revoke</code>로 폐기하세요.</dd></div>
 <div><dt>명령 출력에 나온 값도 가리기</dt><dd><code>run</code>은 기본적으로 표준 출력과 오류에서 원문과 일치하는 값을 가립니다.</dd></div>
 </dl></div><div class="route" aria-label="실제 값은 Keychain에, 참조 키는 AI에게"><img src="../assets/logo.png" width="84" height="84" alt="Keymole"><div><div><span>내 Mac · Keychain</span><strong>••••••••••••</strong></div><div><span>AI · 참조 키</span><code>km_9pzvsCIcEWgdscHNJipWHS</code></div></div></div></section>
-<section class="limits wrap"><h2>알고 써야 할 세 가지</h2><ul><li><code>apply</code> 후 파일에는 평문이 남습니다. AI가 다시 읽거나 커밋하지 않도록 해야 합니다.</li><li><code>run</code>은 원문 값만 가립니다. 인코딩된 값은 숨기지 못합니다.</li><li>승인한 명령은 값을 파일이나 네트워크로 보낼 수 있습니다. 승인 전에 명령과 경로를 확인하세요.</li></ul><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">위협 모델 읽기 ↗</a></section>
-<section class="install wrap" id="install"><div><h2>Mac용 다운로드</h2><p>Mac의 칩에 맞는 DMG를 선택하세요.<br>macOS 14 이상</p><a href="#download">Apple Silicon / Intel 선택 ↗</a></div><div><h2>소스로 설치</h2><p>Swift 6.2 Command Line Tools 필요</p><pre>git clone https://github.com/PTHy/keymole.git
+<section class="limits wrap"><h2>알고 써야 할 세 가지</h2><p>2차 승인을 끄고 저장한 값은 추가 암호화 없이 Keychain 접근 제어로만 보호되며, 기본 사용에는 승인을 요구하지 않습니다.</p><ul><li><code>apply</code> 후 파일에는 평문이 남습니다. AI가 다시 읽거나 커밋하지 않도록 해야 합니다.</li><li><code>run</code>은 원문 값만 가립니다. 인코딩된 값은 숨기지 못합니다.</li><li>승인한 명령은 값을 파일이나 네트워크로 보낼 수 있습니다. 승인 전에 명령과 경로를 확인하세요.</li></ul><a href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">위협 모델 읽기 ↗</a></section>
+<section class="install wrap" id="install"><div><h2>Mac용 다운로드</h2><p>Mac의 칩에 맞는 DMG를 선택하세요.<br>macOS 14 이상</p><p>추가 암호화와 2차 승인에는 Secure Enclave가 필요합니다. 사용할 수 없으면 보호된 저장을 완료하지 않습니다.</p><a href="#download">Apple Silicon / Intel 선택 ↗</a></div><div><h2>소스로 설치</h2><p>Swift 6.2 Command Line Tools 필요</p><pre>git clone https://github.com/PTHy/keymole.git
 cd keymole
 ./scripts/install.sh</pre><p>앱 설정의 ‘LLM 연동’에서 스킬 설치</p><p class="fallback">스킬 없이 쓸 때는 앱에 저장한 뒤 프롬프트를 복사해 AI에 전달하세요.</p><a href="https://github.com/PTHy/keymole/blob/main/README.md">설치와 사용법 ↗</a></div></section>
 </main><footer class="wrap"><a class="brand" href="#"><img src="../assets/logo.png" width="32" height="32" alt="">Keymole</a><span>macOS를 위한 오픈소스 · MIT</span><a href="https://github.com/PTHy/keymole">저장소 ↗</a></footer>
