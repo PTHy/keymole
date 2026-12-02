@@ -14,15 +14,15 @@
 <div class="menubar"><span>내 Mac</span><img src="../assets/logo.png" width="24" height="24" alt="메뉴 막대의 Keymole"></div><div class="scene ss-stage" data-step="0" data-panel="input">
 
 <div class="terminal ss-window"><div class="chrome"><span class="traffic" aria-hidden="true"><i></i><i></i><i></i></span><span>my-app — zsh</span></div><div class="terminal-viewport"><div class="transcript">
-<div class="term-line" data-at="0"><span class="term-role">AI ›</span> OPENAI_API_KEY가 필요해요.</div>
-<div class="term-line" data-at="400"><code>keymole handoff<br>"OpenAI API key"</code></div>
-<div class="term-line handoff-output" data-at="5100"><span class="term-role">AI에게는 참조 키만</span><code><b>km_9pzvsCIcEWgdscHNJipWHS</b></code></div>
+<div class="term-line ai-request" data-at="0"><span class="term-role">AI ›</span> <code>OPENAI_API_KEY</code>가 필요해요.</div>
+<div class="term-line" data-at="400"><code>keymole handoff "OpenAI API key"</code></div>
+<div class="term-line handoff-output" data-at="3900"><span class="term-role">AI에게는 참조 키만</span><code class="reference-destination reference-token">km_9pz…WHS</code></div>
 <div class="term-line" data-at="6600"><code>keymole apply .env</code></div>
-<div class="term-line apply-output" data-at="8800"><code>… replaced 1 reference key(s)<br>with real values</code></div>
-</div></div></div><span class="reference-flight" aria-hidden="true">km_…</span>
+<div class="term-line apply-output" data-at="8800"><span>… 참조 키 1개를 실제 값으로 대치함</span></div>
+</div></div></div><span class="reference-flight reference-token" aria-hidden="true">km_9pz…WHS</span>
 <div class="poster" aria-label="세 동작 완료 요약"><img src="../assets/logo.png" width="40" height="40" alt="Keymole"><ol><li><b>1 · 붙여 넣기</b><span>보안 입력 창에 ••••••••</span></li><li><b>2 · 저장</b><span>값은 Keychain · AI에는 km_ 참조 키</span></li><li><b>3 · 승인</b><span>Touch ID 또는 Mac 암호 → .env 대치</span></li></ol></div>
 <div class="frames">
-<article class="frame paste"><div class="dialog ss-card"><img src="../assets/logo.png" width="56" height="56" alt="Keymole 두더지 앱 아이콘"><div class="dialog-title">Keymole에 시크릿 저장</div><p>OpenAI API key 값을 입력하세요.<br>LLM에게는 참조 키만 전달됩니다.</p><div class="secret"><span class="input-caret" aria-hidden="true"></span><span class="masked">••••••••••••••••</span><kbd>⌘ V</kbd></div><div class="dialog-actions"><span>취소</span><span class="save">저장</span></div></div><span class="annotation handoff-route"><span>•••• → Keychain</span><span aria-hidden="true">↓</span><span><code>km_…</code> → AI</span></span></article>
+<article class="frame paste"><div class="reference-source"><code class="reference-token" aria-hidden="true">km_9pz…WHS</code></div><div class="dialog ss-card"><img src="../assets/logo.png" width="56" height="56" alt="Keymole 두더지 앱 아이콘"><div class="dialog-title">Keymole에 시크릿 저장</div><p>OpenAI API key 값을 입력하세요.<br>LLM에게는 참조 키만 전달됩니다.</p><div class="secret"><span class="input-caret" aria-hidden="true"></span><span class="masked">••••••••••••••••</span><kbd>⌘ V</kbd></div><div class="dialog-actions"><span>취소</span><span class="save">저장</span></div></div></article>
 
 <article class="frame approve"><div class="dialog approval ss-card"><svg class="fingerprint" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg><div class="dialog-title">Touch ID로 승인</div><p>OpenAI API key<br><code>keymole apply .env</code></p><span class="approval-hint">또는 Mac 암호로 인증</span><div class="done">.env에 실제 값 대치 완료</div></div><span class="annotation">파일에 넣기 전, 내가 승인</span></article>
 </div>

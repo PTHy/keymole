@@ -23,7 +23,7 @@ function surface(el,amount){
 function render(){
  raf=0;
  if(media.matches)return;
- const top=Math.min(12,innerHeight-sticky.offsetHeight-12);
+ const top=Math.min((innerHeight-sticky.offsetHeight)/2,innerHeight-sticky.offsetHeight-12);
  sticky.style.setProperty('--sticky-top',`${top}px`);
  const distance=track.offsetHeight-sticky.offsetHeight;
  const progress=clamp((top-track.getBoundingClientRect().top)/distance);
@@ -53,10 +53,14 @@ function render(){
  cursor.style.transform=`translate(${from.x+(to.x-from.x)*travel}px,${from.y+(to.y-from.y)*travel}px) scale(${1-.12*phase(t,3300,3450)*(1-phase(t,3450,3600))})`;
  cursor.style.opacity=phase(t,350,650)*(1-phase(t,3600,3900));
  const token=document.querySelector('.reference-flight');
- const start=target('.frames'),end=target('.handoff-output');
- const flight=ease(phase(t,4200,5100));
- token.style.transform=`translate(${start.x+(end.x-start.x)*flight}px,${start.y+(end.y-start.y)*flight}px)`;
- token.style.opacity=phase(t,4200,4400)*(1-phase(t,4900,5200));
+ const bounds=scene.getBoundingClientRect();
+ const source=document.querySelector('.reference-source .reference-token').getBoundingClientRect();
+ const destination=document.querySelector('.reference-destination').getBoundingClientRect();
+ const flight=ease(phase(t,4500,5700));
+ const x=source.left+(destination.left-source.left)*flight-bounds.left;
+ const y=source.top+(destination.top-source.top)*flight-bounds.top;
+ token.style.transform=`translate(${x}px,${y}px)`;
+ token.style.opacity=phase(t,4200,4350);
 }
 function schedule(){if(!raf)raf=requestAnimationFrame(render)}
 function sync(){
