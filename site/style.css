@@ -201,10 +201,10 @@ footer{flex-wrap:wrap;gap:8px}
 .handoff-output .term-role{display:block}
 .ai-request .term-role{display:inline;white-space:nowrap;margin-right:6px}
 .ai-request code{display:inline;white-space:nowrap}
-.term-line .reference-token{color:var(--color-9)}
+.term-line .reference-token{display:inline-block;color:var(--color-9)}
 .transcript{transform:none;padding-top:12px}
 .dialog p{font-size:14px}
-.reference-token{display:inline-block!important;width:max-content;padding:6px 12px;background:var(--color-23);color:var(--color-9);font:20px/1.4 var(--mono)!important;border-radius:5px;white-space:nowrap}
+.reference-token{display:inline-block;width:max-content;padding:6px 12px;background:var(--color-23);color:var(--color-9);font:20px/1.4 var(--mono)!important;border-radius:5px;white-space:nowrap}
 .reference-flight{position:absolute;top:0;left:0;z-index:4;pointer-events:none;opacity:0}
 .reference-source{position:absolute;top:-48px;left:0;width:100%;text-align:center;visibility:hidden}
 .reference-source .reference-token,.reference-destination{opacity:0}

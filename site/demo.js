@@ -65,7 +65,15 @@ function render(){
 function schedule(){if(!raf)raf=requestAnimationFrame(render)}
 function sync(){
  document.documentElement.classList.toggle('scroll-demo',!media.matches);
- if(media.matches){steps.forEach(el=>el.removeAttribute('aria-current'));lines.forEach(el=>{el.style.opacity='';el.style.transform=''});scene.classList.remove('finished');document.querySelector('.transcript').style.transform=''}
+ if(media.matches){
+  cancelAnimationFrame(raf);raf=0;
+  steps.forEach(el=>el.removeAttribute('aria-current'));
+  document.querySelectorAll('.term-line,.frame,.cursor,.reference-flight,.transcript').forEach(el=>{
+   for(const property of ['opacity','transform','visibility'])el.style.removeProperty(property);
+  });
+  scene.classList.remove('filled','pasting','clicking','saving','finished','authenticating');
+  sticky.style.removeProperty('--progress');
+ }
  else schedule();
 }
 window.addEventListener('scroll',schedule,{passive:true});
