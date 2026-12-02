@@ -57,7 +57,7 @@ After pasting the prompt, tell the AI what you want it to do with the key. When 
 
 Run `keymole handoff [LABEL]` to open a secure input dialog. Saving stores the value in Keychain and prints the same prompt as the app’s copy action to standard output. In Claude Code, running `!keymole handoff "OpenAI API key"` sends the output directly into the conversation without pasting. Canceling or saving an empty value stores nothing and exits with an error.
 
-The dialog shows the Approval setting captured when the request starts. If it is off, you must check a confirmation after reading that the value will be stored as plaintext in Keychain and can be used without approval. Saving uses that captured protection setting and lifetime. Protection failures never fall back to plaintext.
+The dialog shows the Approval setting captured when the request starts. If it is off, you must check a confirmation after reading that the value will be stored as plaintext in Keychain and can be used without approval. Saving uses the protection setting and reference key lifetime captured when the request starts. The reference key lifetime is not displayed in the dialog. Protection failures never fall back to plaintext.
 
 Each request expires after 5 minutes, closes without saving, and exits with an error. Set your AI tool’s command timeout to at least 6 minutes. For concurrent requests, match the request ID in the window with stderr. Tool cancellation and output disconnection are not detected immediately. Cancel a leftover window yourself or wait for expiry; do not enter values for a task that has ended.
 
