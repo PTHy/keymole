@@ -1,10 +1,6 @@
 const track = document.querySelector('.story-track');
 const story = track.querySelector('.story');
 const steps = [...track.querySelectorAll('.story-steps li')];
-const key = track.querySelector('.motion-key');
-const reference = track.querySelector('.motion-reference');
-const chip = reference.querySelector('.token');
-const local = track.querySelector('.motion-local');
 const media = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = value => Math.max(0, Math.min(1, value));
 function ease(progress, start, end) {
@@ -20,20 +16,13 @@ function render() {
   const progress = clamp((top - track.getBoundingClientRect().top) / (track.offsetHeight - story.offsetHeight));
   const handoff = ease(progress, .10, .40);
   const approve = ease(progress, .72, .98);
-  story.style.setProperty('--reference-label', ease(progress, .64, .82));
-  const source = key.getBoundingClientRect();
-  const target = reference.getBoundingClientRect();
-  const origin = local.getBoundingClientRect();
-  const distance = parseFloat(getComputedStyle(key).getPropertyValue('--key-distance'));
-  story.style.setProperty('--reference-label-shift', `${chip.offsetWidth - 44}px`);
-  story.style.setProperty('--reference-x', `${source.right - chip.offsetWidth - target.left - chip.offsetLeft}px`);
-  story.style.setProperty('--reference-y', `${origin.top + key.offsetTop + distance - target.top}px`);
   track.dataset.progress = progress.toFixed(5);
   story.style.setProperty('--progress', progress);
   story.style.setProperty('--handoff', handoff);
   story.style.setProperty('--approve', approve);
-  story.style.setProperty('--reference-travel', ease(progress, .38, .70));
-  story.style.setProperty('--reference-visible', ease(progress, .34, .66));
+  story.style.setProperty('--stored', ease(progress, .35, .47));
+  story.style.setProperty('--connection', ease(progress, .46, .60));
+  story.style.setProperty('--reference-visible', ease(progress, .54, .78));
   story.style.setProperty('--file-ready', ease(progress, .36, .76));
   const emphasis = [1 - handoff, handoff - approve, approve];
   steps.forEach((step, i) => {
