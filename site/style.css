@@ -290,11 +290,8 @@ p,li{text-wrap:pretty}
 .guardian-secret .token-dots{font-size:15px}
 .guardian-secret svg{width:20px;height:20px}
 .guardian-mole{position:absolute;left:20%;bottom:1%;width:78%;height:auto}
-.guardian-reference{position:absolute;right:0;bottom:17%;width:78px;height:36px}
-.guardian-reference svg{width:23px;height:23px}
 @media(max-width:900px){
  .guardian-mole{width:86%;left:14%;bottom:1%}
  .guardian-secret{left:14%;top:20%}
  .guardian-secret>.token{gap:5px;padding-inline:8px}
- .guardian-reference{bottom:17%;width:64px}
 }
