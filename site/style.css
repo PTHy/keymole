@@ -80,6 +80,7 @@ p,li{text-wrap:pretty}
 @media(max-width:600px){
 .hero-lead{min-height:clamp(360px,calc(58svh - 66px),480px);gap:32px;padding-block:48px 56px}
 h1{font-size:clamp(36px,9vw,44px);line-height:1.16}
+html[lang="ko"] h1{font-size:clamp(28px,8.9vw,44px);word-break:keep-all}
 }
 
 .limits p{font-size:14px;color:var(--muted);max-width:75ch}
