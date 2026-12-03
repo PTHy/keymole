@@ -25,7 +25,6 @@ function render() {
   story.style.setProperty('--copy-ready', ease(progress, .24, .42));
   story.style.setProperty('--chat-pasted', ease(progress, .44, .66));
   story.style.setProperty('--file-ready', ease(progress, .60, .82));
-  story.style.setProperty('--secret-press', ease(progress, 0, .10) - ease(progress, .12, .22));
   story.style.setProperty('--save-press', ease(progress, .12, .22) - ease(progress, .25, .35));
   story.style.setProperty('--save-cursor', ease(progress, .06, .20) - ease(progress, .30, .44));
   story.style.setProperty('--copy-press', ease(progress, .30, .42) - ease(progress, .46, .58));

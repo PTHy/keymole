@@ -127,7 +127,6 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 .lock-closed{opacity:var(--stored,0)}
 .flow-secret-field{display:flex;align-items:center;justify-content:space-between;height:44px;margin-top:16px;padding:6px 10px;background:var(--paper);border:1px solid var(--line);border-radius:6px}
 .flow-secret{display:flex;opacity:var(--secret,0)}
-.flow-save-row{display:flex;justify-content:flex-end;margin-top:10px}
 .flow-button{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:32px;padding:0 12px;border-radius:6px;background:var(--green);color:var(--paper);font-size:13px;white-space:nowrap;transform:translateY(calc(var(--press,0) * 2px)) scale(calc(1 - var(--press,0) * .04))}
 .flow-save{--press:var(--save-press,0);--cursor:var(--save-cursor,0)}
 .flow-copy{--press:var(--copy-press,0);--cursor:var(--copy-cursor,0)}
@@ -142,7 +141,6 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 .touch-key svg{width:28px;height:28px}
 .action-key{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0;min-width:48px;height:28px;padding:2px 6px;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;background:var(--paper);color:var(--ink);font:14px var(--sans);line-height:1;transform:translateY(calc(var(--press,0) * 2px)) scale(calc(1 - var(--press,0) * .04))}
 .action-key::after{content:"";position:absolute;inset:0;background:var(--green);border-radius:4px;opacity:calc(var(--press,0) * .16)}
-.action-secret{--press:var(--secret-press,0)}
 .action-chat{--press:var(--chat-press,0)}
 .flow-ai{height:166px;padding-bottom:16px;border-radius:12px;background:var(--dark);color:var(--color-12);overflow:hidden}
 .flow-chrome{padding:12px 20px;background:var(--color-13);color:var(--color-14);font:13px var(--sans)}
@@ -177,7 +175,6 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
  .flow-brand img{width:32px;height:32px}
  .flow-brand strong{font-size:18px}
  .flow-secret-field{margin-top:12px;height:40px}
- .flow-save-row{margin-top:8px}
  .flow-copy-row{margin-top:8px}
  .flow-auth{margin-top:10px}
  .flow-auth .touch-key{width:36px;height:36px}
