@@ -144,6 +144,8 @@ While the secret input field has focus, Keymole enables macOS secure input mode 
 
 Run `./scripts/build-dmg.sh` to build the release app and create `build/Keymole-<version>-<architecture>.dmg`. Open the DMG and drag Keymole to Applications to install it. Install the CLI under **Terminal command** and the LLM skill under **LLM integration** in the app’s settings.
 
+The universal app includes arm64 and x86_64 slices; execution on Intel hardware has not yet been verified. Packaging also creates an identical copy named `build/Keymole.dmg`. Since `release.sh` uses this packaging step too, attach `Keymole.dmg` containing the notarized app to the GitHub Release for distribution. The landing page uses `releases/latest/download/Keymole.dmg`.
+
 The default build uses ad-hoc signing. To sign with Developer ID and notarize for external distribution, set `KEYMOLE_SIGN_IDENTITY` and `KEYMOLE_NOTARY_PROFILE`, then run `./scripts/release.sh`.
 
 ## Compatibility with existing Keyhole data

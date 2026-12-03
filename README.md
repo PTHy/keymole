@@ -144,6 +144,8 @@ env 파일은 한 줄에 `NAME=value` 하나씩 읽습니다. 빈 줄과 `#`으�
 
 `./scripts/build-dmg.sh`를 실행하면 릴리스 앱과 `build/Keymole-<버전>-<아키텍처>.dmg`를 만듭니다. DMG 안에서 Keymole을 Applications로 드래그해 설치합니다. CLI는 앱 설정의 “터미널 명령”에서, LLM 스킬은 “LLM 연동”에서 설치합니다.
 
+유니버설 앱에는 arm64와 x86_64가 포함됩니다. Intel 실기 실행은 아직 검증하지 않았습니다. 같은 DMG의 고정 이름 복사본 `build/Keymole.dmg`도 생성됩니다. `release.sh`도 이 패키징 단계를 사용하므로, 배포할 때 공증된 앱을 포함한 `Keymole.dmg`를 GitHub Release에 첨부하세요. 랜딩의 다운로드 주소는 `releases/latest/download/Keymole.dmg`입니다.
+
 기본 빌드는 ad-hoc 서명입니다. 외부 배포용 Developer ID 서명·공증은 `KEYMOLE_SIGN_IDENTITY`와 `KEYMOLE_NOTARY_PROFILE`을 설정하고 `./scripts/release.sh`를 실행합니다.
 
 ## 이전 Keyhole 데이터와의 호환

@@ -23,7 +23,7 @@ Keymole is a macOS menu bar app and CLI for storing secrets in Keychain and givi
 ## Compatibility and behavior
 
 - Minimum runtime: macOS 14 Sonoma. Keep `Package.swift` and `LSMinimumSystemVersion` in `Resources/Info.plist` aligned. Use availability checks for newer APIs.
-- Build tools: Swift 6.2 and a recent macOS SDK. Current DMGs use the build machine's architecture; do not describe an arm64 artifact as supporting Intel.
+- Build tools: Swift 6.2 and a recent macOS SDK. Build scripts combine arm64 and x86_64 into a universal app and DMG. Verify both slices with lipo; Intel hardware execution is not yet verified.
 - Current identifiers: app `Keymole`, CLI `keymole`, bundle `com.eoadal.keymole`, Keychain service `keymole`, reference prefix `km_`.
 - Existing Keyhole identifiers appear only for data, settings, encryption, and installation compatibility. Preserve this behavior unless the user explicitly authorizes dropping it. Keep creation dates, lifetimes, protection metadata, and encrypted payloads intact during metadata migration.
 - Saving and copying are separate actions. Prompt copying includes references and instructions, never the secret. Hidden input cannot be copied or cut. A label saves on Enter or focus loss; clicking the saved label or choosing the list row's rename action edits it again.

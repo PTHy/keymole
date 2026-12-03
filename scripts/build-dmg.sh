@@ -23,4 +23,6 @@ if [ -n "${KEYMOLE_SIGN_IDENTITY:-}" ]; then
     codesign --force --sign "$KEYMOLE_SIGN_IDENTITY" --timestamp "$DMG"
 fi
 hdiutil verify "$DMG"
+cp "$DMG" "$ROOT/build/Keymole.dmg"
 echo "$DMG"
+echo "$ROOT/build/Keymole.dmg"
