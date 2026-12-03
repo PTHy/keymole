@@ -98,7 +98,7 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 .story-title{display:flex;gap:12px;align-items:baseline}
 .story-title>span{color:var(--green);font:14px var(--mono)}
 .story-title h2{margin:0;font-size:28px}
-.story-caption{font-size:18px;margin:0 0 24px;color:var(--green)}
+.story-caption{height:30px;font-size:18px;line-height:30px;margin:0 0 24px;color:var(--green)}
 .story-scene{height:340px;display:flex;align-items:center;justify-content:center;gap:40px;max-width:900px;margin:auto}
 .story-scene>div{min-width:0}
 .story-browser,.story-file,.story-ai{width:420px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--color-8)}
@@ -138,7 +138,7 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
  .story-steps li{font-size:18px;gap:6px}
  .story-steps li>span{font-size:11px}
  .story-progress{margin:16px 0 20px}
- .story-caption{font-size:14px;margin-bottom:16px}
+ .story-caption{height:44px;font-size:14px;line-height:22px;margin-bottom:16px}
  .story-scene{height:380px;flex-direction:column;gap:20px}
  .story-request{margin:0;max-width:none;font-size:18px}
  .story-request b{display:inline;margin-right:12px}
@@ -160,8 +160,11 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 .story-live{display:none}
 .scroll-demo .story-grid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .scroll-demo .story-live{display:block}
-.motion-caption{height:30px;overflow:hidden;margin-bottom:24px;color:var(--green)}
-.motion-caption p{height:30px;line-height:30px;margin:0;font-size:18px;white-space:nowrap}
+.motion-caption{position:relative;height:30px;margin-bottom:24px;color:var(--green)}
+.motion-caption p{position:absolute;inset:0;line-height:30px;margin:0;font-size:18px;opacity:var(--caption)}
+.motion-caption p:nth-child(1){--caption:calc(1 - var(--handoff,0))}
+.motion-caption p:nth-child(2){--caption:calc(var(--handoff,0) - var(--approve,0))}
+.motion-caption p:nth-child(3){--caption:var(--approve,0)}
 .motion-stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;max-width:900px;margin:auto;align-items:start}
 .motion-local{position:relative;height:334px}
 .motion-source{height:88px;border:1px solid var(--line);border-radius:12px;background:var(--color-8);padding:12px 20px;display:flex;justify-content:space-between;align-items:flex-start}
@@ -188,8 +191,8 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 .motion-value>div{transform:translateY(calc(var(--approve,0) * -30px))}
 .motion-value code{display:block;line-height:30px;font-size:20px;color:var(--color-35)}
 @media(max-width:600px){
- .motion-caption{margin-bottom:16px}
- .motion-caption p{font-size:14px}
+ .motion-caption{height:44px;margin-bottom:16px}
+ .motion-caption p{font-size:14px;line-height:22px}
  .motion-stage{grid-template-columns:1fr;gap:16px}
  .motion-local{height:224px}
  .motion-source{height:68px;padding:8px 16px}
