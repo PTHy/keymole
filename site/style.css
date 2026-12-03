@@ -280,22 +280,21 @@ p,li{text-wrap:pretty}
  .token-file-row>small{font-size:11px}
 }
 
-.boundary-figure{position:relative;width:100%;max-width:560px;height:360px;margin:0 auto;align-self:center}
-.boundary-mac{position:absolute;left:0;top:20px;bottom:10px;width:64%;border:1px solid var(--line);border-right:0;border-radius:16px 0 0 16px}
-.boundary-mac::before,.boundary-mac::after{content:"";position:absolute;right:0;width:1px;background:var(--green)}
-.boundary-mac::before{top:0;height:84px}
-.boundary-mac::after{top:120px;bottom:0}
-.boundary-label{position:absolute;top:14px;left:16px;color:var(--muted);font-size:14px}
-.boundary-mole{position:absolute;width:clamp(170px,38vw,210px);max-width:56%;height:auto;left:32%;top:130px;transform:translateX(-50%)}
-.boundary-secret{position:absolute;left:32%;top:292px;transform:translateX(-50%)}
-.boundary-ai{position:absolute;right:0;top:76px;width:32%;height:100px}
-.boundary-ai>.boundary-label{top:-38px;left:50%;transform:translateX(-50%)}
-.boundary-ai>svg{display:block;width:100%;height:100%;stroke:var(--muted);stroke-width:1;vector-effect:non-scaling-stroke}
-.boundary-crossing{position:absolute;left:43%;right:calc(16% + 42px);top:122px;height:2px;background:var(--green)}
-.boundary-crossing::after{content:"";position:absolute;right:0;top:-4px;width:8px;height:8px;border-top:2px solid var(--green);border-right:2px solid var(--green);transform:rotate(45deg)}
-.boundary-reference{position:absolute;left:84%;top:109px;transform:translateX(-50%);width:74px}
-@media(max-width:600px){
- .boundary-figure{height:350px;margin-top:8px}
- .boundary-mole{top:140px}
- .boundary-secret{top:290px}
+.guardian-figure{position:relative;width:100%;max-width:560px;aspect-ratio:500/420;margin:0 auto;align-self:center}
+.guardian-vault{position:absolute;inset:0;width:100%;height:100%}
+.vault-shell,.vault-feet,.vault-hinges{fill:var(--green)}
+.vault-door{fill:var(--paper)}
+.vault-wheel{fill:none;stroke:var(--green);stroke-width:5;stroke-linecap:round}
+.guardian-secret{position:absolute;left:15%;top:29%}
+.guardian-secret>.token{height:36px;padding-inline:12px;gap:8px}
+.guardian-secret .token-dots{font-size:15px}
+.guardian-secret svg{width:20px;height:20px}
+.guardian-mole{position:absolute;left:20%;bottom:1%;width:78%;height:auto}
+.guardian-reference{position:absolute;right:0;bottom:17%;width:78px;height:36px}
+.guardian-reference svg{width:23px;height:23px}
+@media(max-width:900px){
+ .guardian-mole{width:86%;left:14%;bottom:1%}
+ .guardian-secret{left:14%;top:20%}
+ .guardian-secret>.token{gap:5px;padding-inline:8px}
+ .guardian-reference{bottom:17%;width:64px}
 }
