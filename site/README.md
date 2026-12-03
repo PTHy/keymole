@@ -24,14 +24,13 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "$preview"
 
 ### DMG 다운로드 계약
 
-히어로의 칩 선택은 자동 감지를 사용하지 않으며 Apple Silicon을 기본 선택으로 표시합니다. JavaScript 없이도 두 칩을 선택할 수 있습니다. 다운로드 주소는 다음으로 고정합니다.
+다운로드는 칩 선택 없이 유니버설 DMG 하나를 사용합니다.
 
-- Apple Silicon: `https://github.com/PTHy/keymole/releases/latest/download/Keymole-arm64.dmg`
-- Intel: `https://github.com/PTHy/keymole/releases/latest/download/Keymole-x86_64.dmg`
+- `https://github.com/PTHy/keymole/releases/latest/download/Keymole.dmg`
 
-릴리스에 두 파일이 올라오기 전에는 404가 반환됩니다. 랜딩은 이 응답을 숨기거나 대체 파일을 제공하지 않으며 공증 완료를 주장하지 않습니다. `scripts/build-dmg.sh`는 현재 `Keymole-<버전>-<arch>.dmg`를 만들고 빌드 머신 아키텍처만 지원하므로, 배포 담당자가 각 아키텍처에서 빌드·서명·공증을 검증한 뒤 위 고정 파일명으로 릴리스에 첨부해야 합니다.
+`scripts/build-app.sh`는 arm64와 x86_64를 합치고, `scripts/build-dmg.sh`는 버전 파일과 동일한 `build/Keymole.dmg` 복사본을 만듭니다. `scripts/release.sh`의 서명·공증 흐름을 완료한 뒤 `Keymole.dmg`를 릴리스에 첨부하세요. 게시 전에는 링크가 404를 반환하며 랜딩은 공증 완료를 주장하지 않습니다. Intel 실기 실행은 아직 검증하지 않았습니다.
 
-The chip selector defaults to Apple Silicon without detecting the visitor’s hardware and works without JavaScript. Release assets must use the fixed names `Keymole-arm64.dmg` and `Keymole-x86_64.dmg` at the URLs above. Links return 404 until those assets are published; the site neither hides that response nor claims notarization is complete. The current packaging script produces `Keymole-<version>-<arch>.dmg` for the build machine’s architecture. Release maintainers must build, sign, verify notarization for each architecture, and attach both assets under the fixed names.
+The download uses one universal DMG without a chip selector. The build script combines arm64 and x86_64; packaging produces both a versioned file and an identical `build/Keymole.dmg` copy. Complete the signing and notarization flow in `scripts/release.sh`, then attach `Keymole.dmg` to the release. The link returns 404 until published; the landing page does not claim completed notarization. Execution on Intel hardware has not yet been verified.
 
 `.github/workflows/pages.yml`은 빌드 없이 `site/`를 업로드합니다. main의 site 변경 또는 수동 실행이 배포를 시작합니다. 공개 전에 배포 대상 main에 handoff 기능이 포함됐는지 별도로 확인하세요.
 
