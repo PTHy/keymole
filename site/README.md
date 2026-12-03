@@ -26,7 +26,9 @@ CSS·JS의 내용이 바뀌면 두 HTML의 자원 URL에 있는 v 쿼리 값을 
 
 ### DMG 다운로드 계약
 
-다운로드는 칩 선택 없이 유니버설 DMG 하나를 사용합니다.
+현재 헤더·히어로 버튼은 소스 설치 섹션(`#install`)으로 연결됩니다. 릴리스 다운로드는 칩 선택 없이 유니버설 DMG 하나를 사용합니다.
+
+`Keymole.dmg` 게시 후 저장소 루트에서 `python3 site/set-install-mode.py dmg`를 실행하면 두 언어의 헤더·히어로 문구와 링크가 함께 복원되며, `source`로 실행하면 소스 설치 안내로 돌아갑니다.
 
 - `https://github.com/PTHy/keymole/releases/latest/download/Keymole.dmg`
 
