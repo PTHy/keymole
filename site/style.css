@@ -173,8 +173,6 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 .motion-vault{position:absolute;top:104px;width:100%;height:230px;border:1px solid var(--line);border-radius:12px;background:var(--color-8);padding:16px 20px}
 .motion-brand{display:flex;align-items:center;gap:10px}
 .motion-brand strong{font-size:20px}
-.motion-keychain{display:block;font-size:13px;color:var(--muted);margin-top:10px}
-.motion-vault>small{display:block;font-size:12px;color:var(--muted);margin-top:38px;opacity:var(--handoff,0)}
 .motion-key{position:absolute;top:44px;right:20px;font-size:24px;line-height:30px;letter-spacing:4px;color:var(--green);transform:translateY(calc(var(--handoff,0) * 146px))}
 .motion-auth{display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--green);opacity:var(--approve,0);transform:translateY(calc((1 - var(--approve,0)) * 6px))}
 .motion-auth svg{width:28px;height:28px;flex-shrink:0}
@@ -201,8 +199,6 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
  .motion-brand{gap:8px}
  .motion-brand img{width:28px;height:28px}
  .motion-brand strong{font-size:18px}
- .motion-keychain{margin-top:2px;font-size:12px}
- .motion-vault>small{margin-top:26px;font-size:11px}
  .motion-auth{position:absolute;bottom:8px;left:16px;right:16px;margin:0;gap:6px}
  .motion-auth svg{width:22px;height:22px}
  .motion-auth span{font-size:12px}
@@ -256,7 +252,6 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 .motion-storage-status{position:absolute;left:20px;right:20px;bottom:72px;display:flex;align-items:center;gap:8px;color:var(--green);opacity:var(--stored,0)}
 .motion-storage-status svg,.stored-static svg{width:24px;height:24px;flex-shrink:0}
 .motion-storage-status strong{font-size:14px;font-weight:600}
-.motion-vault>small{position:absolute;left:20px;bottom:48px;margin:0;opacity:var(--stored,0)}
 .motion-auth{position:absolute;left:20px;right:20px;bottom:16px;margin:0}
 .motion-bridge{position:absolute;left:calc(50% - 24px);top:208px;width:48px;height:2px;background:var(--line)}
 .motion-bridge::before,.motion-bridge::after{content:"";position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--green);opacity:var(--connection,0)}
@@ -272,7 +267,6 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
  .motion-storage-status{left:16px;right:16px;bottom:62px;gap:6px}
  .motion-storage-status strong{font-size:13px}
  .motion-storage-status svg{width:22px;height:22px}
- .motion-vault>small{left:16px;bottom:40px}
  .motion-auth{left:16px;right:16px;bottom:8px}
  .motion-bridge{top:252px;left:calc(50% - 1px);width:2px;height:16px}
  .motion-bridge>span{transform:scaleY(var(--connection,0));transform-origin:top}
@@ -296,4 +290,69 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
  .guardian-mole{width:86%;left:14%;bottom:1%}
  .guardian-secret{left:14%;top:20%}
  .guardian-secret>.token{gap:5px;padding-inline:8px}
+}
+
+.motion-caption,.story-caption{height:60px}
+.motion-local{height:464px}
+.motion-vault{height:360px;padding:16px 20px;opacity:var(--dialog,0)}
+.handoff-dialog{text-align:left}
+.handoff-dialog .motion-brand{gap:8px}
+.handoff-dialog .motion-brand strong{font-size:16px;line-height:1.3}
+.handoff-dialog .motion-brand img{width:36px;height:36px;flex-shrink:0}
+.handoff-dialog .storage-lock{flex-shrink:0;width:24px;height:24px}
+.handoff-info{font-size:12px;line-height:18px;margin:12px 0 8px;height:36px}
+.handoff-protection{font-size:11px;line-height:16px;color:var(--muted);margin:0 0 12px;height:32px}
+.handoff-field{height:40px;border:1px solid var(--line);border-radius:6px;display:flex;align-items:center;gap:8px;padding:4px 8px;background:var(--paper)}
+.handoff-field>span:first-child{font-size:12px;color:var(--muted)}
+.handoff-field .action-key{margin-left:auto}
+.handoff-buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;font-size:13px;line-height:30px}
+.demo-cancel,.demo-save{display:inline-block;min-width:64px;text-align:center;border-radius:6px;padding:0 12px}
+.demo-cancel{background:var(--paper);border:1px solid var(--line)}
+.demo-save{position:relative;background:var(--green);color:var(--paper);transform:translateY(calc(var(--save-press,0) * 2px)) scale(calc(1 - var(--save-press,0) * .04))}
+.demo-cursor{position:absolute;width:22px;height:26px;right:3px;top:16px;color:var(--dark);opacity:var(--cursor,0);transform:translate(calc((1 - var(--cursor,0)) * 12px),calc((1 - var(--cursor,0)) * 10px))}
+.motion-storage-status{bottom:66px}
+.motion-auth{bottom:14px;opacity:var(--approve,0);transform:none}
+.touch-key{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--paper);transform:scale(calc(1 - var(--touch-press,0) * .08))}
+.touch-key svg{width:28px;height:28px;color:var(--green)}
+.motion-key{right:20px;transform:none}
+.handoff-secret{display:flex;margin-left:auto;opacity:var(--pasted,0)}
+.handoff-field .handoff-secret+.action-key{margin-left:0}
+.motion-bridge{top:310px}
+.motion-terminal{height:464px}
+.motion-file{margin-top:96px}
+.action-key,.motion-source .action-key,.story-secret .action-key{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:48px;height:28px;padding:2px 6px;border:1px solid var(--line);border-bottom-width:3px;border-radius:5px;background:var(--paper);color:var(--ink);font:14px var(--sans);line-height:1;transform:translateY(calc(var(--press,0) * 2px)) scale(calc(1 - var(--press,0) * .04))}
+.action-copy{--press:var(--copy-press,0)}
+.action-paste{--press:var(--paste-press,0)}
+.action-key::after{content:"";position:absolute;inset:0;background:var(--green);border-radius:4px;opacity:calc(var(--press,0) * .16)}
+.story-storage{width:420px}
+.handoff-static{position:relative;min-height:352px;padding:16px 20px;border:1px solid var(--line);border-radius:12px;background:var(--color-8);--stored:1;--cursor:1}
+.handoff-static .handoff-field>span:first-child{display:none}
+.handoff-static .motion-storage-status{bottom:24px}
+.handoff-static .motion-auth{display:none}
+.story-cell[data-cell="1"] .story-scene{height:380px}
+.story-auth .touch-key{width:80px;height:80px}
+.story-auth .touch-key svg{width:54px;height:54px}
+@media(max-width:600px){
+ .motion-caption,.story-caption{height:44px}
+ .motion-local{height:402px}
+ .motion-vault{height:322px;padding:10px 12px}
+ .handoff-dialog .motion-brand strong{font-size:14px}
+ .handoff-dialog .motion-brand img{width:28px;height:28px}
+ .handoff-dialog .storage-lock{width:20px;height:20px}
+ .handoff-info{font-size:11px;line-height:16px;height:32px;margin-top:8px}
+ .handoff-protection{font-size:10px;line-height:15px;height:30px;margin-bottom:8px}
+ .handoff-field{padding:4px 6px}
+ .handoff-field>span:first-child{font-size:11px}
+ .motion-source{height:72px}
+ .motion-key{top:40px;right:16px;transform:none}
+ .handoff-buttons{margin-top:10px}
+ .motion-storage-status{left:12px;right:12px;bottom:64px}
+ .motion-auth{left:12px;bottom:12px}
+ .motion-auth .touch-key{width:36px;height:36px}
+ .motion-bridge{top:402px}
+ .motion-terminal{height:250px}
+ .motion-file{margin-top:14px}
+ .handoff-static{min-height:308px;padding:12px}
+ .story-cell[data-cell="1"] .story-scene{height:auto;min-height:490px}
+ .story-storage{width:100%;max-width:420px}
 }

@@ -20,10 +20,17 @@ function render() {
   story.style.setProperty('--progress', progress);
   story.style.setProperty('--handoff', handoff);
   story.style.setProperty('--approve', approve);
-  story.style.setProperty('--stored', ease(progress, .35, .47));
-  story.style.setProperty('--connection', ease(progress, .46, .60));
-  story.style.setProperty('--reference-visible', ease(progress, .54, .78));
-  story.style.setProperty('--file-ready', ease(progress, .36, .76));
+  story.style.setProperty('--stored', ease(progress, .48, .62));
+  story.style.setProperty('--connection', ease(progress, .56, .72));
+  story.style.setProperty('--reference-visible', ease(progress, .62, .80));
+  story.style.setProperty('--file-ready', ease(progress, .45, .85));
+  story.style.setProperty('--copy-press', ease(progress, 0, .10) - ease(progress, .14, .24));
+  story.style.setProperty('--paste-press', ease(progress, .20, .32) - ease(progress, .36, .46));
+  story.style.setProperty('--save-press', ease(progress, .38, .50) - ease(progress, .54, .66));
+  story.style.setProperty('--cursor', ease(progress, .28, .44));
+  story.style.setProperty('--touch-press', ease(progress, .72, .84) - ease(progress, .88, 1));
+  story.style.setProperty('--dialog', ease(progress, .02, .44));
+  story.style.setProperty('--pasted', ease(progress, .22, .40));
   const emphasis = [1 - handoff, handoff - approve, approve];
   steps.forEach((step, i) => {
     step.style.setProperty('--emphasis', emphasis[i]);
