@@ -1,42 +1,43 @@
-const track=document.querySelector('.demo-track');
-const sticky=document.querySelector('.demo-sticky');
-const chapters=[...document.querySelectorAll('.demo-chapter')];
-const media=matchMedia('(prefers-reduced-motion: reduce)');
-let raf=0;
-function render(){
- raf=0;
- if(media.matches)return;
- const top=Math.max(12,(innerHeight-sticky.offsetHeight)/2);
- sticky.style.setProperty('--sticky-top',`${top}px`);
- const distance=track.offsetHeight-sticky.offsetHeight;
- const progress=Math.max(0,Math.min(1,(top-track.getBoundingClientRect().top)/distance));
- const step=Math.min(2,Math.floor(progress*3));
- track.dataset.progress=progress.toFixed(5);
- track.dataset.step=step;
- chapters.forEach((chapter,i)=>{
-  chapter.classList.toggle('current',i===step);
-  chapter.setAttribute('aria-hidden',String(i!==step));
-  const amount=Math.max(0,Math.min(1,(progress*3-i)/.4));
-  const effect=chapter.querySelector('[data-effect]');
-  effect.style.opacity=amount;
-  effect.style.transform=`translateY(${(1-amount)*6}px)`;
- });
-}
-function schedule(){if(!raf)raf=requestAnimationFrame(render)}
-function sync(){
- document.documentElement.classList.toggle('scroll-demo',!media.matches);
- document.querySelector('.demo-chapters').tabIndex=media.matches?0:-1;
- if(media.matches){
-  cancelAnimationFrame(raf);raf=0;
-  chapters.forEach(chapter=>{
-   chapter.removeAttribute('aria-hidden');
-   chapter.querySelector('[data-effect]').removeAttribute('style');
+const track = document.querySelector('.story-track');
+const story = track.querySelector('.story');
+const cells = [...track.querySelectorAll('.story-cell')];
+const steps = [...track.querySelectorAll('.story-steps li')];
+const media = matchMedia('(prefers-reduced-motion: reduce)');
+const clamp = value => Math.max(0, Math.min(1, value));
+let frame = 0;
+function render() {
+  frame = 0;
+  if (media.matches) return;
+  const top = Math.max(16, (innerHeight - story.offsetHeight) / 2);
+  story.style.setProperty('--story-top', `${top}px`);
+  const progress = clamp((top - track.getBoundingClientRect().top) / (track.offsetHeight - story.offsetHeight));
+  const step = Math.min(2, Math.floor(progress * 3));
+  track.dataset.progress = progress.toFixed(5);
+  track.dataset.step = step;
+  story.style.setProperty('--progress', progress);
+  cells.forEach((cell, i) => {
+    cell.classList.toggle('current', i === step);
+    cell.setAttribute('aria-hidden', String(i !== step));
+    cell.style.setProperty('--arrival', clamp((progress * 3 - i) * 2));
+    if (i === step) steps[i].setAttribute('aria-current', 'step');
+    else steps[i].removeAttribute('aria-current');
   });
- }else render();
 }
-window.addEventListener('scroll',schedule,{passive:true});
-window.addEventListener('resize',schedule,{passive:true});
-window.addEventListener('pageshow',schedule);
-media.addEventListener('change',sync);
-new ResizeObserver(schedule).observe(sticky);
+function schedule() {
+  if (!frame) frame = requestAnimationFrame(render);
+}
+function sync() {
+  document.documentElement.classList.toggle('scroll-demo', !media.matches);
+  if (media.matches) {
+    cells.forEach(cell => {
+      cell.removeAttribute('aria-hidden');
+      cell.removeAttribute('style');
+    });
+  } else render();
+}
+addEventListener('scroll', schedule, { passive: true });
+addEventListener('resize', schedule, { passive: true });
+addEventListener('pageshow', schedule);
+media.addEventListener('change', sync);
+new ResizeObserver(schedule).observe(story);
 sync();
