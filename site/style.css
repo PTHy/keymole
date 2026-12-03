@@ -22,9 +22,8 @@ nav a,footer a{min-height:44px;display:inline-flex;align-items:center}
 .button{display:inline-block;background:var(--green);color:var(--color-8);border-radius:999px;padding:10px 20px;font-weight:650}
 .button:hover{background:var(--color-9)}
 .button:active{transform:translateY(1px)}
-.intro{display:flex;justify-content:space-between;gap:32px;align-items:center;padding:28px 0 32px}
 h1,h2{text-wrap:balance}
-h1{font-size:clamp(32px,3.6vw,50px);font-weight:600;letter-spacing:-.04em;line-height:1.22;margin:0}
+h1{font-size:clamp(48px,5.4vw,78px);font-weight:600;letter-spacing:-.04em;line-height:1.12;margin:0}
 h1 span{color:var(--green)}
 code,pre{font-family:var(--mono)}
 code{font-size:.86em}
@@ -61,8 +60,6 @@ header .brand{padding-block:5px;margin-block:-5px}
 nav{font-size:12px;gap:12px}
 nav>a[href*="github"]{display:none}
 .small{padding:8px 12px}
-.intro{display:block;padding:8px 0 12px}
-h1{font-size:31px}
 .safety,.install{grid-template-columns:minmax(0,1fr);padding-block:50px;gap:22px}
 .safety{padding-top:48px}
 h2{font-size:29px}
@@ -76,12 +73,13 @@ footer{flex-wrap:wrap;gap:8px}
 
 p,li{text-wrap:pretty}
 
-.intro{display:block;text-align:center;padding:44px 0 24px}
-.download{text-align:center;padding-bottom:64px;scroll-margin-top:24px}
+.hero-lead{min-height:calc(80svh - 88px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding-block:64px 96px}
+.intro{text-align:center;width:100%}
+.download{text-align:center;scroll-margin-top:24px}
 .download>.button{min-width:252px;padding:14px 24px;font-size:18px;text-decoration:none}
 @media(max-width:600px){
-.intro{padding:28px 0 22px}
-.download{padding-bottom:40px}
+.hero-lead{min-height:clamp(360px,calc(58svh - 66px),480px);gap:32px;padding-block:48px 56px}
+h1{font-size:clamp(36px,9vw,44px);line-height:1.16}
 }
 
 .limits p{font-size:14px;color:var(--muted);max-width:75ch}
