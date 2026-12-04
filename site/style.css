@@ -73,13 +73,13 @@ footer{flex-wrap:wrap;gap:8px}
 
 p,li{text-wrap:pretty}
 
-.hero-lead{display:flex;flex-direction:column;align-items:center;gap:32px;padding-block:64px}
+.hero-lead{display:flex;flex-direction:column;align-items:center;gap:32px;padding-block:clamp(88px,12svh,112px)}
 .hero-mascot{width:90px;height:90px;flex-shrink:0}
 .intro{text-align:center;width:100%;max-width:1000px}
 .download{text-align:center;scroll-margin-top:24px}
 .download>.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:40px;font-size:14px;font-weight:500;line-height:1;text-decoration:none}
 @media(max-width:600px){
-.hero-lead{padding-block:28px 48px}
+.hero-lead{padding-block:40px 64px}
 html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 }
 
@@ -88,15 +88,13 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 
 .story{margin:0;background:var(--paper);padding:24px 0}
 .story-steps{display:none;list-style:none;padding:0;margin:0;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.story-steps li{font-size:28px;font-weight:500;display:flex;gap:12px;align-items:baseline;color:color-mix(in srgb,var(--green) calc(var(--emphasis,0) * 100%),var(--muted))}
-.story-steps li>span{font:14px var(--mono)}
+.story-steps li{font-size:28px;font-weight:500;display:flex;justify-content:center;text-align:center;color:color-mix(in srgb,var(--green) calc(var(--emphasis,0) * 100%),var(--muted))}
 .story-progress{display:none;height:2px;background:var(--line);margin:20px 0 24px}
 .story-progress>span{display:block;height:100%;background:var(--green);transform:scaleX(var(--progress,0));transform-origin:left}
 .story-grid{display:grid;gap:48px}
-.story-title{display:flex;gap:12px;align-items:baseline}
-.story-title>span{font:14px var(--mono);color:var(--green)}
+.story-title{display:flex;justify-content:center;text-align:center}
 .story-title h2{margin:0;font-size:28px}
-.story-caption,.motion-caption{height:60px;margin:0 0 24px;color:var(--green);font-size:18px;line-height:30px}
+.story-caption,.motion-caption{text-align:center;height:60px;margin:0 0 24px;color:var(--green);font-size:18px;line-height:30px}
 .motion-caption{position:relative}
 .motion-caption p{font-size:inherit;line-height:inherit;position:absolute;inset:0;margin:0;opacity:var(--caption)}
 .motion-caption p:nth-child(1){--caption:var(--caption-save,1)}
@@ -161,8 +159,7 @@ html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 @media(max-width:600px){
  .story{padding:16px 0}
  .story-steps{gap:8px}
- .story-steps li{font-size:18px;gap:6px;white-space:nowrap}
- .story-steps li>span{font-size:12px}
+ .story-steps li{font-size:18px;white-space:nowrap}
  .story-progress{margin:16px 0 20px}
  .story-caption,.motion-caption{height:44px;font-size:14px;line-height:22px;margin-bottom:16px}
  .flow-stage{grid-template-columns:1fr;gap:16px}
