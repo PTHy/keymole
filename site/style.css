@@ -73,13 +73,13 @@ footer{flex-wrap:wrap;gap:8px}
 
 p,li{text-wrap:pretty}
 
-.hero-lead{display:flex;flex-direction:column;align-items:center;gap:32px;padding-block:clamp(88px,12svh,112px)}
+.hero-lead{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;min-height:calc(100svh - 112px);padding-block:clamp(120px,17svh,180px)}
 .hero-mascot{width:90px;height:90px;flex-shrink:0}
 .intro{text-align:center;width:100%;max-width:1000px}
 .download{text-align:center;scroll-margin-top:24px}
 .download>.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:40px;font-size:14px;font-weight:500;line-height:1;text-decoration:none}
 @media(max-width:600px){
-.hero-lead{padding-block:40px 64px}
+.hero-lead{min-height:0;padding-block:64px 88px}
 html[lang="ko"] h1{font-size:clamp(28px,8.9vw,32px);word-break:keep-all}
 }
 
