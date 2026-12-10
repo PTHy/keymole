@@ -18,7 +18,7 @@ struct MenuView: View {
     private let ticker = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     private var history: [SecretRef] {
-        model.refs.filter { $0.token != model.saved?.token }
+        model.refs
     }
 
     var body: some View {

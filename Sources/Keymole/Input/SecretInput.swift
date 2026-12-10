@@ -63,7 +63,8 @@ final class SecretInputView: NSView {
 
     private var characters: [Character] = []
     private var caret = 0
-    private var allSelected = false
+    private var selectionAnchor = 0
+    private var selection: Range<Int> { min(selectionAnchor, caret)..<max(selectionAnchor, caret) }
     private var caretVisible = true
     private var blinkTimer: Timer?
     private var focusToken: Int?
@@ -90,7 +91,7 @@ final class SecretInputView: NSView {
         guard String(characters) != text else { return }
         characters = Array(text)
         caret = characters.count
-        allSelected = false
+        selectionAnchor = caret
         needsDisplay = true
     }
 
@@ -136,7 +137,7 @@ final class SecretInputView: NSView {
         updateSecureInput()
         InputSourceGuard.restore()
         setCaretBlinking(false)
-        allSelected = false
+        selectionAnchor = caret
         onFocusChange(false)
     }
 
@@ -172,11 +173,19 @@ final class SecretInputView: NSView {
         window?.makeFirstResponder(self)
         beginFocus()
         if event.clickCount >= 2 {
-            allSelected = !characters.isEmpty
+            selectionAnchor = 0
+            caret = characters.count
         } else {
-            allSelected = false
-            caret = caretIndex(forX: convert(event.locationInWindow, from: nil).x)
+            let index = caretIndex(forX: convert(event.locationInWindow, from: nil).x)
+            if !event.modifierFlags.contains(.shift) { selectionAnchor = index }
+            caret = index
         }
+        showCaret()
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard isEnabled else { return }
+        caret = caretIndex(forX: convert(event.locationInWindow, from: nil).x)
         showCaret()
     }
 
@@ -200,9 +209,9 @@ final class SecretInputView: NSView {
         case 117:
             deleteForward()
         case 123:
-            moveCaret(to: allSelected ? 0 : caret - 1)
+            moveCaret(to: selection.isEmpty || flags.contains(.shift) ? caret - 1 : selection.lowerBound, extending: flags.contains(.shift))
         case 124:
-            moveCaret(to: allSelected ? characters.count : caret + 1)
+            moveCaret(to: selection.isEmpty || flags.contains(.shift) ? caret + 1 : selection.upperBound, extending: flags.contains(.shift))
         default:
             insert(event.characters ?? "")
         }
@@ -223,15 +232,16 @@ final class SecretInputView: NSView {
             let text = pasteboard.string(forType: .string)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             insert(text)
         case "a":
-            allSelected = !characters.isEmpty
+            selectionAnchor = 0
+            caret = characters.count
             showCaret()
         case "c":
-            guard isRevealed, allSelected else { return }
-            SecretClipboard.copy(String(characters))
+            guard isRevealed, !selection.isEmpty else { return }
+            SecretClipboard.copy(String(characters[selection]))
         case "x":
-            guard isRevealed, allSelected else { return }
-            SecretClipboard.copy(String(characters))
-            replaceAll(with: [])
+            guard isRevealed, !selection.isEmpty else { return }
+            SecretClipboard.copy(String(characters[selection]))
+            replaceSelection(with: [])
         default:
             break
         }
@@ -244,38 +254,35 @@ final class SecretInputView: NSView {
             }
         }
         guard !accepted.isEmpty else { return }
-        if allSelected {
-            replaceAll(with: Array(accepted))
-            return
-        }
-        characters.insert(contentsOf: accepted, at: caret)
-        caret += accepted.count
-        textChanged()
+        replaceSelection(with: Array(accepted))
     }
 
     private func deleteBackward() {
-        if allSelected {
-            replaceAll(with: [])
+        if !selection.isEmpty {
+            replaceSelection(with: [])
         } else if caret > 0 {
             caret -= 1
             characters.remove(at: caret)
+            selectionAnchor = caret
             textChanged()
         }
     }
 
     private func deleteForward() {
-        if allSelected {
-            replaceAll(with: [])
+        if !selection.isEmpty {
+            replaceSelection(with: [])
         } else if caret < characters.count {
             characters.remove(at: caret)
+            selectionAnchor = caret
             textChanged()
         }
     }
 
-    private func replaceAll(with replacement: [Character]) {
-        characters = replacement
-        caret = replacement.count
-        allSelected = false
+    private func replaceSelection(with replacement: [Character]) {
+        let range = selection
+        characters.replaceSubrange(range, with: replacement)
+        caret = range.lowerBound + replacement.count
+        selectionAnchor = caret
         textChanged()
     }
 
@@ -284,9 +291,9 @@ final class SecretInputView: NSView {
         onChange(String(characters))
     }
 
-    private func moveCaret(to position: Int) {
+    private func moveCaret(to position: Int, extending: Bool = false) {
         caret = max(0, min(characters.count, position))
-        allSelected = false
+        if !extending { selectionAnchor = caret }
         showCaret()
     }
 
@@ -336,15 +343,16 @@ final class SecretInputView: NSView {
             )
         } else {
             let offset = scrollOffset
-            if allSelected {
+            if !selection.isEmpty {
                 NSColor.selectedTextBackgroundColor.setFill()
-                let width = textOffset(at: characters.count)
-                NSBezierPath(roundedRect: NSRect(x: -offset, y: top - 1, width: width, height: height + 2), xRadius: 3, yRadius: 3).fill()
+                let start = textOffset(at: selection.lowerBound)
+                let width = textOffset(at: selection.upperBound) - start
+                NSBezierPath(roundedRect: NSRect(x: start - offset, y: top - 1, width: width, height: height + 2), xRadius: 3, yRadius: 3).fill()
             }
             (displayedText as NSString).draw(at: NSPoint(x: -offset, y: top), withAttributes: attributes)
         }
 
-        if isEnabled, window?.firstResponder === self, caretVisible, !allSelected {
+        if isEnabled, window?.firstResponder === self, caretVisible, selection.isEmpty {
             NSColor.labelColor.setFill()
             let x = characters.isEmpty ? 0 : textOffset(at: caret) - scrollOffset
             NSRect(x: x, y: top, width: 1, height: height).fill()
