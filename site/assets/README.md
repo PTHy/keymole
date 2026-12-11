@@ -1,8 +1,12 @@
-# 정적 자산
+# 정적 자산 / Static assets
 
-- `logo.png`: `Resources/Keymole.png`를 168×168로 축소한 로고. 최대 84px 표시의 2배 해상도로 헤더·메뉴 막대·보안 입력 창·정지 요약에 사용합니다.
-- `guardian-mole.png`: 안전 섹션의 큰 마스코트용 `Resources/Keymole.png` 원본 사본(1254×1254). 픽셀·실루엣·메타데이터를 변경하지 않았습니다.
-- `favicon-16.png`, `favicon.png`, `favicon-48.png`, `apple-touch-icon.png`: 16·32·48·180px. 종이색(`#f5f6f1`) 둥근 정사각형 배경에 `Resources/Keymole.png` 원본을 비율 그대로 합성한 로컬 생성 이미지입니다. 두더지 실루엣을 다시 그리거나 색을 바꾸지 않았습니다. 배경 합성·축소 파생 파일이며 원본은 Resources에 유지합니다.
-- `share-en.png`, `share-ko.png`: 각 언어의 1200×630 공유 카드. 종이색 배경·짙은 녹색 문구·원본 아이콘을 로컬 Chromium에서 시스템 글꼴로 렌더했습니다. 외부 이미지·폰트·생성 서비스는 사용하지 않았습니다.
+- `logo.png`: `Resources/Keymole.png`를 168×168로 축소한 기존 로고입니다. 원본 픽셀을 유지하며 헤더·메뉴 막대 예시에 사용합니다. Existing logo downsampled from the original app icon; pixels are unchanged.
+- `guardian-mole.png`: `Resources/Keymole.png`의 1254×1254 기존 사본입니다. 현재 랜딩에서는 사용하지 않으며 픽셀은 유지합니다. Existing full-size icon copy, currently unused by the landing.
+- `favicon-16.png`, `favicon.png`, `favicon-48.png`, `apple-touch-icon.png`: 16·32·48·180px 기존 아이콘입니다. 종이색(`#f5f6f1`) 배경에 원본 앱 아이콘을 합성한 픽셀을 유지합니다. Existing icons preserve the original artwork and background composition.
+- `share-en.png`, `share-ko.png`: 새 랜딩의 제목과 앱 아이콘을 1200×630으로 로컬 Orca Chromium에서 렌더한 공유 카드입니다. 밝은 회색 바탕과 로컬 Schibsted Grotesk를 사용합니다. Social cards rendered locally from authored HTML; no image generation or external runtime.
+- 기존 PNG에는 출처 메타데이터를 추가했으며 공유 카드에는 로컬 제작 출처를 기록했습니다. Pixel-preserving provenance metadata was added to existing PNGs; social cards carry their local rendering origin.
+- `fonts/schibsted-regular.ttf`, `fonts/schibsted-semibold.ttf`: Google Fonts에서 받은 Schibsted Grotesk 400·600입니다. `fonts/OFL.txt`의 SIL Open Font License를 따릅니다. Self-hosted fonts, with their license included; Korean falls back to system fonts.
 
-공유 카드에는 히어로 제목을 두 줄로 담았습니다. 제목·아이콘이 바뀌면 두 카드와 양쪽 페이지의 og:image:alt도 함께 갱신하세요. 런타임에 생성 도구나 글꼴 다운로드는 필요하지 않습니다.
+공유 제목을 변경하면 양쪽 공유 카드와 HTML의 공유 메타데이터를 함께 갱신하세요. CSS·JS URL의 버전은 해당 파일 SHA-256 앞 12자리입니다.
+
+Update both social cards and HTML metadata when the headline changes. Shared CSS and JavaScript URLs use the first 12 characters of their SHA-256 hashes.

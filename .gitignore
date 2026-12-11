@@ -5,7 +5,10 @@ build/
 .playwright-mcp/
 .claude/
 .agents/
-.impeccable/
+.impeccable/*
+!.impeccable/config.json
+!.impeccable/design.json
+!.impeccable/surfaces/
 skills-lock.json
 .DS_Store
 *.log

@@ -14,15 +14,27 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory "$preview"
 
 `http://127.0.0.1:8000/keymole/`와 `/keymole/ko/`를 확인합니다.
 
-히어로의 잉크 배경은 외부 요청 없이 1/4 해상도 WebGL로 최대 30fps로 그리며, 화면 밖·숨김 탭·모션 감소 설정에서는 멈추고 JS·WebGL 미지원 또는 컨텍스트 손실 시 정적 SVG로 표시합니다.
+사이트는 밝은 회색 바탕과 큰 제품 데모를 사용합니다. 글꼴은 로컬 Schibsted Grotesk와 시스템 한국어 글꼴이며 외부 런타임·폰트 요청이 없습니다.
+
+The landing uses a light gray canvas and a large product demonstration. Schibsted Grotesk is self-hosted, with system fonts for Korean. No external runtime or font requests are required.
 
 ## 데모
 
-저장 → 붙여 넣기 → 승인 예시이며 실제 Keychain·클립보드·시크릿을 사용하지 않습니다. 데모 높이에 더한 90svh의 기본 페이지 스크롤에 따라 상태가 연속적으로 바뀌고 역방향도 동일하게 복원됩니다. 설명과 파일 값은 고정 높이 안에서 짧게 전환되며, 스크롤을 멈춰도 온전한 한 상태로 정착합니다. JS 비활성·모션 감소 설정에서는 세 단계를 세로로 나열합니다. 폭 600px 이하·높이 820px 이하에서는 글자 크기를 유지하고 여백과 카드 높이를 줄입니다. 높이 660px 이하에서는 설명 슬롯과 여백을 더 줄이고, 모바일 채팅의 부가 설명을 숨겨 요청·승인·파일 결과가 화면 안에 들어오게 합니다.
+저장 → 붙여넣기 → 사용 승인 → 설정 적용, 네 장면을 약 13.6초 주기로 자동 반복합니다. 한 번에 창 하나를 왼쪽에 표시하고, 오른쪽에 제목과 두 문장 설명을 배치합니다. 모바일에서는 위아래로 쌓습니다. 저장 장면은 마스킹된 입력과 이름표를 타이핑한 뒤 복사 버튼을 누릅니다. 다음 채팅 창에서 ⌘V로 프롬프트와 참조 키를 한 번에 붙여넣습니다. 승인 다음에는 Keymole이 Keychain에서 값을 읽어 .env에 적용하는 결과를 보여 줍니다. 하단 단계 레일과 재생 버튼은 없습니다. 화면 밖이나 숨김 탭에서는 재생을 멈춥니다. JS 비활성·모션 감소 설정에서는 완료된 네 장면을 세로로 나열합니다. 실제 Keychain·클립보드·시크릿은 사용하지 않습니다.
+
+Four scenes loop automatically in about 13.6 seconds: save, paste, approve use, and apply to a file. Each scene shows one animated window on the left and a heading with two explanatory sentences on the right. On mobile, these stack vertically. Masked input and a label are typed in the save scene, followed by copy confirmation. The next scene shows only the AI chat window, with ⌘V pasting the entire prompt and reference. After approval, Keymole reads the value from Keychain and applies it to .env. There are no playback controls or step rails. Rendering stops offscreen and in hidden tabs. With JavaScript disabled or reduced motion enabled, all four completed scenes appear vertically. The demo uses no real secrets, Keychain access, or clipboard writes.
 
 CSS·JS의 내용이 바뀌면 두 HTML의 자원 URL에 있는 v 쿼리 값을 해당 파일 SHA-256의 앞 12자리로 함께 갱신하세요. HTML 주소에만 버전을 붙여서는 이전 자원 캐시와 새 마크업의 조합을 막을 수 없습니다.
 
-데모 UI는 저장·참조 키 붙여 넣기·승인 결과를 간추린 설명용 화면이며, 마스킹된 키·참조 키·파일 값·경로는 가상 예시입니다. 입력란 오른쪽 한 아이콘이 시크릿 저장에서 프롬프트 복사로 바뀌는 실제 앱의 조작 위치를 따릅니다. 승인 조건과 apply 이후 평문 잔존 한계는 양쪽 페이지의 한계 섹션에 명시합니다.
+데모 UI는 저장·참조 키 붙여 넣기·승인·파일 적용을 간추린 설명용 화면이며, 마스킹된 키·참조 키·파일 값·경로는 가상 예시입니다. 입력란 오른쪽 한 아이콘이 시크릿 저장에서 프롬프트 복사로 바뀌는 실제 앱의 조작 위치를 따릅니다. 승인 조건과 apply 이후 평문 잔존 한계는 양쪽 페이지의 한계 섹션에 명시합니다.
+
+본문의 연결도는 원문이 Keychain으로, 참조 키가 AI 채팅으로 가는 경로를 나눠 보여 줍니다. 승인 확인 그림은 사용자가 확인할 시크릿 이름·명령·파일을 표시하는 예시이며, 자동 정책 검사나 모든 유출 차단을 뜻하지 않습니다. 연결선과 확인 표시는 화면 안에서만 반복하며 모션 감소 설정에서는 정적으로 표시합니다.
+
+메인 데모의 참조 전달 장면에서는 복사 버튼 확인 뒤 ⌘V 키가 눌리고 참조 프롬프트가 한 번에 붙여넣어집니다. 아래 연결도는 경로 이동만 표시합니다. 실제 클립보드에는 접근하지 않습니다.
+
+The routing diagram separates secret storage in Keychain from references sent to AI chat. The approval illustration shows the secret name, command, and target file for the user to review; it does not represent automatic policy checks or prevention of every leak. Diagram motion runs only onscreen and becomes static with reduced motion.
+
+In the main demo’s share scene, copy confirmation is followed by a ⌘V key press and the entire reference prompt appearing at once. The lower diagram only illustrates routing. The demo does not access the real clipboard.
 
 ## 배포
 
