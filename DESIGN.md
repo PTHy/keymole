@@ -124,6 +124,33 @@ typography:
     fontWeight: 600
     lineHeight: 1.4
     letterSpacing: "-0.035em"
+  security-heading:
+    fontFamily: 'Schibsted, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif'
+    fontSize: "34px"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "-0.025em"
+  security-heading-mobile:
+    fontFamily: 'Schibsted, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif'
+    fontSize: "28px"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "-0.025em"
+  security-fact-label:
+    fontFamily: 'Schibsted, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif'
+    fontSize: "17px"
+    fontWeight: 400
+    lineHeight: 1.6
+  security-fact-body:
+    fontFamily: 'Schibsted, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif'
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.9
+  security-boundary:
+    fontFamily: 'Schibsted, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif'
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: 1.85
 rounded:
   keycap: "4px"
   compact: "7px"
@@ -210,7 +237,7 @@ Schibsted의 보통 굵기와 세미볼드 파일을 사이트 내부에서 제�
 
 중간 화면(최대 1100px)에서 소개는 한 열로 접고 데모 열 간격을 줄인다. 작은 화면(최대 767px)에서는 좌우 여백을 22px로 줄이고 데모·설명·설치를 한 열로 쌓는다. 모바일 데모 장면의 최소 높이(620px)는 장면 전환 시 높이 변화를 줄인다. 데스크톱 장면의 최소 높이는 420px이다. 각 장면은 왼쪽의 움직이는 창 정확히 하나와 오른쪽의 제목·두 문장 설명으로 나눈다. 창은 저장 앱 → AI 채팅 → 인증 창 → .env 창 순서로 바뀌며 모바일에서는 창과 설명을 세로로 쌓는다.
 
-보안 섹션은 짧은 제목(28px), 한계 두 문장, GitHub 보안 문서 링크로 구성한다. 세로 여백은 큰 화면 48px, 모바일 40px이다. 설치 제목도 직접적인 행동 문구로 짧게 쓴다.
+보안 섹션은 “키는 Mac에, 사용은 내 승인으로.” 제목과 보관·승인 두 항목을 좌우로 나눈다. 항목 아래에는 구분선을 두고 사용 한계와 GitHub 보안 문서 링크를 배치한다. 제목은 큰 화면34px·모바일28px, 항목 제목17px·설명14px, 한계13px다. 세로 여백은 큰 화면64px·모바일45px이고 열 간격은80px·28px다. 설치 제목도 직접적인 행동 문구로 짧게 쓴다.
 
 ## Elevation & Depth
 
@@ -232,7 +259,7 @@ Schibsted의 보통 굵기와 세미볼드 파일을 사이트 내부에서 제�
 
 ### 짧은 설명과 상세 문서
 
-첫 설명 섹션은 제목과 두 도해로 바로 이어진다. 보안 세부 항목은 GitHub 문서에서 읽도록 연결하고, 랜딩에는 필요한 한계만 두 문장으로 남긴다.
+첫 설명 섹션은 제목과 두 도해로 바로 이어진다. 보안 섹션은 보관과 승인의 핵심 두 항목을 설명하고, 구분선 아래에 필요한 한계 두 문장과 상세 GitHub 문서 링크를 둔다.
 
 ### 네 장면 자동 데모
 

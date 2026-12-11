@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/favicon-16.png?v=f9c41ea93ec1">
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon.png?v=a1b10e835512">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=8fc11e61d137">
-  <link rel="stylesheet" href="../style.css?v=f1c0d78e3aea">
+  <link rel="stylesheet" href="../style.css?v=fb9cbfe17878">
   <script src="../demo.js?v=1b2945742290" defer></script>
   <link rel="canonical" href="https://pthy.github.io/keymole/ko/">
   <link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/">
@@ -126,9 +126,7 @@
       </article>
     </div>
   </section>
-  <section class="section security" id="security" aria-labelledby="security-title">
-    <div class="section-head"><h2 id="security-title">보안 사항</h2><div><p><code>apply</code>는 파일에 평문을 남깁니다. 승인한 명령의 파일 저장이나 네트워크 전송은 차단하지 않습니다.</p><a class="source-link" href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">GitHub에서 보안 범위 확인 ↗</a></div></div>
-  </section>
+  <section class="section security" id="security" aria-labelledby="security-title"><div class="section-head"><h2 id="security-title">키는 Mac에,<br>사용은 내 승인으로.</h2><div><dl class="security-facts"><div><dt>Keychain에 보관</dt><dd>API 키는 Mac의 Keychain에 저장합니다. 채팅에는 원문 대신 참조 키와 사용 지침을 전달합니다.</dd></div><div><dt>보호된 키는 승인 후 사용</dt><dd>사용할 명령을 확인한 뒤 Touch ID 또는 Mac 암호로 승인합니다. 승인을 거부하면 실행하지 않습니다.</dd></div></dl><div class="security-boundary"><p><code>apply</code>로 적용한 값은 파일에 평문으로 남습니다. 승인한 명령의 저장·전송까지 차단하지는 않습니다.</p><a class="source-link" href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.md">보안 범위와 한계 읽기 ↗</a></div></div></div></section>
   <section class="section install" id="install" aria-labelledby="install-title">
     <div><h2 id="install-title">Mac에 설치</h2><p>macOS 14 이상 · Swift 6.2 및 최신 macOS SDK<br>소스에서 빌드해 설치합니다.</p><p>앱 설정 → LLM 연동에서 스킬을 설치하세요.</p></div>
     <div><pre>git clone https://github.com/PTHy/keymole.git

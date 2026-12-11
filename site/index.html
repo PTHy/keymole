@@ -8,7 +8,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png?v=f9c41ea93ec1">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon.png?v=a1b10e835512">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=8fc11e61d137">
-  <link rel="stylesheet" href="./style.css?v=f1c0d78e3aea">
+  <link rel="stylesheet" href="./style.css?v=fb9cbfe17878">
   <script src="./demo.js?v=1b2945742290" defer></script>
   <link rel="canonical" href="https://pthy.github.io/keymole/">
   <link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/">
@@ -127,7 +127,13 @@
     </div>
   </section>
   <section class="section security" id="security" aria-labelledby="security-title">
-    <div class="section-head"><h2 id="security-title">Security limits</h2><div><p><code>apply</code> leaves plaintext in files. Keymole does not block approved commands from saving or sending values.</p><a class="source-link" href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.en.md">Read the security details on GitHub ↗</a></div></div>
+    <div class="section-head"><h2 id="security-title">Keys on your Mac.<br>Use with your approval.</h2><div>
+      <dl class="security-facts">
+        <div><dt>Stored in Keychain</dt><dd>API keys are stored in your Mac’s Keychain. Share reference keys and usage instructions in chat instead of raw values.</dd></div>
+        <div><dt>Protected keys need your approval</dt><dd>Review the command, then approve with Touch ID or your Mac password. If you decline, the command does not run.</dd></div>
+      </dl>
+      <div class="security-boundary"><p>Values written by <code>apply</code> remain in files as plaintext. Keymole does not block approved commands from saving or sending them.</p><a class="source-link" href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.en.md">Read the security scope and limits ↗</a></div>
+    </div></div>
   </section>
   <section class="section install" id="install" aria-labelledby="install-title">
     <div><h2 id="install-title">Install on your Mac</h2><p>macOS 14+ · Swift 6.2 and a recent macOS SDK<br>Build and install from source.</p><p>Install the skill in Settings → LLM integration.</p></div>
