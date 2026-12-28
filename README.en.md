@@ -13,6 +13,7 @@ Keymole is a macOS menu bar app and CLI for using API keys without pasting them 
 - **Replaces reference keys in files:** The LLM writes a reference key into a file, and `keymole apply` replaces it with the real value.
 - **Asks for approval on every use:** By default, Keymole encrypts each value with a Secure Enclave key and asks for Touch ID or your password each time you run `run` or `apply`.
 - **Reference keys expire:** After the lifetime you choose in Settings, 1, 7 (default), or 30 days, Keymole refuses to retrieve the value for that key.
+- **Available in four languages:** The app and CLI messages come in Korean, English, Japanese, and Simplified Chinese. Keymole follows your Mac’s language by default, and you can [change it in Settings](#usage).
 
 ## How it works
 
