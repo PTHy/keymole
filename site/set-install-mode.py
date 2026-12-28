@@ -9,6 +9,8 @@ url = "https://github.com/PTHy/keymole/releases/latest/download/Keymole.dmg"
 labels = {
     "index.html": {"source": "Install on Mac", "dmg": "Download for Mac"},
     "ko/index.html": {"source": "Mac에 설치", "dmg": "Mac용 다운로드"},
+    "ja/index.html": {"source": "インストール", "dmg": "ダウンロード"},
+    "zh/index.html": {"source": "安装到 Mac", "dmg": "下载 Mac 版"},
 }
 updates = {}
 for name, localized in labels.items():

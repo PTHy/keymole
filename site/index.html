@@ -3,48 +3,51 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Keymole — Keep API keys out of your AI chats.</title>
-  <meta name="description" content="A macOS app and CLI that stores API keys in Keychain and gives AI references to work with.">
+  <title>Keymole — Keep secrets out of your AI chats.</title>
+  <meta name="description" content="A macOS app and CLI that stores secrets in Keychain and gives AI references to work with.">
   <link rel="icon" type="image/png" sizes="16x16" href="./assets/favicon-16.png?v=f9c41ea93ec1">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon.png?v=a1b10e835512">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=8fc11e61d137">
-  <link rel="stylesheet" href="./style.css?v=fb9cbfe17878">
-  <script src="./demo.js?v=1b2945742290" defer></script>
+  <link rel="stylesheet" href="./style.css?v=e002c7f37775">
+  <script src="./demo.js?v=519ede8eb2b1" defer></script>
   <link rel="canonical" href="https://pthy.github.io/keymole/">
   <link rel="alternate" hreflang="en" href="https://pthy.github.io/keymole/">
   <link rel="alternate" hreflang="ko" href="https://pthy.github.io/keymole/ko/">
+  <link rel="alternate" hreflang="ja" href="https://pthy.github.io/keymole/ja/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://pthy.github.io/keymole/zh/">
   <link rel="alternate" hreflang="x-default" href="https://pthy.github.io/keymole/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Keymole — Keep API keys out of your AI chats.">
-  <meta property="og:description" content="A macOS app and CLI that stores API keys in Keychain and gives AI references to work with.">
-  <meta property="og:url" content="https://pthy.github.io/keymole/">
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="ko_KR">
+  <meta property="og:locale:alternate" content="ja_JP">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Keymole — Keep secrets out of your AI chats.">
+  <meta property="og:description" content="A macOS app and CLI that stores secrets in Keychain and gives AI references to work with.">
+  <meta property="og:url" content="https://pthy.github.io/keymole/">
   <meta property="og:image" content="https://pthy.github.io/keymole/assets/share-en.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Keymole — Keep API keys out of your AI chats.">
+  <meta property="og:image:alt" content="Keymole — Keep secrets out of your AI chats.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Keymole — Keep API keys out of your AI chats.">
-  <meta name="twitter:description" content="A macOS app and CLI that stores API keys in Keychain and gives AI references to work with.">
+  <meta name="twitter:title" content="Keymole — Keep secrets out of your AI chats.">
+  <meta name="twitter:description" content="A macOS app and CLI that stores secrets in Keychain and gives AI references to work with.">
   <meta name="twitter:image" content="https://pthy.github.io/keymole/assets/share-en.png">
+  <script src="./language.js?v=b217738b1f39" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="header wrap">
   <a class="brand" href="./"><img src="./assets/logo.png" width="32" height="32" alt="">Keymole</a>
   <nav aria-label="Main navigation">
-    <a class="hide-mobile" href="#security">Security</a>
-    <a href="https://github.com/PTHy/keymole">GitHub ↗</a>
-    <a href="./ko/" lang="ko" hreflang="ko">한국어</a>
-    <a class="hide-mobile" data-install-link href="#install">Install on Mac</a>
+    <div class="nav-links hide-mobile"><a href="#security">Security</a><a class="github-link" href="https://github.com/PTHy/keymole">GitHub</a></div>
+    <div class="nav-actions"><details class="language-picker"><summary class="language-link" aria-label="Choose language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a17 17 0 0 1 0 18 17 17 0 0 1 0-18"/></svg><span>English</span><svg class="language-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><div class="language-menu"><a href="./" lang="en" hreflang="en" aria-current="page">English</a><a href="./ko/" lang="ko" hreflang="ko">한국어</a><a href="./ja/" lang="ja" hreflang="ja">日本語</a><a href="./zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></div></details><a class="button nav-install" data-install-link href="#install">Install on Mac</a></div>
   </nav>
 </header>
 <main id="main" class="wrap">
   <section class="hero" aria-labelledby="headline">
     <div class="hero-copy">
-      <h1 id="headline">Keep API keys out of your AI chats.</h1>
-      <p class="lead">Store API keys in your Mac’s Keychain.<br>Approve requests to use protected values.</p>
+      <h1 id="headline">Keep secrets out of your AI chats.</h1>
+      <p class="lead">Store secrets in your Mac’s Keychain.<br>Approve requests to use protected values.</p>
       <div class="hero-action"><a class="button" data-install-link href="#install">Install on Mac</a><span class="compat">macOS 14+ · Install from source</span></div>
     </div>
     <figure aria-describedby="demo-description">
@@ -57,7 +60,7 @@
     <div class="panel-footer"><span>Approval on</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m9 3 1 2h4l1-2 3 2-1 2 2 3 2 1v3l-2 1-2 3 1 2-3 1-1-2h-4l-1 2-3-1 1-2-2-3-2-1v-3l2-1 2-3-1-2z"/></svg></div>
   </div>
   <p class="panel-caption" data-caption>Stored in Keychain</p>
-</div></div><div class="scene-note"><p class="scene-title">Save your API key in Keymole.</p><p>Enter the key in the menu bar app and save it to your Mac’s Keychain. There is no need to paste the raw value into an AI chat.</p></div></article>
+</div></div><div class="scene-note"><p class="scene-title">Save your secret in Keymole.</p><p>Enter the secret in the menu bar app and save it to your Mac’s Keychain. There is no need to paste the raw value into an AI chat.</p></div></article>
           <article class="demo-scene" data-stage="paste"><div class="demo-action"><div class="editor"><div class="editor-bar"><i></i><i></i><i></i><span>AI coding tool</span></div>
               <div class="editor-body">
                 <p class="chat-context"><kbd class="main-paste"><span>⌘</span><span>V</span></kbd></p>
@@ -68,7 +71,7 @@
           <article class="demo-scene" data-stage="approve"><div class="demo-action"><div class="approval-panel"><div class="auth-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 18 0M6 18c1-2 0-5 1-8a5 5 0 0 1 10 2c0 4-1 7-2 9M10 20c1-3 1-5 1-8a1 1 0 0 1 2 0v4M3 16v2M19 17l-1 4"/></svg><span><strong>Approve secret use in .env</strong><small>Touch ID or your Mac password</small></span></div>
               <div class="auth-details">Secret: OpenAI API key<code>keymole apply .env</code></div>
               <div class="auth-state"><span data-auth-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg></span><span data-auth>Use approved</span></div>
-            </div></div><div class="scene-note"><p class="scene-title">Approve when the key is needed.</p><p>When AI requests a command that uses a protected key, an approval window opens. Review the command and target file, then approve with Touch ID or your Mac password.</p></div></article>
+            </div></div><div class="scene-note"><p class="scene-title">Approve when the secret is needed.</p><p>When AI requests a command that uses a protected secret, an approval window opens. Review the command and target file, then approve with Touch ID or your Mac password.</p></div></article>
           <article class="demo-scene" data-stage="apply"><div class="demo-action"><div class="editor"><div class="editor-bar"><i></i><i></i><i></i><span>.env</span></div>
               <div class="editor-body">
                 <div class="command-line"><span class="prompt">$</span><span data-command>keymole apply .env</span></div>
@@ -96,14 +99,14 @@
               <path class="wire-packet" d="M310 180H336Q348 180 348 168V114Q348 102 360 102H370"/>
               <path class="wire-packet wire-secret" d="M310 180H336Q348 180 348 192V266Q348 278 360 278H370"/>
             </svg>
-            <div class="graph-node source-node"><strong>API key</strong><code>••••••</code></div>
+            <div class="graph-node source-node"><strong>Secret</strong><code>••••••</code></div>
             <div class="graph-node keymole-node"><span class="graph-logo"><img src="./assets/logo.png" width="24" height="24" alt=""></span><strong>Keymole</strong></div>
             <div class="graph-node ai-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12h-7l-6 4v-4H4z"/></svg><strong>AI chat</strong><code>km_…</code></div>
             <div class="graph-node keychain-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4"/></svg><strong>Keychain</strong><code>••••••</code></div>
             <span class="graph-label reference-label">Reference</span>
             <span class="graph-label secret-label">Raw value</span>
           </div>
-          <figcaption class="sr-only">The raw API key is stored in Keychain. AI chat receives the reference key and instructions.</figcaption>
+          <figcaption class="sr-only">The raw secret is stored in Keychain. AI chat receives the reference key and instructions.</figcaption>
         </figure>
       </article>
       <article class="feature-visual">
@@ -127,10 +130,10 @@
     </div>
   </section>
   <section class="section security" id="security" aria-labelledby="security-title">
-    <div class="section-head"><h2 id="security-title">Keys on your Mac.<br>Use with your approval.</h2><div>
+    <div class="section-head"><h2 id="security-title">Secrets on your Mac.<br>Use with your approval.</h2><div>
       <dl class="security-facts">
-        <div><dt>Stored in Keychain</dt><dd>API keys are stored in your Mac’s Keychain. Share reference keys and usage instructions in chat instead of raw values.</dd></div>
-        <div><dt>Protected keys need your approval</dt><dd>Review the command, then approve with Touch ID or your Mac password. If you decline, the command does not run.</dd></div>
+        <div><dt>Stored in Keychain</dt><dd>Secrets are stored in your Mac’s Keychain. Share reference keys and usage instructions in chat instead of raw values.</dd></div>
+        <div><dt>Protected secrets need your approval</dt><dd>Review the command, then approve with Touch ID or your Mac password. If you decline, the command does not run.</dd></div>
       </dl>
       <div class="security-boundary"><p>Values written by <code>apply</code> remain in files as plaintext. Keymole does not block approved commands from saving or sending them.</p><a class="source-link" href="https://github.com/PTHy/keymole/blob/main/docs/THREAT_MODEL.en.md">Read the security scope and limits ↗</a></div>
     </div></div>

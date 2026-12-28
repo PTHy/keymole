@@ -3,22 +3,36 @@
   if (!demo) return;
   const scenes = [...demo.querySelectorAll(".demo-scene")];
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const ko = document.documentElement.lang === "ko";
-  const text = ko ? {
+  const translations = { ko: {
     saved: "저장됨", label: "OpenAI API key", labelOptional: "이름표 · 선택", labelSaved: "저장됨", stored: "Keychain에 저장됨",
     input: "시크릿 입력 후 저장", copied: "참조 프롬프트 복사됨",
     copy: "참조 프롬프트 복사", prompt: "이 참조 키로 API 설정을 해 주세요.",
     delivered: "참조 키와 지침 전달됨", waiting: "인증 대기",
     reviewing: "명령과 경로 확인", approved: "사용 승인됨", file: "실제 값 · 예시에서는 가림",
     fileNote: "파일에는 평문이 남습니다.", resolving: "Keychain에서 값 가져오는 중", applied: ".env에 적용됨"
-  } : {
+  }, en: {
     saved: "Saved", label: "OpenAI API key", labelOptional: "Label · optional", labelSaved: "Saved", stored: "Stored in Keychain",
     input: "Enter and save a secret", copied: "Reference prompt copied",
     copy: "Copy the reference prompt", prompt: "Set up the API using this reference key.",
     delivered: "Reference and instructions sent", waiting: "Waiting for authentication",
     reviewing: "Review command and path", approved: "Use approved", file: "Real value · concealed in this example",
     fileNote: "Plaintext remains in the file.", resolving: "Reading the value from Keychain", applied: "Applied to .env"
-  };
+  }, ja: {
+    saved: "保存済み", label: "OpenAI API key", labelOptional: "ラベル・任意", labelSaved: "保存済み", stored: "Keychainに保存済み",
+    input: "シークレットを入力して保存", copied: "参照プロンプトをコピー済み",
+    copy: "参照プロンプトをコピー", prompt: "この参照キーでAPIを設定してください。",
+    delivered: "参照キーと使用手順を送信済み", waiting: "認証待ち",
+    reviewing: "コマンドとパスを確認", approved: "使用を承認済み", file: "実際の値（この例では非表示）",
+    fileNote: "ファイルには平文で残ります。", resolving: "Keychainから値を取得中", applied: ".envに適用済み"
+  }, "zh-Hans": {
+    saved: "已保存", label: "OpenAI API key", labelOptional: "标签 · 可选", labelSaved: "已保存", stored: "已保存到 Keychain",
+    input: "输入机密信息并保存", copied: "已复制引用提示词",
+    copy: "复制引用提示词", prompt: "请使用此引用标识配置 API。",
+    delivered: "已发送引用标识和使用说明", waiting: "等待认证",
+    reviewing: "确认命令和路径", approved: "已授权使用", file: "实际值（本示例中隐藏）",
+    fileNote: "文件中会保留明文。", resolving: "正在从 Keychain 读取值", applied: "已写入 .env"
+  } };
+  const text = translations[document.documentElement.lang] || translations.en;
   const speed = 1.5;
   const duration = [5600, 6000, 4400, 4400].map(value => value / speed);
   const total = duration.reduce((sum, value) => sum + value, 0);

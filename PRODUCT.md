@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Mac에서 Claude Code·Codex 등 AI 코딩 도구에 API 키를 전달하는 개발자. 원문 대신 참조 키로 작업을 맡기는 것이 핵심 메시지다. 사용자 확인: 2026-12-11.
+Mac에서 Claude Code·Codex 등 AI 코딩 도구에 시크릿(API 키·토큰·비밀번호 등)을 전달하는 개발자. 원문 대신 참조 키로 작업을 맡기는 것이 핵심 메시지다. 사용자 확인: 2026-12-11.
 
 ## Product Purpose
 

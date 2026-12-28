@@ -1,6 +1,8 @@
 # Keymole 정적 사이트
 
-영어는 `index.html`, 한국어는 `ko/index.html`입니다. `style.css`, `demo.js`, `assets/`를 공유하며 빌드·외부 런타임 없이 동작합니다. 언어 전환과 자산은 상대 경로, canonical·hreflang·공유 메타는 `https://pthy.github.io/keymole/`와 `/ko/` 기준입니다.
+영어는 `index.html`, 한국어는 `ko/index.html`, 일본어는 `ja/index.html`, 중국어 간체는 `zh/index.html`입니다. `style.css`, `demo.js`, `language.js`, `assets/`를 공유하며 빌드·외부 런타임 없이 동작합니다. 언어 전환과 자산은 상대 경로이며 canonical·hreflang·공유 메타는 `https://pthy.github.io/keymole/` 아래 각 언어 경로를 가리킵니다.
+
+헤더의 언어 드롭다운은 현재 언어를 표시하고 네 언어로 이동합니다. 클릭·키보드로 열며 바깥 클릭, Esc 또는 포커스 이탈로 닫힙니다. JavaScript가 꺼져 있어도 기본 열기·언어 이동은 가능합니다. 본문과 공유 메타데이터는 각 HTML에, 데모 상태 문구는 `demo.js`의 언어별 사전에 있습니다.
 
 ## 로컬 확인
 
@@ -12,7 +14,7 @@ ln -s "$PWD/site" "$preview/keymole"
 python3 -m http.server 8000 --bind 127.0.0.1 --directory "$preview"
 ```
 
-`http://127.0.0.1:8000/keymole/`와 `/keymole/ko/`를 확인합니다.
+`http://127.0.0.1:8000/keymole/`, `/keymole/ko/`, `/keymole/ja/`, `/keymole/zh/`를 확인합니다.
 
 사이트는 밝은 회색 바탕과 큰 제품 데모를 사용합니다. 글꼴은 로컬 Schibsted Grotesk와 시스템 한국어 글꼴이며 외부 런타임·폰트 요청이 없습니다.
 
@@ -24,7 +26,7 @@ The landing uses a light gray canvas and a large product demonstration. Schibste
 
 Four scenes loop automatically in about 13.6 seconds: save, paste, approve use, and apply to a file. Each scene shows one animated window on the left and a heading with two explanatory sentences on the right. On mobile, these stack vertically. Masked input and a label are typed in the save scene, followed by copy confirmation. The next scene shows only the AI chat window, with ⌘V pasting the entire prompt and reference. After approval, Keymole reads the value from Keychain and applies it to .env. There are no playback controls or step rails. Rendering stops offscreen and in hidden tabs. With JavaScript disabled or reduced motion enabled, all four completed scenes appear vertically. The demo uses no real secrets, Keychain access, or clipboard writes.
 
-CSS·JS의 내용이 바뀌면 두 HTML의 자원 URL에 있는 v 쿼리 값을 해당 파일 SHA-256의 앞 12자리로 함께 갱신하세요. HTML 주소에만 버전을 붙여서는 이전 자원 캐시와 새 마크업의 조합을 막을 수 없습니다.
+CSS·JS의 내용이 바뀌면 네 언어 HTML의 자원 URL에 있는 v 쿼리 값을 해당 파일 SHA-256의 앞 12자리로 함께 갱신하세요. HTML 주소에만 버전을 붙여서는 이전 자원 캐시와 새 마크업의 조합을 막을 수 없습니다.
 
 데모 UI는 저장·참조 키 붙여 넣기·승인·파일 적용을 간추린 설명용 화면이며, 마스킹된 키·참조 키·파일 값·경로는 가상 예시입니다. 입력란 오른쪽 한 아이콘이 시크릿 저장에서 프롬프트 복사로 바뀌는 실제 앱의 조작 위치를 따릅니다. 승인 조건과 apply 이후 평문 잔존 한계는 양쪽 페이지의 한계 섹션에 명시합니다.
 
@@ -42,7 +44,7 @@ In the main demo’s share scene, copy confirmation is followed by a ⌘V key pr
 
 현재 헤더·히어로 버튼은 소스 설치 섹션(`#install`)으로 연결됩니다. 릴리스 다운로드는 칩 선택 없이 유니버설 DMG 하나를 사용합니다.
 
-`Keymole.dmg` 게시 후 저장소 루트에서 `python3 site/set-install-mode.py dmg`를 실행하면 두 언어의 헤더·히어로 문구와 링크가 함께 복원되며, `source`로 실행하면 소스 설치 안내로 돌아갑니다.
+`Keymole.dmg` 게시 후 저장소 루트에서 `python3 site/set-install-mode.py dmg`를 실행하면 네 언어의 헤더·히어로 문구와 링크가 함께 복원되며, `source`로 실행하면 소스 설치 안내로 돌아갑니다.
 
 - `https://github.com/PTHy/keymole/releases/latest/download/Keymole.dmg`
 

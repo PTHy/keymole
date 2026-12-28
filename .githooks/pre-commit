@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+ROOT="$(git rev-parse --show-toplevel)"
+if [ ! -f "$ROOT/scripts/check-secrets.py" ]; then
+    echo "이 작업 트리에 Git 보안 검사 스크립트가 없습니다. 최신 main을 반영한 뒤 다시 시도하세요." >&2
+    exit 2
+fi
+exec python3 "$ROOT/scripts/check-secrets.py" --staged
