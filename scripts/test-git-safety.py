@@ -73,7 +73,11 @@ with tempfile.TemporaryDirectory(prefix="keymole-git-safety-test-") as temporary
     denied_path = run(root, ["python3", "scripts/check-secrets.py", "--staged"])
     assert denied_path.returncode == 1, "force-adding an env file must be blocked"
     run(root, ["git", "rm", "--cached", "-q", ".env"])
+    tool.write_text("#!/bin/sh\nprintf '[]'\nexit 1\n")
+    tool.chmod(0o755)
+    scanner_failure = run(root, ["python3", "scripts/check-secrets.py", "--staged"])
+    assert scanner_failure.returncode == 2, "a failed scanner with an empty report must fail closed"
     tool.unlink()
     unavailable = run(root, ["python3", "scripts/check-secrets.py", "--staged"])
     assert unavailable.returncode == 2, "missing scanner must fail closed"
-print("Git safety: clean index, disposable secret blocking, no-value output, intermediate commit blocking, env path denial and missing-tool failure passed.")
+print("Git safety: clean index, disposable secret blocking, no-value output, intermediate commit blocking, private paths and refs, env denial, scanner errors and missing-tool failure passed.")

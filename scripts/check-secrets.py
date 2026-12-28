@@ -91,6 +91,10 @@ def scan(binary, args, temporary, label):
         findings = json.loads(result.stdout or b"[]")
     except (ValueError, UnicodeError):
         fail("비밀 정보 검사 결과를 해석하지 못했습니다. 검사를 통과한 것으로 처리하지 않습니다.")
+    if not isinstance(findings, list) or not all(isinstance(item, dict) for item in findings):
+        fail("비밀 정보 검사 결과 형식이 올바르지 않습니다.")
+    if result.returncode == 1 and not findings:
+        fail("검사기가 실패했지만 검출 결과가 없습니다. 검사 성공으로 처리하지 않습니다.")
     if findings:
         print(f"{label}: 의심 항목 {len(findings)}개. 값과 원본 문맥은 출력하지 않습니다.", file=sys.stderr)
         for finding in findings:
